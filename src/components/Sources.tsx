@@ -31,15 +31,21 @@ const SOURCES: Source[] = [
     url: 'https://www.aalto.fi/en/department-of-design/15-degrees-lifestyles',
   },
   {
-    anchor: 'lifestyle',
-    kicker: 'Year-long efforts',
-    title: 'Wynes & Nicholas (2017): the climate mitigation gap',
-    url: 'https://iopscience.iop.org/article/10.1088/1748-9326/aa7541',
+    anchor: 'cars',
+    kicker: 'Driving footprints',
+    title: 'US EPA: greenhouse gas emissions from a typical passenger vehicle',
+    url: 'https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle',
+  },
+  {
+    anchor: 'diets',
+    kicker: 'Diet footprints',
+    title: 'Scarborough et al. (2014): dietary emissions of meat-eaters, vegetarians and vegans',
+    url: 'https://link.springer.com/article/10.1007/s10584-014-1169-1',
   },
   {
     anchor: 'items',
     kicker: 'Everyday item footprints',
-    title: 'Berners-Lee, “How Bad Are Bananas?” — footprints of burgers, bottles, bags',
+    title: 'Berners-Lee, “How Bad Are Bananas?” — footprints of bottles, bags, straws',
     url: 'https://en.wikipedia.org/wiki/How_Bad_Are_Bananas%3F',
   },
   {
@@ -47,12 +53,6 @@ const SOURCES: Source[] = [
     kicker: 'Carbon fee benchmark',
     title: 'US EPA (2023): social cost of CO₂, $190/t central — the fee level damages imply',
     url: 'https://www.epa.gov/environmental-economics/scghg',
-  },
-  {
-    anchor: 'transport',
-    kicker: 'Per-km car emissions',
-    title: 'EEA: CO₂ emissions from passenger transport',
-    url: 'https://www.eea.europa.eu/media/infographics/carbon-dioxide-emissions-from-passenger-transport/view',
   },
   {
     anchor: 'why-ice',
@@ -154,16 +154,13 @@ export function Sources() {
             number.
           </li>
           <li>
-            Year-long efforts use Wynes &amp; Nicholas central estimates (car-free 2.4 t/yr — the
-            original site used a lower 1.33 t figure; EV swap 1.15; plant-based 0.8; cold-wash +
-            line-dry 0.46; recycling 0.21). Carpooling is taken as half of a 30 km/day commute
-            (EEA per-km car emissions); composting from EPA landfill-methane factors (~0.1 t/yr
-            for a typical household).
-          </li>
-          <li>
-            Everyday items, order-of-magnitude per Berners-Lee and US grid-average electricity:
-            straw ≈1.5 g, plastic bag ≈10 g, half-liter bottle ≈110 g, cheeseburger ≈3 kg, hour of
-            central air conditioning ≈1.1 kg (≈3 kWh at ≈0.37 kg/kWh).
+            The comparison chart uses absolute activity footprints, never savings against an
+            assumed baseline. Per unit: gas car ≈0.40 kg/mi and a typical 11,500-mile year (EPA);
+            EV ≈0.11 kg/mi on the average US grid (fueleconomy.gov); meals from Scarborough et
+            al. 2014 daily diet footprints at 3 meals/day — average (medium meat) ≈1.9 kg,
+            vegetarian ≈1.3 kg, vegan ≈1 kg per meal; food waste ≈0.34 kg per meal (FAO-based);
+            central A/C ≈1.1 kg/hour (≈3 kWh at ≈0.37 kg/kWh); half-liter bottle ≈110 g and straw
+            ≈1.5 g (Berners-Lee). All order-of-magnitude by design.
           </li>
           <li>
             The carbon-fee line prices this flight’s CO₂e at the US EPA’s central social cost of

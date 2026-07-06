@@ -1,16 +1,25 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, test } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { findAirport } from './lib/airports'
 import { flightImpact } from './lib/emissions'
 import { formatCount } from './lib/format'
-import { SMALL_STUFF } from './lib/reference-data'
+import { ACTIVITIES } from './lib/reference-data'
 
 afterEach(cleanup)
 
+function jfkCdgImpact() {
+  return flightImpact({
+    from: findAirport('JFK')!,
+    to: findAirport('CDG')!,
+    cabin: 'economy',
+    roundTrip: true,
+  })
+}
+
 describe('App', () => {
-  test('renders the full receipt for a flight from the URL', () => {
+  test('renders the receipt for a flight from the URL', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     render(<App />)
 
@@ -18,19 +27,27 @@ describe('App', () => {
     expect(screen.getByText('7.8 m²')).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Carbon fee, were one charged/)).toBeDefined()
-
-    const impact = flightImpact({
-      from: findAirport('JFK')!,
-      to: findAirport('CDG')!,
-      cabin: 'economy',
-      roundTrip: true,
-    })
-    for (const item of SMALL_STUFF) {
-      expect(screen.getByText(formatCount((impact.tonnesCO2e * 1000) / item.kgEach))).toBeDefined()
-    }
-
-    expect(screen.getByText('The flight vs. a year of trying')).toBeDefined()
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
+  })
+
+  test('comparison chart shows absolute amounts and toggles to flight equivalents', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=CDG')
+    render(<App />)
+
+    expect(screen.getByText('The flight vs. everything else')).toBeDefined()
+    expect(screen.getByText('4.6 t')).toBeDefined()
+    expect(screen.getAllByText('a straw-a-day habit (365)').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'This flight, in other units' }))
+
+    const impact = jfkCdgImpact()
+    for (const activity of ACTIVITIES) {
+      expect(
+        screen.getAllByText(formatCount((impact.tonnesCO2e * 1000) / activity.kgPerUnit)).length,
+      ).toBeGreaterThan(0)
+    }
+    expect(screen.getByText('miles in a gas car')).toBeDefined()
+    expect(screen.getByText('vegan meals')).toBeDefined()
   })
 
   test('defaults to economy when the URL has no cabin', () => {

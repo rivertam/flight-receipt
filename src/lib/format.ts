@@ -17,6 +17,12 @@ export function formatTonnes(t: number): string {
   return `${oneDecimal.format(t)} t`
 }
 
+export function formatTonnesSmart(t: number): string {
+  if (t < 0.01) return '<0.01 t'
+  if (t < 0.1) return `${t.toFixed(2)} t`
+  return formatTonnes(t)
+}
+
 export function formatIce(m2: number): string {
   return `${oneDecimal.format(m2)} m²`
 }

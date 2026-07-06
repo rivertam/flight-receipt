@@ -4,8 +4,7 @@ import { flightImpact, type Cabin } from './lib/emissions'
 import { formatTonnes } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
-import { YearOfTrying } from './components/YearOfTrying'
-import { SmallStuff } from './components/SmallStuff'
+import { FlightScale } from './components/FlightScale'
 import { BudgetChart } from './components/BudgetChart'
 import { Sources } from './components/Sources'
 
@@ -91,13 +90,11 @@ export default function App() {
         impact={impact}
       />
 
-      <YearOfTrying
+      <FlightScale
         flightTonnes={impact.tonnesCO2e}
         roundTrip={state.roundTrip}
         toCity={state.to.city}
       />
-
-      <SmallStuff flightTonnes={impact.tonnesCO2e} />
 
       <BudgetChart flightTonnes={impact.tonnesCO2e} budgetYears={impact.travelBudgetYears} />
 

@@ -34,15 +34,15 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
    Stroeve 2016), a carbon-fee line at the US EPA's damage estimate (deliberately
    fine print: no such fee exists), and the total: years of Paris-aligned travel
    allowance consumed.
-2. **The flight vs. a year of trying** — 365-day efforts (car-free, EV swap,
-   plant-based, carpooling, zero food waste, cold-wash laundry, recycling,
-   composting; Wynes & Nicholas 2017 central estimates where available) against
-   one itinerary, each labeled with how many years it takes to equal the flight.
-3. **The small stuff, at flight scale** — the flight converted into plastic
-   straws, bags, bottles, cheeseburgers, and A/C hours (order-of-magnitude,
-   Berners-Lee). The thesis: get the big decisions right and the small ones stop
-   carrying the guilt.
-4. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
+2. **The flight vs. everything else** — absolute activity footprints, never
+   savings-vs-a-baseline: a year of gas-car driving at the US average (EPA), a
+   year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et
+   al. 2014), a year's food waste, a summer of A/C, a bottle-a-day and a
+   straw-a-day habit. A toggle re-prices the flight in each activity's own
+   units ("6,500 gas miles", "2,700 vegan meals", "1,700,000 straws"). The
+   thesis: get the big decisions right and the small ones stop carrying the
+   guilt.
+3. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
    targets (1.5-Degree Lifestyles, Aalto/IGES: 3.0 → 2.5 → 1.4 → 0.7 t/yr), each
    with the slice available for all mobility, plus a legend explaining every
    benchmark.
@@ -70,9 +70,10 @@ long-haul curve, linear interpolation between.
    reproduces exactly with the bug; corrected it's ≈2.6 t.)
 2. **Documented interpolation** between 1,500–2,500 km instead of the original's
    hard 2,000 km cutoff.
-3. **Comparisons rethought.** The original's tick-what-you-do checkboxes (with
-   e.g. car-free at 1.33 t/yr) became equivalence displays using Wynes &
-   Nicholas central estimates (car-free 2.4 t/yr) plus per-item conversions.
+3. **Comparisons rethought.** The original's tick-what-you-do checkboxes
+   ("going vegetarian saves 0.9 t/yr") assumed a baseline lifestyle. They're
+   replaced with absolute amounts — a year of an activity is a year of that
+   activity, whatever you already do — convertible into flight-equivalents.
 4. **Carbon-fee line added** — EPA's $190/t social cost of carbon applied to
    full CO₂e, framed as the fee no ticket charges, kept out of the headline.
 

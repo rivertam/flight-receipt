@@ -408,7 +408,35 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- a year of trying ---------- */
+/* ---------- the flight vs. everything else ---------- */
+
+.seg-toggle {
+  display: inline-flex;
+  gap: 0;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--baseline);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg-toggle button {
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+.seg-toggle button + button {
+  border-left: 1px solid var(--baseline);
+}
+
+.seg-toggle button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--card);
+}
 
 .effort-rows {
   display: grid;
@@ -434,6 +462,12 @@ button:focus-visible {
 .effort-row .row-head {
   font-size: 0.9rem;
   line-height: 1.35;
+}
+
+.effort-row .row-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 .effort-row .row-equals {

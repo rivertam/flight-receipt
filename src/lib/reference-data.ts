@@ -1,46 +1,109 @@
 /**
- * Annual emission reductions from sustained, year-long efforts, tonnes CO₂e
- * per year. Central estimates from Wynes & Nicholas (2017) where available;
- * carpooling derived from EEA per-km car emissions, composting from EPA
- * landfill-methane factors. Order-of-magnitude by design.
+ * Absolute activity footprints — amounts, never savings-vs-a-baseline.
+ * Each activity has a per-unit footprint and a "typical amount" benchmark:
+ *
+ *   typicalKg = typicalAmount × kgPerUnit
+ *
+ * Bases: EPA (typical passenger vehicle: 400 g CO₂/mi, 11,500 mi/yr),
+ * fueleconomy.gov (EV ≈110 g/mi on the average US grid), Scarborough et al.
+ * 2014 (diet footprints per day, taken as 3 meals/day, 1,095 meals/yr),
+ * Berners-Lee (plastics), US grid-average electricity (A/C).
  */
-export interface YearEffort {
+export interface Activity {
   id: string
-  label: string
-  tonnesPerYear: number
+  /** The activity, e.g. "Driving a gas car". */
+  noun: string
+  /** The benchmark bar label, e.g. "a year at the U.S. average (11,500 mi)". */
+  typicalLabel: string
+  kgPerUnit: number
+  typicalAmount: number
+  /** Flight-equivalent phrasing: `{count} {unitLabel}`, e.g. "6,500 miles in a gas car". */
+  unitLabel: string
   basis: string
 }
 
-export const YEAR_EFFORTS: YearEffort[] = [
-  { id: 'car-free', label: 'Live entirely car-free', tonnesPerYear: 2.4, basis: 'Wynes & Nicholas 2017' },
-  { id: 'ev', label: 'Swap the gas car for an EV', tonnesPerYear: 1.15, basis: 'Wynes & Nicholas 2017' },
-  { id: 'plant-based', label: 'Eat fully plant-based', tonnesPerYear: 0.8, basis: 'Wynes & Nicholas 2017' },
-  { id: 'carpool', label: 'Carpool every commute', tonnesPerYear: 0.6, basis: 'half of a 30 km/day drive, EEA' },
-  { id: 'food-waste', label: 'Waste zero food', tonnesPerYear: 0.37, basis: 'FAO-based estimate' },
-  { id: 'laundry', label: 'Cold-wash & line-dry all laundry', tonnesPerYear: 0.46, basis: 'Wynes & Nicholas 2017' },
-  { id: 'recycle', label: 'Recycle everything', tonnesPerYear: 0.21, basis: 'Wynes & Nicholas 2017' },
-  { id: 'compost', label: 'Compost every food scrap', tonnesPerYear: 0.1, basis: 'EPA landfill-methane estimate' },
-]
-
-/**
- * Footprints of the small stuff guilt tends to focus on, kg CO₂e per item.
- * Order-of-magnitude figures from Berners-Lee, "How Bad Are Bananas?" (2020)
- * and US grid-average electricity.
- */
-export interface SmallItem {
-  id: string
-  /** Label for a count of items, e.g. "plastic straws skipped". */
-  label: string
-  kgEach: number
-  basis: string
-}
-
-export const SMALL_STUFF: SmallItem[] = [
-  { id: 'straw', label: 'plastic straws', kgEach: 0.0015, basis: '≈1.5 g CO₂e each' },
-  { id: 'bag', label: 'single-use plastic bags', kgEach: 0.01, basis: '≈10 g each' },
-  { id: 'bottle', label: 'half-liter plastic bottles', kgEach: 0.11, basis: '≈110 g each' },
-  { id: 'burger', label: 'cheeseburgers', kgEach: 3, basis: '≈3 kg each' },
-  { id: 'ac', label: 'hours of central air conditioning', kgEach: 1.1, basis: '≈1.1 kg per hour, US grid' },
+export const ACTIVITIES: Activity[] = [
+  {
+    id: 'gas-car',
+    noun: 'Driving a gas car',
+    typicalLabel: 'a year at the U.S. average (11,500 mi)',
+    kgPerUnit: 0.4,
+    typicalAmount: 11500,
+    unitLabel: 'miles in a gas car',
+    basis: 'EPA: ≈400 g CO₂/mi typical passenger vehicle',
+  },
+  {
+    id: 'ev',
+    noun: 'Driving an EV',
+    typicalLabel: 'a year at the U.S. average (11,500 mi)',
+    kgPerUnit: 0.11,
+    typicalAmount: 11500,
+    unitLabel: 'miles in an EV',
+    basis: '≈110 g CO₂/mi on the average U.S. grid, fueleconomy.gov',
+  },
+  {
+    id: 'diet-average',
+    noun: 'Eating, average diet',
+    typicalLabel: 'a year of meals (1,095)',
+    kgPerUnit: 1.88,
+    typicalAmount: 1095,
+    unitLabel: 'average-diet meals',
+    basis: 'Scarborough et al. 2014: medium meat-eater, ≈1.9 kg/meal',
+  },
+  {
+    id: 'diet-vegetarian',
+    noun: 'Eating vegetarian',
+    typicalLabel: 'a year of meals (1,095)',
+    kgPerUnit: 1.27,
+    typicalAmount: 1095,
+    unitLabel: 'vegetarian meals',
+    basis: 'Scarborough et al. 2014: ≈1.3 kg/meal',
+  },
+  {
+    id: 'diet-vegan',
+    noun: 'Eating vegan',
+    typicalLabel: 'a year of meals (1,095)',
+    kgPerUnit: 0.96,
+    typicalAmount: 1095,
+    unitLabel: 'vegan meals',
+    basis: 'Scarborough et al. 2014: ≈1 kg/meal',
+  },
+  {
+    id: 'food-waste',
+    noun: 'Food thrown away',
+    typicalLabel: 'the waste from a year of meals (~1,100)',
+    kgPerUnit: 0.34,
+    typicalAmount: 1095,
+    unitLabel: 'meals’ worth of food waste',
+    basis: '≈0.34 kg wasted per meal, FAO-based',
+  },
+  {
+    id: 'ac',
+    noun: 'Central air conditioning',
+    typicalLabel: 'a hot summer (≈800 hours)',
+    kgPerUnit: 1.1,
+    typicalAmount: 800,
+    unitLabel: 'hours of central A/C',
+    basis: '≈3 kWh/h at the ≈0.37 kg/kWh U.S. grid average',
+  },
+  {
+    id: 'bottle',
+    noun: 'Bottled water',
+    typicalLabel: 'a bottle-a-day habit (365)',
+    kgPerUnit: 0.11,
+    typicalAmount: 365,
+    unitLabel: 'half-liter plastic bottles',
+    basis: '≈110 g each, Berners-Lee',
+  },
+  {
+    id: 'straw',
+    noun: 'Plastic straws',
+    typicalLabel: 'a straw-a-day habit (365)',
+    kgPerUnit: 0.0015,
+    typicalAmount: 365,
+    unitLabel: 'plastic straws',
+    basis: '≈1.5 g each, Berners-Lee',
+  },
 ]
 
 /**
