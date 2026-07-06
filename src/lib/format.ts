@@ -28,3 +28,15 @@ export function formatYears(years: number): string {
 export function formatUsd(usd: number): string {
   return dollars.format(usd)
 }
+
+export function formatCount(n: number): string {
+  if (n < 10) return String(Math.max(1, Math.round(n)))
+  const magnitude = 10 ** (Math.floor(Math.log10(n)) - 1)
+  return number.format(Math.round(n / magnitude) * magnitude)
+}
+
+export function formatYearsSpan(years: number): string {
+  if (years >= 100) return '100+'
+  if (years >= 10) return String(Math.round(years))
+  return years.toFixed(1)
+}

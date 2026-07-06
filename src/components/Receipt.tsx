@@ -15,14 +15,17 @@ function Row({
   value,
   footnote,
   hero,
+  fine,
 }: {
   label: string
   value: string
   footnote: string
   hero?: boolean
+  fine?: boolean
 }) {
+  const className = hero ? 'receipt-row hero' : fine ? 'receipt-row fine' : 'receipt-row'
   return (
-    <div className={hero ? 'receipt-row hero' : 'receipt-row'}>
+    <div className={className}>
       <span className="r-label">
         {label} <a className="fn" href={`#src-${footnote}`}>†</a>
       </span>
@@ -52,20 +55,21 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
         <Row label="CO₂ equivalent" value={formatTonnes(impact.tonnesCO2e)} footnote="myclimate" hero />
         <Row label="Arctic sea ice melted" value={formatIce(impact.iceM2)} footnote="seaice" />
         <Row
-          label="Travel carbon allowance used"
-          value={formatYears(impact.travelBudgetYears)}
-          footnote="budgets"
+          label="Carbon fee, were one charged"
+          value={`+${formatUsd(impact.damagesUsd)}`}
+          footnote="damages"
+          fine
         />
       </div>
       <div className="receipt-total">
         <div className="receipt-row">
           <span className="r-label">
-            Climate damages <a className="fn" href="#src-damages">†</a>
+            Travel allowance used <a className="fn" href="#src-budgets">†</a>
           </span>
           <span className="r-dots" aria-hidden="true" />
-          <span className="r-value">{formatUsd(impact.damagesUsd)}</span>
+          <span className="r-value">{formatYears(impact.travelBudgetYears)}</span>
         </div>
-        <span className="note">not included in your fare</span>
+        <span className="note">of the ≈0.4 t/yr a Paris-aligned life budgets for all travel</span>
       </div>
       <div className="receipt-foot">*** EXTERNALITIES BILLED SEPARATELY ***</div>
     </section>

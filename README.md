@@ -1,25 +1,51 @@
 # Flight Receipt
 
 **The part of the fare you don't pay.** Enter a flight, get the itemized bill the
-atmosphere picks up: CO₂e, Arctic sea ice loss, your Paris-aligned carbon budget,
-and unpriced climate damages in dollars.
+atmosphere picks up: CO₂e, Arctic sea ice loss, and how much of a Paris-aligned
+personal travel budget one itinerary consumes — plus what the same tonnes look
+like as cheeseburgers, plastic straws, or years of composting.
 
 A revival of [Shame Plane](https://web.archive.org/web/2020/https://shameplane.com/)
-(2019–2024) by Victor Müller / Grafik + Program — same data modules and sources,
-reframed from shame to disclosure: a bill, not a verdict.
+(2019–2024). Contemporary reporting — the
+[Thomson Reuters Foundation](https://www.euronews.com/2019/08/08/flight-shame-website-spells-out-emissions-toll-on-global-climate)
+and [Fast Company](https://www.fastcompany.com/90378092/this-site-will-show-you-exactly-how-ashamed-you-should-be-of-flying)
+— credits Stockholm web and typeface designer **Victor Muller**, who built it as a
+personal project; the site itself signed off with a link to his studio page,
+[Grafik + Program](https://web.archive.org/web/20210127130235/https://grafikprogram.com/).
+This version keeps his data and sources, fixes two calculation bugs, and retires
+the shame: it's a bill, not a verdict.
 
 ## Develop
 
 ```bash
 bun install
 bun run dev        # dev server
-bun run test       # emissions-math tests (vitest)
+bun run test       # emissions math + render smoke tests (vitest)
 bun run typecheck  # tsc
 bun run build      # production build → dist/
 ```
 
 No backend. Everything (airport data, math) runs client-side, so `dist/` deploys
 to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
+
+## What's on the page
+
+1. **The receipt** — CO₂e (myclimate model), Arctic sea ice melted (Notz &
+   Stroeve 2016), a carbon-fee line at the US EPA's damage estimate (deliberately
+   fine print: no such fee exists), and the total: years of Paris-aligned travel
+   allowance consumed.
+2. **The flight vs. a year of trying** — 365-day efforts (car-free, EV swap,
+   plant-based, carpooling, zero food waste, cold-wash laundry, recycling,
+   composting; Wynes & Nicholas 2017 central estimates where available) against
+   one itinerary, each labeled with how many years it takes to equal the flight.
+3. **The small stuff, at flight scale** — the flight converted into plastic
+   straws, bags, bottles, cheeseburgers, and A/C hours (order-of-magnitude,
+   Berners-Lee). The thesis: get the big decisions right and the small ones stop
+   carrying the guilt.
+4. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
+   targets (1.5-Degree Lifestyles, Aalto/IGES: 3.0 → 2.5 → 1.4 → 0.7 t/yr), each
+   with the slice available for all mobility, plus a legend explaining every
+   benchmark.
 
 ## Methodology
 
@@ -36,17 +62,6 @@ weight, `EF·M + P` = 3.15 kg CO₂/kg fuel × 2 (non-CO₂ altitude effects) + 
 (fuel pre-production). Flights ≤1,500 km use the short-haul curve, ≥2,500 km the
 long-haul curve, linear interpolation between.
 
-Derived externalities:
-
-- **Arctic sea ice**: 3 m² September sea-ice loss per tonne CO₂ (Notz & Stroeve,
-  *Science*, 2016)
-- **Travel allowance**: 0.425 tCO₂e/person/year for all car + air travel
-  (1.5-Degree Lifestyles, Aalto/IGES)
-- **Climate damages**: $190/tCO₂ (US EPA 2023 central social cost of carbon, 2%
-  discount rate)
-- **Lifestyle comparisons**: Wynes & Nicholas (2017), BBC, EEA — as compiled by
-  the original site
-
 ### Deliberate deviations from the original site
 
 1. **Fixed the x² bug.** The original computed `a*x^2` in JavaScript, where `^`
@@ -54,9 +69,12 @@ Derived externalities:
    long-haul flights ~10–15%. (Its published example, NY⇄Paris economy = 2.3 t,
    reproduces exactly with the bug; corrected it's ≈2.6 t.)
 2. **Documented interpolation** between 1,500–2,500 km instead of the original's
-   hard 2,000 km cutoff (removes the discontinuity).
-3. **Added the damages line** — the EPA social cost of carbon applied to full
-   CO₂e including non-CO₂ effects; treat as an order-of-magnitude estimate.
+   hard 2,000 km cutoff.
+3. **Comparisons rethought.** The original's tick-what-you-do checkboxes (with
+   e.g. car-free at 1.33 t/yr) became equivalence displays using Wynes &
+   Nicholas central estimates (car-free 2.4 t/yr) plus per-item conversions.
+4. **Carbon-fee line added** — EPA's $190/t social cost of carbon applied to
+   full CO₂e, framed as the fee no ticket charges, kept out of the headline.
 
 ## Data
 

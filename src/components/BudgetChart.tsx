@@ -1,5 +1,5 @@
 import { BUDGET_TARGETS } from '../lib/reference-data'
-import { formatTonnes } from '../lib/format'
+import { formatTonnes, formatYearsSpan } from '../lib/format'
 import { TooltipLayer, useTooltip } from './Tooltip'
 
 const PLOT_HEIGHT = 190
@@ -18,19 +18,19 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
     <section className="section">
       <h2>The flight vs. your carbon budget</h2>
       <p className="section-sub">
-        Keeping warming near 1.5 °C works out to a shrinking personal footprint — the{' '}
-        <span className="swatch" style={{ background: 'var(--save)' }} />
-        slice is what the target leaves for <em>all</em> car and air travel, about{' '}
-        {formatTonnes(0.425)}/yr today.
+        These bars are the Paris Agreement, divided by everyone it covers. Nations sign it, argue
+        over it, occasionally walk out of it — but a 1.5&nbsp;°C world eventually splits the bill
+        per person, and this is one share. Being for the agreement is the easy part; the bars are
+        what it actually asks of a single life.
       </p>
       <div className="chart-card">
         <p className="hero-stat">
-          <span className="hero-number">
-            {budgetYears >= 100 ? '100+' : budgetYears.toFixed(1)} years
-          </span>
+          <span className="hero-number">{formatYearsSpan(budgetYears)} years</span>
           <br />
           <span className="hero-caption">
-            of your entire travel allowance, spent on this one trip.
+            of your travel allowance — the slice of a Paris-aligned footprint that covers{' '}
+            <em>all</em> getting around, roughly {formatTonnes(0.425)} per year — spent on this one
+            trip.
           </span>
         </p>
         <div className="budget-plot" style={{ height: PLOT_HEIGHT }}>
@@ -55,7 +55,7 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
                 onMouseEnter={(e) =>
                   show(
                     e,
-                    `${target.year} target: ${formatTonnes(target.total)}/yr per person, of which everything except travel: ${formatTonnes(target.total - target.travel)}`,
+                    `${target.year}: ${formatTonnes(target.total)}/yr per person in total — food, housing, goods, services`,
                   )
                 }
                 onMouseLeave={hide}
@@ -66,7 +66,7 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
                 onMouseEnter={(e) =>
                   show(
                     e,
-                    `${target.year}: ${formatTonnes(target.travel)}/yr for all car + air travel`,
+                    `${target.year}: ${formatTonnes(target.travel)}/yr for all travel — car, bus, train, and plane combined`,
                   )
                 }
                 onMouseLeave={hide}
@@ -82,14 +82,40 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
             </div>
           ))}
         </div>
-        <p className="chart-note">
-          <span className="swatch" style={{ background: 'var(--cost)' }} />
-          this flight&ensp;
-          <span className="swatch" style={{ background: 'var(--save)' }} />
-          travel allowance&ensp;
-          <span className="swatch" style={{ background: 'var(--save-soft)' }} />
-          food, housing, goods, everything else
-        </p>
+        <dl className="benchmark-legend">
+          <div>
+            <dt>
+              <span className="swatch" style={{ background: 'var(--cost)' }} />
+              this flight
+            </dt>
+            <dd>one itinerary, one seat — for comparison against whole years</dd>
+          </div>
+          {BUDGET_TARGETS.map((t) => (
+            <div key={t.year}>
+              <dt>{t.year}</dt>
+              <dd>
+                {formatTonnes(t.total)} per person-year: {t.meaning}
+              </dd>
+            </div>
+          ))}
+          <div>
+            <dt>
+              <span className="swatch" style={{ background: 'var(--save)' }} />
+              dark slice
+            </dt>
+            <dd>
+              the travel allowance: a full year of <em>all</em> mobility — every car trip, bus,
+              train, ferry, and flight
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <span className="swatch" style={{ background: 'var(--save-soft)' }} />
+              light slice
+            </dt>
+            <dd>everything else a life emits: food, housing, goods, services</dd>
+          </div>
+        </dl>
         <details className="data-table">
           <summary>Data table</summary>
           <table>

@@ -4,7 +4,8 @@ import { flightImpact, type Cabin } from './lib/emissions'
 import { formatTonnes } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
-import { LifestyleChart } from './components/LifestyleChart'
+import { YearOfTrying } from './components/YearOfTrying'
+import { SmallStuff } from './components/SmallStuff'
 import { BudgetChart } from './components/BudgetChart'
 import { Sources } from './components/Sources'
 
@@ -48,7 +49,6 @@ function initialState(): FlightState {
 
 export default function App() {
   const [state, setState] = useState<FlightState>(initialState)
-  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
 
   const impact = useMemo(() => flightImpact(state), [state])
 
@@ -62,22 +62,13 @@ export default function App() {
     document.title = `${state.from.iata} ${state.roundTrip ? '⇄' : '→'} ${state.to.iata} · ${formatTonnes(impact.tonnesCO2e)} CO₂e — Flight Receipt`
   }, [state, impact])
 
-  function toggleAction(id: string) {
-    setChecked((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
   return (
     <div className="wrap">
       <header className="masthead">
         <h1>Flight Receipt</h1>
         <p>
-          Every ticket has a price that isn’t printed on it. Enter a flight and see the itemized
-          bill the atmosphere picks up.
+          Every ticket has a price that isn’t printed on it. This is the rest of the bill — no
+          guilt trips, nothing for sale, just numbers you can check.
         </p>
       </header>
 
@@ -100,13 +91,13 @@ export default function App() {
         impact={impact}
       />
 
-      <LifestyleChart
+      <YearOfTrying
         flightTonnes={impact.tonnesCO2e}
         roundTrip={state.roundTrip}
         toCity={state.to.city}
-        checked={checked}
-        onToggle={toggleAction}
       />
+
+      <SmallStuff flightTonnes={impact.tonnesCO2e} />
 
       <BudgetChart flightTonnes={impact.tonnesCO2e} budgetYears={impact.travelBudgetYears} />
 
