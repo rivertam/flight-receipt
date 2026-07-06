@@ -344,6 +344,13 @@ button:focus-visible {
 .bar-h {
   border-radius: 0 4px 4px 0;
   min-width: 2px;
+  transition: width 480ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-h {
+    transition: none;
+  }
 }
 
 .chart-note {
@@ -491,41 +498,6 @@ button:focus-visible {
   border: 0;
   border-top: 1px dashed var(--baseline);
   margin: 0.35rem 0;
-}
-
-/* ---------- the small stuff ---------- */
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.75rem;
-}
-
-.tile {
-  background: var(--card);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  padding: 1rem 1.1rem 0.9rem;
-}
-
-.tile .tile-number {
-  font-size: 1.7rem;
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.tile .tile-label {
-  color: var(--ink-2);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.tile .tile-basis {
-  color: var(--muted);
-  font-size: 0.78rem;
-  margin-top: 0.35rem;
 }
 
 /* ---------- budget chart ---------- */

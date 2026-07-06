@@ -19,6 +19,8 @@ export interface Activity {
   typicalAmount: number
   /** Flight-equivalent phrasing: `{count} {unitLabel}`, e.g. "6,500 miles in a gas car". */
   unitLabel: string
+  /** Compact unit for the chart's value column, e.g. "miles". */
+  unitShort: string
   basis: string
 }
 
@@ -30,6 +32,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.4,
     typicalAmount: 11500,
     unitLabel: 'miles in a gas car',
+    unitShort: 'miles',
     basis: 'EPA: ≈400 g CO₂/mi typical passenger vehicle',
   },
   {
@@ -39,6 +42,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.11,
     typicalAmount: 11500,
     unitLabel: 'miles in an EV',
+    unitShort: 'miles',
     basis: '≈110 g CO₂/mi on the average U.S. grid, fueleconomy.gov',
   },
   {
@@ -48,6 +52,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 1.88,
     typicalAmount: 1095,
     unitLabel: 'average-diet meals',
+    unitShort: 'meals',
     basis: 'Scarborough et al. 2014: medium meat-eater, ≈1.9 kg/meal',
   },
   {
@@ -57,6 +62,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 1.27,
     typicalAmount: 1095,
     unitLabel: 'vegetarian meals',
+    unitShort: 'meals',
     basis: 'Scarborough et al. 2014: ≈1.3 kg/meal',
   },
   {
@@ -66,6 +72,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.96,
     typicalAmount: 1095,
     unitLabel: 'vegan meals',
+    unitShort: 'meals',
     basis: 'Scarborough et al. 2014: ≈1 kg/meal',
   },
   {
@@ -75,6 +82,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.34,
     typicalAmount: 1095,
     unitLabel: 'meals’ worth of food waste',
+    unitShort: 'meals’ waste',
     basis: '≈0.34 kg wasted per meal, FAO-based',
   },
   {
@@ -84,6 +92,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 1.1,
     typicalAmount: 800,
     unitLabel: 'hours of central A/C',
+    unitShort: 'hours',
     basis: '≈3 kWh/h at the ≈0.37 kg/kWh U.S. grid average',
   },
   {
@@ -93,7 +102,18 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.11,
     typicalAmount: 365,
     unitLabel: 'half-liter plastic bottles',
+    unitShort: 'bottles',
     basis: '≈110 g each, Berners-Lee',
+  },
+  {
+    id: 'chatgpt',
+    noun: 'Asking ChatGPT (OpenAI)',
+    typicalLabel: '30 queries a day for a year (10,950)',
+    kgPerUnit: 0.00013,
+    typicalAmount: 10950,
+    unitLabel: 'ChatGPT queries',
+    unitShort: 'queries',
+    basis: 'OpenAI: ≈0.34 Wh/query (2025) ≈0.13 g CO₂e on the U.S. grid',
   },
   {
     id: 'straw',
@@ -102,6 +122,7 @@ export const ACTIVITIES: Activity[] = [
     kgPerUnit: 0.0015,
     typicalAmount: 365,
     unitLabel: 'plastic straws',
+    unitShort: 'straws',
     basis: '≈1.5 g each, Berners-Lee',
   },
 ]

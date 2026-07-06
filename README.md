@@ -37,11 +37,12 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
 2. **The flight vs. everything else** — absolute activity footprints, never
    savings-vs-a-baseline: a year of gas-car driving at the US average (EPA), a
    year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et
-   al. 2014), a year's food waste, a summer of A/C, a bottle-a-day and a
-   straw-a-day habit. A toggle re-prices the flight in each activity's own
-   units ("6,500 gas miles", "2,700 vegan meals", "1,700,000 straws"). The
-   thesis: get the big decisions right and the small ones stop carrying the
-   guilt.
+   al. 2014), a year's food waste, a summer of A/C, a bottle-a-day habit, a
+   straw-a-day habit, and 30 ChatGPT queries a day (OpenAI's ≈0.34 Wh/query).
+   A toggle animates the same bars into flight-equivalents, re-pricing the
+   trip in each activity's own units ("6,500 gas miles", "2,700 vegan meals",
+   "20,000,000 ChatGPT queries"). The thesis: get the big decisions right and
+   the small ones stop carrying the guilt.
 3. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
    targets (1.5-Degree Lifestyles, Aalto/IGES: 3.0 → 2.5 → 1.4 → 0.7 t/yr), each
    with the slice available for all mobility, plus a legend explaining every

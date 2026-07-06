@@ -37,17 +37,16 @@ describe('App', () => {
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
     expect(screen.getByText('4.6 t')).toBeDefined()
     expect(screen.getAllByText('a straw-a-day habit (365)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('30 queries a day for a year (10,950)').length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: 'This flight, in other units' }))
 
     const impact = jfkCdgImpact()
     for (const activity of ACTIVITIES) {
-      expect(
-        screen.getAllByText(formatCount((impact.tonnesCO2e * 1000) / activity.kgPerUnit)).length,
-      ).toBeGreaterThan(0)
+      const count = formatCount((impact.tonnesCO2e * 1000) / activity.kgPerUnit)
+      expect(screen.getByText(`${count} ${activity.unitShort}`)).toBeDefined()
     }
-    expect(screen.getByText('miles in a gas car')).toBeDefined()
-    expect(screen.getByText('vegan meals')).toBeDefined()
+    expect(screen.queryByText('4.6 t')).toBeNull()
   })
 
   test('defaults to economy when the URL has no cabin', () => {

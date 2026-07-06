@@ -17,6 +17,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
   const flightKg = flightTonnes * 1000
   const typicalTonnes = (a: (typeof ACTIVITIES)[number]) => (a.typicalAmount * a.kgPerUnit) / 1000
   const scaleMax = Math.max(flightTonnes, ...ACTIVITIES.map(typicalTonnes))
+  const flightWidth = `${(flightTonnes / scaleMax) * 100}%`
 
   return (
     <section className="section">
@@ -45,68 +46,68 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
           </button>
         </div>
 
-        {mode === 'amounts' ? (
-          <div className="effort-rows">
-            <div className="effort-row">
-              <span className="row-head">
-                <span className="swatch" style={{ background: 'var(--cost)' }} />
-                <strong>This flight</strong>
-              </span>
-              <div className="bar-h-track">
-                <div
-                  className="bar-h"
-                  style={{
-                    width: `${(flightTonnes / scaleMax) * 100}%`,
-                    background: 'var(--cost)',
-                  }}
-                  onMouseEnter={(e) =>
-                    show(e, `One ${roundTrip ? 'round trip' : 'flight'}: ${formatTonnes(flightTonnes)} CO₂e`)
-                  }
-                  onMouseLeave={hide}
-                />
-              </div>
-              <span className="row-equals">
-                <strong>{formatTonnes(flightTonnes)}</strong>
-              </span>
+        <div className="effort-rows">
+          <div className="effort-row">
+            <span className="row-head">
+              <span className="swatch" style={{ background: 'var(--cost)' }} />
+              <strong>This flight</strong>
+            </span>
+            <div className="bar-h-track">
+              <div
+                className="bar-h"
+                style={{ width: flightWidth, background: 'var(--cost)' }}
+                onMouseEnter={(e) =>
+                  show(e, `One ${roundTrip ? 'round trip' : 'flight'}: ${formatTonnes(flightTonnes)} CO₂e`)
+                }
+                onMouseLeave={hide}
+              />
             </div>
-            <hr className="flight-row-divider" />
-            {ACTIVITIES.map((activity) => {
-              const tonnes = typicalTonnes(activity)
-              return (
-                <div className="effort-row" key={activity.id}>
-                  <span className="row-head">
-                    {activity.noun}
-                    <span className="row-detail">{activity.typicalLabel}</span>
+            <span className="row-equals">
+              <strong>{formatTonnes(flightTonnes)}</strong>
+            </span>
+          </div>
+          <hr className="flight-row-divider" />
+          {ACTIVITIES.map((activity) => {
+            const tonnes = typicalTonnes(activity)
+            const count = flightKg / activity.kgPerUnit
+            const isAmounts = mode === 'amounts'
+            return (
+              <div className="effort-row" key={activity.id}>
+                <span className="row-head">
+                  {activity.noun}
+                  <span className="row-detail">
+                    {isAmounts ? activity.typicalLabel : activity.basis}
                   </span>
-                  <div className="bar-h-track">
-                    <div
-                      className="bar-h"
-                      style={{
-                        width: `${(tonnes / scaleMax) * 100}%`,
-                        background: 'var(--save)',
-                      }}
-                      onMouseEnter={(e) => show(e, `${activity.noun}: ${activity.basis}`)}
-                      onMouseLeave={hide}
-                    />
-                  </div>
-                  <span className="row-equals">
-                    <strong>{formatTonnesSmart(tonnes)}</strong>
-                  </span>
+                </span>
+                <div className="bar-h-track">
+                  <div
+                    className="bar-h"
+                    style={{
+                      width: isAmounts ? `${(tonnes / scaleMax) * 100}%` : flightWidth,
+                      background: 'var(--save)',
+                    }}
+                    onMouseEnter={(e) =>
+                      show(
+                        e,
+                        isAmounts
+                          ? `${activity.typicalLabel}: ${formatTonnesSmart(tonnes)} CO₂e (${activity.basis})`
+                          : `${formatCount(count)} ${activity.unitLabel} ≈ ${formatTonnes(flightTonnes)} CO₂e — this flight`,
+                      )
+                    }
+                    onMouseLeave={hide}
+                  />
                 </div>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="tiles">
-            {ACTIVITIES.map((activity) => (
-              <div className="tile" key={activity.id}>
-                <div className="tile-number">{formatCount(flightKg / activity.kgPerUnit)}</div>
-                <div className="tile-label">{activity.unitLabel}</div>
-                <div className="tile-basis">{activity.basis}</div>
+                <span className="row-equals">
+                  <strong>
+                    {isAmounts
+                      ? formatTonnesSmart(tonnes)
+                      : `${formatCount(count)} ${activity.unitShort}`}
+                  </strong>
+                </span>
               </div>
-            ))}
-          </div>
-        )}
+            )
+          })}
+        </div>
 
         <p className="chart-note">
           One itinerary outweighs almost every full-year line on this list. The habits still count

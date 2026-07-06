@@ -49,6 +49,18 @@ const SOURCES: Source[] = [
     url: 'https://en.wikipedia.org/wiki/How_Bad_Are_Bananas%3F',
   },
   {
+    anchor: 'ai-openai',
+    kicker: 'AI query energy',
+    title: 'OpenAI / Sam Altman (2025): the average ChatGPT query uses ≈0.34 Wh',
+    url: 'https://blog.samaltman.com/the-gentle-singularity',
+  },
+  {
+    anchor: 'ai-google',
+    kicker: 'AI query emissions',
+    title: 'Google (2025): a median Gemini text prompt measures 0.24 Wh, 0.03 g CO₂e',
+    url: 'https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference',
+  },
+  {
     anchor: 'damages',
     kicker: 'Carbon fee benchmark',
     title: 'US EPA (2023): social cost of CO₂, $190/t central — the fee level damages imply',
@@ -161,6 +173,12 @@ export function Sources() {
             vegetarian ≈1.3 kg, vegan ≈1 kg per meal; food waste ≈0.34 kg per meal (FAO-based);
             central A/C ≈1.1 kg/hour (≈3 kWh at ≈0.37 kg/kWh); half-liter bottle ≈110 g and straw
             ≈1.5 g (Berners-Lee). All order-of-magnitude by design.
+          </li>
+          <li>
+            AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e at the
+            US grid average, the figure used here. Google’s measured median for a Gemini text
+            prompt is lower still (0.24 Wh, 0.03 g CO₂e market-based). Either way, a year of
+            heavy chatbot use is invisible next to a flight.
           </li>
           <li>
             The carbon-fee line prices this flight’s CO₂e at the US EPA’s central social cost of
