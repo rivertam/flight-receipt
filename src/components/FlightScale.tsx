@@ -112,7 +112,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                       ? formatTonnesSmart(tonnes)
                       : `${formatCount(count)} ${activity.unitShort}`}
                   </strong>
-                  {!isAmounts && <span className="row-sub">{formatTonnes(roundedTonnes)}</span>}
+                  {!isAmounts && <span className="row-sub">≈{formatTonnes(roundedTonnes)}</span>}
                 </span>
               </div>
             )
