@@ -5,6 +5,10 @@ import { TooltipLayer, useTooltip } from './Tooltip'
 
 type Mode = 'amounts' | 'equivalents'
 
+function approx(label: string): string {
+  return label.startsWith('<') ? label : `≈${label}`
+}
+
 interface FlightScaleProps {
   flightTonnes: number
   roundTrip: boolean
@@ -103,9 +107,10 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                 <span className="row-equals">
                   <strong>
                     {isAmounts
-                      ? formatTonnesSmart(tonnes)
-                      : `${formatCount(count)} ${activity.unitShort}`}
+                      ? approx(formatTonnesSmart(tonnes))
+                      : `≈${formatCount(count)} ${activity.unitShort}`}
                   </strong>
+                  {!isAmounts && <span className="row-sub">{approx(formatTonnes(roundedTonnes))}</span>}
                 </span>
               </div>
             )
