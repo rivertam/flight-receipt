@@ -4,10 +4,10 @@ import { Cite } from './Cite'
 export function Sources() {
   return (
     <section className="section" id="sources">
-      <h2>The fine print</h2>
+      <h2>Check the math</h2>
       <p className="section-sub">
-        Every superscript on this page lands on one of the numbered cards below; click one and
-        the matching card lights up. Each card links out to the primary source.
+        Every small blue number on this page lands on one of the numbered cards below; click one
+        and the matching card lights up. Each card links out to the primary source.
       </p>
       <p className="about-copy">
         Flight Receipt is an independent revival of{' '}
@@ -77,7 +77,9 @@ export function Sources() {
             meat) ≈1.9 kg, vegetarian ≈1.3 kg, vegan ≈1 kg per meal <Cite id="diets" />; food
             waste ≈0.34 kg per meal <Cite id="foodwaste" />; central A/C ≈1.1 kg/hour (≈3 kWh at
             the ≈0.37 kg/kWh grid average) <Cite id="grid" />; half-liter bottle ≈110 g and straw
-            ≈1.5 g <Cite id="items" />. All order-of-magnitude by design.
+            ≈1.5 g <Cite id="items" />; a 330 ml can of Diet Coke ≈150 g per the Carbon Trust’s
+            lifecycle assessment with Coca-Cola <Cite id="soda" />. All order-of-magnitude by
+            design.
           </li>
           <li>
             AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e at the

@@ -24,10 +24,19 @@ describe('App', () => {
     render(<App />)
 
     expect(screen.getAllByText('2.6 t').length).toBeGreaterThan(0)
-    expect(screen.getByText('7.8 m²')).toBeDefined()
+    expect(screen.getAllByText('7.8 m²').length).toBeGreaterThan(0)
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Carbon fee, were one charged/)).toBeDefined()
+    expect(screen.getAllByText(/Carbon fee/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
+  })
+
+  test('same-airport route prints a staycation, not phantom kilograms', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=JFK')
+    render(<App />)
+
+    expect(screen.getByText(/you’re already there/)).toBeDefined()
+    expect(screen.getByText(/NO CHARGE — ENJOY THE STAYCATION/)).toBeDefined()
+    expect(screen.getAllByText('0.0 t').length).toBeGreaterThan(0)
   })
 
   test('comparison chart shows absolute amounts and toggles to flight equivalents', () => {

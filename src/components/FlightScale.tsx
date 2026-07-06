@@ -19,17 +19,19 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
   const typicalTonnes = (a: (typeof ACTIVITIES)[number]) => (a.typicalAmount * a.kgPerUnit) / 1000
   const scaleMax = Math.max(flightTonnes, ...ACTIVITIES.map(typicalTonnes))
   const flightWidth = `${(flightTonnes / scaleMax) * 100}%`
+  const soda = ACTIVITIES.find((a) => a.id === 'soda')!
+  const colaYears = flightKg / soda.kgPerUnit / 365
 
   return (
     <section className="section">
       <h2>The flight vs. everything else</h2>
       <p className="section-sub">
-        The receipt prices this {roundTrip ? 'round trip' : 'flight'} at{' '}
-        {formatTonnes(flightTonnes)} of CO₂e. Here is that line item next to everyday activities,
-        each shown as an absolute amount — what the activity emits, period, never “savings”
-        against somebody’s assumed lifestyle. (A year of vegan meals weighs the same whether
-        you’re a fresh convert or twenty years in.) Flip the toggle to re-price the trip to{' '}
-        {toCity} in each activity’s own currency.
+        A number like {formatTonnes(flightTonnes)} is hard to feel. So here it is next to a whole
+        year of everyday things — a year of driving, a year of dinners, a Diet Coke every single
+        day. Every bar is an absolute amount: what the activity emits, full stop, never a
+        “saving” against somebody’s assumed lifestyle. (A year of vegan meals weighs the same
+        whether it’s your first or your twentieth.) Flip the toggle to weigh the{' '}
+        {roundTrip ? 'round trip' : 'flight'} to {toCity} in miles, meals, and cans instead.
       </p>
       <div className="chart-card">
         <div className="seg-toggle" role="group" aria-label="Comparison view">
@@ -74,6 +76,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
             const tonnes = typicalTonnes(activity)
             const count = flightKg / activity.kgPerUnit
             const roundedTonnes = (roundCount(count) * activity.kgPerUnit) / 1000
+            const habitYears = count / activity.typicalAmount
             const isAmounts = mode === 'amounts'
             return (
               <div className="effort-row" key={activity.id}>
@@ -100,7 +103,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                         e,
                         isAmounts
                           ? `${activity.typicalLabel}: ${formatTonnesSmart(tonnes)} CO₂e (${activity.basis})`
-                          : `${formatCount(count)} ${activity.unitLabel} ≈ ${formatTonnes(roundedTonnes)} CO₂e (this flight: ${formatTonnes(flightTonnes)} — exact match is ${formatWhole(count)})`,
+                          : `${formatCount(count)} ${activity.unitLabel} ≈ ${formatTonnes(roundedTonnes)} CO₂e${habitYears >= 1.5 ? ` — the typical pace, kept up for ≈${formatCount(habitYears)} years` : ''} (exact match: ${formatWhole(count)})`,
                       )
                     }
                     onMouseLeave={hide}
@@ -120,16 +123,17 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
         </div>
 
         <p className="chart-note">
-          That’s the quiet point of the whole receipt: one itinerary outweighs almost every
-          year-long line above it. The habits still count — but willpower is a budget too, and it
-          buys the most where the tonnes are: the flights, then the car, then the plate. The
-          straws will round themselves.
+          Here’s the quiet point of this whole page: one trip outweighs almost every year-long
+          line above it. The habits still count — but if you’re budgeting willpower, spend it
+          where the tonnes are: the flights, then the car, then the plate. The straws will round
+          themselves.
         </p>
         <p className="chart-note caveat">
-          A caveat, so the small stuff gets its due: these bars bill one line item — greenhouse
-          gases. Land use, water use, and plastic pollution are real costs kept on other ledgers;
-          a straw rounds to zero carbon and can still wash up on a beach. Those ledgers could get
-          receipts of their own someday. This one prices the cost where flying dominates.
+          A caveat, so the small stuff gets its due: these bars measure greenhouse gases and
+          nothing else. Land use, water use, and plastic in the ocean are real problems in their
+          own right — a straw rounds to zero carbon and can still wash up on a beach. They
+          deserve pages of their own someday. This page measures the one problem where flying
+          towers over everything.
         </p>
         <details className="data-table">
           <summary>Data table</summary>
@@ -164,6 +168,13 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
         </details>
         <TooltipLayer tip={tip} />
       </div>
+      {flightTonnes > 0 && (
+        <p className="pull-quote">
+          You could drink a Diet Coke <em>every day</em> for{' '}
+          <span className="mark">≈{formatCount(colaYears)} years</span> before it added up to
+          this one flight.
+        </p>
+      )}
     </section>
   )
 }

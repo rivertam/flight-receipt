@@ -66,9 +66,11 @@ export default function App() {
       <header className="masthead">
         <h1>Flight Receipt</h1>
         <p>
-          Every ticket has a second bill — charged to the atmosphere, split among everyone, never
-          printed at checkout. Pick a flight and this page prints it. No guilt trips, nothing for
-          sale; the small numbers beside each figure lead to the sources.
+          Most of us are quietly trying — the tote bag, the refilled bottle, the little pang over
+          a Diet Coke. It’s just surprisingly hard to know which habits are teaspoons and which
+          are bathtubs. Pick a flight and see what one trip adds to the sky, next to a whole year
+          of the small stuff. No scolding; almost nobody gets shown these numbers. Each little
+          blue number links to its source.
         </p>
       </header>
 
@@ -84,6 +86,7 @@ export default function App() {
       />
 
       <Receipt
+        key={`${state.from.iata}-${state.to.iata}-${state.cabin}-${state.roundTrip}`}
         from={state.from}
         to={state.to}
         cabin={state.cabin}
@@ -103,9 +106,9 @@ export default function App() {
 
       <footer className="site-foot">
         <p>
-          Estimates, honestly sourced — every number on the page traces to the fine print above.
-          To hand someone this exact flight, copy the URL: the whole route rides along in the
-          address.
+          Every number here is an estimate, and every estimate has a source — click the small
+          blue numbers to check the math. To hand someone this exact flight, copy the URL; the
+          route rides along in the address.
         </p>
       </footer>
     </div>

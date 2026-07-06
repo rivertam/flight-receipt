@@ -55,6 +55,14 @@ describe('flightImpact', () => {
     expect(roundTrip.tonnesCO2e).toBeCloseTo(oneWay.tonnesCO2e * 2, 10)
   })
 
+  test('a zero-distance trip bills nothing, not the curve constant', () => {
+    const impact = flightImpact({ from: JFK, to: JFK, cabin: 'first', roundTrip: true })
+    expect(impact.distanceKm).toBe(0)
+    expect(impact.tonnesCO2e).toBe(0)
+    expect(impact.iceM2).toBe(0)
+    expect(impact.damagesUsd).toBe(0)
+  })
+
   test('derived externalities scale from tonnes', () => {
     const impact = flightImpact({ from: JFK, to: CDG, cabin: 'first', roundTrip: true })
     expect(impact.iceM2).toBeCloseTo(impact.tonnesCO2e * 3, 10)

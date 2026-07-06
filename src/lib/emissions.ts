@@ -115,6 +115,9 @@ export interface FlightImpact {
 
 export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): FlightImpact {
   const distanceKm = greatCircleKm(from.lat, from.lon, to.lat, to.lon)
+  if (distanceKm < 0.5) {
+    return { distanceKm: 0, tonnesCO2e: 0, iceM2: 0, travelBudgetYears: 0, damagesUsd: 0 }
+  }
   const legs = roundTrip ? 2 : 1
   const tonnesCO2e = (perLegKg(distanceKm, cabin) * legs) / 1000
   return {

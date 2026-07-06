@@ -19,9 +19,8 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
     <section className="section">
       <h2>The flight vs. your travel allowance</h2>
       <p className="section-sub">
-        The receipt’s bottom line — “travel allowance used” — deserves an explanation, because
-        the allowance isn’t something this site invented. It falls out of the one climate deal
-        nearly every country on Earth has signed.
+        The receipt ends with a line called “travel allowance used” — a number we didn’t invent.
+        It falls out of the one climate deal nearly every country on Earth has signed.
       </p>
       <p className="section-sub">
         In December 2015, at a UN conference in Paris, 196 parties — essentially the whole world

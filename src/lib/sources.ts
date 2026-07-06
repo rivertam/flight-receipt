@@ -83,6 +83,12 @@ export const SOURCES: Source[] = [
     url: 'https://en.wikipedia.org/wiki/How_Bad_Are_Bananas%3F',
   },
   {
+    anchor: 'soda',
+    kicker: 'Soda footprints',
+    title: 'Carbon Trust × Coca-Cola LCA (2009): a 330 ml can of Diet Coke ≈ 150 g CO₂e',
+    url: 'https://trellis.net/article/canned-diet-coke-offers-smaller-carbon-footprint/',
+  },
+  {
     anchor: 'ai-openai',
     kicker: 'AI query energy',
     title: 'OpenAI / Sam Altman (2025): the average ChatGPT query uses ≈0.34 Wh',

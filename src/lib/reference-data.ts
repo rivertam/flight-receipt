@@ -116,6 +116,17 @@ export const ACTIVITIES: Activity[] = [
     sourceIds: ['items'],
   },
   {
+    id: 'soda',
+    noun: 'Drinking a Diet Coke',
+    typicalLabel: 'a can-a-day habit (365)',
+    kgPerUnit: 0.15,
+    typicalAmount: 365,
+    unitLabel: 'cans of Diet Coke',
+    unitShort: 'cans',
+    basis: 'Carbon Trust LCA: ≈150 g per 330 ml can',
+    sourceIds: ['soda'],
+  },
+  {
     id: 'chatgpt',
     noun: 'Asking ChatGPT (OpenAI)',
     typicalLabel: '30 queries a day for a year (10,950)',
