@@ -1,0 +1,133 @@
+export interface Source {
+  anchor: string
+  kicker: string
+  title: string
+  url: string
+}
+
+/**
+ * Ordered by first appearance on the page; the array index + 1 is the
+ * citation number shown in superscripts and on the source cards.
+ */
+export const SOURCES: Source[] = [
+  {
+    anchor: 'myclimate',
+    kicker: 'Emissions model',
+    title: 'myclimate flight calculator methodology (2018 parameters, archived)',
+    url: 'https://web.archive.org/web/20200812003135/https://www.myclimate.org/fileadmin/user_upload/myclimate_-_home/01_Information/01_About_myclimate/09_Calculation_principles/Documents/myclimate-flight-calculator-documentation_EN.pdf',
+  },
+  {
+    anchor: 'seaice',
+    kicker: 'Arctic sea ice',
+    title: 'Notz & Stroeve (2016): ~3 m² of September sea ice lost per tonne of CO₂',
+    url: 'https://www.science.org/doi/10.1126/science.aag2345',
+  },
+  {
+    anchor: 'seaice-guardian',
+    kicker: 'Arctic sea ice, explained',
+    title: 'The Guardian on the sea-ice figure and what it means',
+    url: 'https://www.theguardian.com/environment/2016/nov/03/your-carbon-footprint-destroys-30-square-metres-of-arctic-sea-ice-a-year',
+  },
+  {
+    anchor: 'damages',
+    kicker: 'Carbon fee benchmark',
+    title: 'US EPA (2023): social cost of CO₂, $190/t central — the fee level damages imply',
+    url: 'https://www.epa.gov/environmental-economics/scghg',
+  },
+  {
+    anchor: 'paris',
+    kicker: 'The treaty',
+    title: 'UNFCCC: the Paris Agreement — “well below 2 °C,” pursuing 1.5 °C',
+    url: 'https://unfccc.int/process-and-meetings/the-paris-agreement',
+  },
+  {
+    anchor: 'budgets',
+    kicker: 'Paris, per person',
+    title: '1.5-Degree Lifestyles report (Aalto University / IGES): per-person targets',
+    url: 'https://www.aalto.fi/en/department-of-design/15-degrees-lifestyles',
+  },
+  {
+    anchor: 'cars',
+    kicker: 'Gas car footprints',
+    title: 'US EPA: greenhouse gas emissions from a typical passenger vehicle',
+    url: 'https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle',
+  },
+  {
+    anchor: 'ev',
+    kicker: 'EV footprints',
+    title: 'US DOE (AFDC): emissions from electric vehicles on the U.S. grid',
+    url: 'https://afdc.energy.gov/vehicles/electric-emissions',
+  },
+  {
+    anchor: 'diets',
+    kicker: 'Diet footprints',
+    title: 'Scarborough et al. (2014): dietary emissions of meat-eaters, vegetarians and vegans',
+    url: 'https://link.springer.com/article/10.1007/s10584-014-1169-1',
+  },
+  {
+    anchor: 'foodwaste',
+    kicker: 'Food waste',
+    title: 'FAO: Food Wastage Footprint — the climate cost of uneaten food',
+    url: 'https://www.fao.org/4/i3347e/i3347e.pdf',
+  },
+  {
+    anchor: 'grid',
+    kicker: 'Grid intensity',
+    title: 'US EIA: CO₂ emitted per kilowatt-hour of U.S. electricity',
+    url: 'https://www.eia.gov/tools/faqs/faq.php?id=74&t=11',
+  },
+  {
+    anchor: 'items',
+    kicker: 'Everyday item footprints',
+    title: 'Berners-Lee, “How Bad Are Bananas?” — footprints of bottles, bags, straws',
+    url: 'https://en.wikipedia.org/wiki/How_Bad_Are_Bananas%3F',
+  },
+  {
+    anchor: 'ai-openai',
+    kicker: 'AI query energy',
+    title: 'OpenAI / Sam Altman (2025): the average ChatGPT query uses ≈0.34 Wh',
+    url: 'https://blog.samaltman.com/the-gentle-singularity',
+  },
+  {
+    anchor: 'ai-google',
+    kicker: 'AI query emissions',
+    title: 'Google (2025): a median Gemini text prompt measures 0.24 Wh, 0.03 g CO₂e',
+    url: 'https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference',
+  },
+  {
+    anchor: 'why-ice',
+    kicker: 'Why sea ice matters',
+    title: 'NSIDC: quick facts on Arctic sea ice',
+    url: 'https://nsidc.org/learn/parts-cryosphere/sea-ice',
+  },
+  {
+    anchor: 'albedo',
+    kicker: 'Albedo feedback',
+    title: 'NASA Earth Observatory: the Arctic is absorbing more sunlight',
+    url: 'https://earthobservatory.nasa.gov/images/84930/the-arctic-is-absorbing-more-sunlight',
+  },
+  {
+    anchor: 'credit-trf',
+    kicker: 'Original site credit',
+    title: 'Thomson Reuters Foundation (2019, via Euronews): Shame Plane and its creator',
+    url: 'https://www.euronews.com/2019/08/08/flight-shame-website-spells-out-emissions-toll-on-global-climate',
+  },
+  {
+    anchor: 'credit-fastco',
+    kicker: 'Original site credit',
+    title: 'Fast Company (2019): the designer behind Shame Plane',
+    url: 'https://www.fastcompany.com/90378092/this-site-will-show-you-exactly-how-ashamed-you-should-be-of-flying',
+  },
+  {
+    anchor: 'airports',
+    kicker: 'Airport data',
+    title: 'OurAirports open data (public domain)',
+    url: 'https://ourairports.com/data/',
+  },
+]
+
+export function sourceNumber(anchor: string): number {
+  const index = SOURCES.findIndex((s) => s.anchor === anchor)
+  if (index === -1) throw new Error(`Unknown source anchor: ${anchor}`)
+  return index + 1
+}

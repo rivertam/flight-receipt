@@ -1,6 +1,7 @@
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
 import { formatIce, formatKm, formatTonnes, formatUsd, formatYears } from '../lib/format'
+import { Cite } from './Cite'
 
 interface ReceiptProps {
   from: Airport
@@ -27,7 +28,7 @@ function Row({
   return (
     <div className={className}>
       <span className="r-label">
-        {label} <a className="fn" href={`#src-${footnote}`}>†</a>
+        {label} <Cite id={footnote} />
       </span>
       <span className="r-dots" aria-hidden="true" />
       <span className="r-value">{value}</span>
@@ -64,7 +65,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
       <div className="receipt-total">
         <div className="receipt-row">
           <span className="r-label">
-            Travel allowance used <a className="fn" href="#src-budgets">†</a>
+            Travel allowance used <Cite id="budgets" />
           </span>
           <span className="r-dots" aria-hidden="true" />
           <span className="r-value">{formatYears(impact.travelBudgetYears)}</span>

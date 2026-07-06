@@ -66,8 +66,9 @@ export default function App() {
       <header className="masthead">
         <h1>Flight Receipt</h1>
         <p>
-          Every ticket has a price that isn’t printed on it. This is the rest of the bill — no
-          guilt trips, nothing for sale, just numbers you can check.
+          Every ticket has a second bill — charged to the atmosphere, split among everyone, never
+          printed at checkout. Pick a flight and this page prints it. No guilt trips, nothing for
+          sale; the small numbers beside each figure lead to the sources.
         </p>
       </header>
 
@@ -102,8 +103,9 @@ export default function App() {
 
       <footer className="site-foot">
         <p>
-          Estimates, honestly sourced. Share this exact flight by copying the URL — it’s all in
-          there.
+          Estimates, honestly sourced — every number on the page traces to the fine print above.
+          To hand someone this exact flight, copy the URL: the whole route rides along in the
+          address.
         </p>
       </footer>
     </div>

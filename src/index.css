@@ -75,8 +75,38 @@ a:hover {
 
 .section > .section-sub {
   color: var(--ink-2);
-  margin: 0 0 1.5rem;
+  margin: 0 0 1rem;
   max-width: 62ch;
+}
+
+.section > .section-sub:last-of-type {
+  margin-bottom: 1.5rem;
+}
+
+sup.cite {
+  line-height: 0;
+  font-size: 0.72em;
+}
+
+sup.cite a {
+  color: var(--save);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0 0.12em;
+}
+
+sup.cite a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--save);
+}
+
+sup.cite + sup.cite::before {
+  content: ',';
+  color: var(--save);
+}
+
+.receipt sup.cite a {
+  color: var(--muted);
 }
 
 /* ---------- flight form ---------- */
@@ -625,10 +655,23 @@ button:focus-visible {
   text-decoration: none;
   font-size: 0.88rem;
   line-height: 1.45;
+  scroll-margin-top: 1.25rem;
 }
 
 .source-card:hover {
   border-color: var(--baseline);
+}
+
+.source-card:target {
+  border-color: var(--cost);
+  box-shadow: 0 0 0 3px rgba(235, 104, 52, 0.22);
+}
+
+.source-card .src-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
 }
 
 .source-card .src-kicker {
@@ -637,6 +680,21 @@ button:focus-visible {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+
+.source-card .src-num {
+  flex-shrink: 0;
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0 0.45em;
+}
+
+.source-card:target .src-num {
+  border-color: var(--cost);
+  color: var(--cost);
 }
 
 .source-card .src-title {

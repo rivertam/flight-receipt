@@ -1,5 +1,6 @@
 import { BUDGET_TARGETS } from '../lib/reference-data'
 import { formatTonnes, formatYearsSpan } from '../lib/format'
+import { Cite } from './Cite'
 import { TooltipLayer, useTooltip } from './Tooltip'
 
 const PLOT_HEIGHT = 190
@@ -16,21 +17,37 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
 
   return (
     <section className="section">
-      <h2>The flight vs. your carbon budget</h2>
+      <h2>The flight vs. your travel allowance</h2>
       <p className="section-sub">
-        These bars are the Paris Agreement, divided by everyone it covers. Nations sign it, argue
-        over it, occasionally walk out of it — but a 1.5&nbsp;°C world eventually splits the bill
-        per person, and this is one share. Being for the agreement is the easy part; the bars are
-        what it actually asks of a single life.
+        The receipt’s bottom line — “travel allowance used” — deserves an explanation, because
+        the allowance isn’t something this site invented. It falls out of the one climate deal
+        nearly every country on Earth has signed.
+      </p>
+      <p className="section-sub">
+        In December 2015, at a UN conference in Paris, 196 parties — essentially the whole world
+        — adopted the Paris Agreement. <Cite id="paris" /> Its core promise is a ceiling: hold
+        the rise in global average temperature to well below 2 °C above pre-industrial levels,
+        and pursue efforts to stop near 1.5 °C, the range past which heat, harvests, and
+        coastlines get much harder to live with. The treaty sets national pledges and five-year
+        report cards, but it binds countries, not people — it never mentions your vacation.
+      </p>
+      <p className="section-sub">
+        A temperature ceiling is secretly a carbon ceiling: past a certain total of CO₂e, the
+        thermometer follows, no matter who emitted it. Researchers at Aalto University and
+        Japan’s IGES turned that global total into a personal one — divide what remains by the
+        people sharing it — and got the footprint a 1.5 °C-compatible life can spend each year:
+        roughly 2.5 t by 2030, falling to 0.7 t by 2050, for everything combined.{' '}
+        <Cite id="budgets" /> The slice available for getting around — car, bus, train, ferry,
+        and plane, all of it — is the travel allowance on your receipt: about 0.4 t a year now,
+        tightening each decade. Below, those allowances stand next to this one flight.
       </p>
       <div className="chart-card breakout">
         <p className="hero-stat">
           <span className="hero-number">{formatYearsSpan(budgetYears)} years</span>
           <br />
           <span className="hero-caption">
-            of your travel allowance — the slice of a Paris-aligned footprint that covers{' '}
-            <em>all</em> getting around, roughly {formatTonnes(0.425)} per year — spent on this one
-            trip.
+            of your travel allowance — the roughly {formatTonnes(0.425)} a year that covers{' '}
+            <em>all</em> getting around — spent on this one trip.
           </span>
         </p>
         <div className="budget-plot" style={{ height: PLOT_HEIGHT }}>

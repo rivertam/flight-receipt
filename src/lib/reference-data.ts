@@ -5,7 +5,7 @@
  *   typicalKg = typicalAmount × kgPerUnit
  *
  * Bases: EPA (typical passenger vehicle: 400 g CO₂/mi, 11,500 mi/yr),
- * fueleconomy.gov (EV ≈110 g/mi on the average US grid), Scarborough et al.
+ * US DOE/AFDC (EV ≈110 g/mi on the average US grid), Scarborough et al.
  * 2014 (diet footprints per day, taken as 3 meals/day, 1,095 meals/yr),
  * Berners-Lee (plastics), US grid-average electricity (A/C).
  */
@@ -22,6 +22,8 @@ export interface Activity {
   /** Compact unit for the chart's value column, e.g. "miles". */
   unitShort: string
   basis: string
+  /** Anchors into SOURCES, rendered as citation superscripts. */
+  sourceIds: string[]
 }
 
 export const ACTIVITIES: Activity[] = [
@@ -34,6 +36,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'miles in a gas car',
     unitShort: 'miles',
     basis: 'EPA: ≈400 g CO₂/mi typical passenger vehicle',
+    sourceIds: ['cars'],
   },
   {
     id: 'ev',
@@ -43,7 +46,8 @@ export const ACTIVITIES: Activity[] = [
     typicalAmount: 11500,
     unitLabel: 'miles in an EV',
     unitShort: 'miles',
-    basis: '≈110 g CO₂/mi on the average U.S. grid, fueleconomy.gov',
+    basis: '≈110 g CO₂/mi on the average U.S. grid (US DOE)',
+    sourceIds: ['ev'],
   },
   {
     id: 'diet-average',
@@ -54,6 +58,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'average-diet meals',
     unitShort: 'meals',
     basis: 'Scarborough et al. 2014: medium meat-eater, ≈1.9 kg/meal',
+    sourceIds: ['diets'],
   },
   {
     id: 'diet-vegetarian',
@@ -64,6 +69,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'vegetarian meals',
     unitShort: 'meals',
     basis: 'Scarborough et al. 2014: ≈1.3 kg/meal',
+    sourceIds: ['diets'],
   },
   {
     id: 'diet-vegan',
@@ -74,6 +80,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'vegan meals',
     unitShort: 'meals',
     basis: 'Scarborough et al. 2014: ≈1 kg/meal',
+    sourceIds: ['diets'],
   },
   {
     id: 'food-waste',
@@ -84,6 +91,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'meals’ worth of food waste',
     unitShort: 'meals’ waste',
     basis: '≈0.34 kg wasted per meal, FAO-based',
+    sourceIds: ['foodwaste'],
   },
   {
     id: 'ac',
@@ -94,6 +102,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'hours of central A/C',
     unitShort: 'hours',
     basis: '≈3 kWh/h at the ≈0.37 kg/kWh U.S. grid average',
+    sourceIds: ['grid'],
   },
   {
     id: 'bottle',
@@ -104,6 +113,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'half-liter plastic bottles',
     unitShort: 'bottles',
     basis: '≈110 g each, Berners-Lee',
+    sourceIds: ['items'],
   },
   {
     id: 'chatgpt',
@@ -114,6 +124,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'ChatGPT queries',
     unitShort: 'queries',
     basis: 'OpenAI: ≈0.34 Wh/query (2025) ≈0.13 g CO₂e on the U.S. grid',
+    sourceIds: ['ai-openai', 'ai-google'],
   },
   {
     id: 'straw',
@@ -124,6 +135,7 @@ export const ACTIVITIES: Activity[] = [
     unitLabel: 'plastic straws',
     unitShort: 'straws',
     basis: '≈1.5 g each, Berners-Lee',
+    sourceIds: ['items'],
   },
 ]
 

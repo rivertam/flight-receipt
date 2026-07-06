@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { ACTIVITIES } from '../lib/reference-data'
 import { formatCount, formatTonnes, formatTonnesSmart, formatWhole, roundCount } from '../lib/format'
+import { Cite } from './Cite'
 import { TooltipLayer, useTooltip } from './Tooltip'
 
 type Mode = 'amounts' | 'equivalents'
-
-function approx(label: string): string {
-  return label.startsWith('<') ? label : `≈${label}`
-}
 
 interface FlightScaleProps {
   flightTonnes: number
@@ -27,10 +24,12 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
     <section className="section">
       <h2>The flight vs. everything else</h2>
       <p className="section-sub">
-        Absolute amounts, not savings against somebody’s assumed lifestyle — a year of vegan
-        eating is just what that food weighs, whether or not you already live it. Flip the toggle
-        to re-price the {roundTrip ? 'round trip' : 'flight'} to {toCity} in each activity’s own
-        units.
+        The receipt prices this {roundTrip ? 'round trip' : 'flight'} at{' '}
+        {formatTonnes(flightTonnes)} of CO₂e. Here is that line item next to everyday activities,
+        each shown as an absolute amount — what the activity emits, period, never “savings”
+        against somebody’s assumed lifestyle. (A year of vegan meals weighs the same whether
+        you’re a fresh convert or twenty years in.) Flip the toggle to re-price the trip to{' '}
+        {toCity} in each activity’s own currency.
       </p>
       <div className="chart-card">
         <div className="seg-toggle" role="group" aria-label="Comparison view">
@@ -54,7 +53,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
           <div className="effort-row">
             <span className="row-head">
               <span className="swatch" style={{ background: 'var(--cost)' }} />
-              <strong>This flight</strong>
+              <strong>This flight</strong> <Cite id="myclimate" />
             </span>
             <div className="bar-h-track">
               <div
@@ -81,7 +80,10 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                 <span className="row-head">
                   {activity.noun}
                   <span className="row-detail">
-                    {isAmounts ? activity.typicalLabel : activity.basis}
+                    {isAmounts ? activity.typicalLabel : activity.basis}{' '}
+                    {activity.sourceIds.map((id) => (
+                      <Cite key={id} id={id} />
+                    ))}
                   </span>
                 </span>
                 <div className="bar-h-track">
@@ -107,10 +109,10 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                 <span className="row-equals">
                   <strong>
                     {isAmounts
-                      ? approx(formatTonnesSmart(tonnes))
-                      : `≈${formatCount(count)} ${activity.unitShort}`}
+                      ? formatTonnesSmart(tonnes)
+                      : `${formatCount(count)} ${activity.unitShort}`}
                   </strong>
-                  {!isAmounts && <span className="row-sub">{approx(formatTonnes(roundedTonnes))}</span>}
+                  {!isAmounts && <span className="row-sub">{formatTonnes(roundedTonnes)}</span>}
                 </span>
               </div>
             )
@@ -118,9 +120,10 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
         </div>
 
         <p className="chart-note">
-          One itinerary outweighs almost every full-year line on this list. The habits still count
-          — but if you’re rationing willpower, spend it where the tonnes are: the trips, the car,
-          the plate. The straws will round themselves.
+          That’s the quiet point of the whole receipt: one itinerary outweighs almost every
+          year-long line above it. The habits still count — but willpower is a budget too, and it
+          buys the most where the tonnes are: the flights, then the car, then the plate. The
+          straws will round themselves.
         </p>
         <details className="data-table">
           <summary>Data table</summary>
