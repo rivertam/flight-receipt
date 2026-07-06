@@ -35,10 +35,29 @@ export function formatUsd(usd: number): string {
   return dollars.format(usd)
 }
 
+function roundToSig(n: number, sig: number): number {
+  const magnitude = 10 ** (Math.floor(Math.log10(n)) - (sig - 1))
+  return Math.round(n / magnitude) * magnitude
+}
+
+/**
+ * Round to the friendliest number that stays honest: one significant figure
+ * when that's within ~12% of the true value ("8,000", not "7,600"), otherwise
+ * two significant figures.
+ */
+export function roundCount(n: number): number {
+  if (n < 10) return Math.max(1, Math.round(n))
+  const coarse = roundToSig(n, 1)
+  if (Math.abs(coarse - n) / n <= 0.12) return coarse
+  return roundToSig(n, 2)
+}
+
 export function formatCount(n: number): string {
-  if (n < 10) return String(Math.max(1, Math.round(n)))
-  const magnitude = 10 ** (Math.floor(Math.log10(n)) - 1)
-  return number.format(Math.round(n / magnitude) * magnitude)
+  return number.format(roundCount(n))
+}
+
+export function formatWhole(n: number): string {
+  return number.format(Math.round(n))
 }
 
 export function formatYearsSpan(years: number): string {

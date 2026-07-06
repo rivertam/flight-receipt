@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ACTIVITIES } from '../lib/reference-data'
-import { formatCount, formatTonnes, formatTonnesSmart } from '../lib/format'
+import { formatCount, formatTonnes, formatTonnesSmart, formatWhole, roundCount } from '../lib/format'
 import { TooltipLayer, useTooltip } from './Tooltip'
 
 type Mode = 'amounts' | 'equivalents'
@@ -70,6 +70,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
           {ACTIVITIES.map((activity) => {
             const tonnes = typicalTonnes(activity)
             const count = flightKg / activity.kgPerUnit
+            const roundedTonnes = (roundCount(count) * activity.kgPerUnit) / 1000
             const isAmounts = mode === 'amounts'
             return (
               <div className="effort-row" key={activity.id}>
@@ -83,7 +84,9 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                   <div
                     className="bar-h"
                     style={{
-                      width: isAmounts ? `${(tonnes / scaleMax) * 100}%` : flightWidth,
+                      width: isAmounts
+                        ? `${(tonnes / scaleMax) * 100}%`
+                        : `${(roundedTonnes / scaleMax) * 100}%`,
                       background: 'var(--save)',
                     }}
                     onMouseEnter={(e) =>
@@ -91,7 +94,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                         e,
                         isAmounts
                           ? `${activity.typicalLabel}: ${formatTonnesSmart(tonnes)} CO₂e (${activity.basis})`
-                          : `${formatCount(count)} ${activity.unitLabel} ≈ ${formatTonnes(flightTonnes)} CO₂e — this flight`,
+                          : `${formatCount(count)} ${activity.unitLabel} ≈ ${formatTonnes(roundedTonnes)} CO₂e (this flight: ${formatTonnes(flightTonnes)} — exact match is ${formatWhole(count)})`,
                       )
                     }
                     onMouseLeave={hide}
@@ -138,7 +141,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
                   <td>{a.typicalLabel}</td>
                   <td>{typicalTonnes(a).toFixed(3)}</td>
                   <td>
-                    {formatCount(flightKg / a.kgPerUnit)} {a.unitLabel}
+                    {formatWhole(flightKg / a.kgPerUnit)} {a.unitLabel}
                   </td>
                 </tr>
               ))}
