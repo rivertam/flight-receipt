@@ -335,6 +335,10 @@ button:focus-visible {
   position: relative;
 }
 
+.chart-card.breakout {
+  margin-inline: calc(-1 * clamp(0rem, (100vw - 680px) / 2, 7.5rem));
+}
+
 .bar-h-track {
   height: 15px;
   display: flex;

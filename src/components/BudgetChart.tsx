@@ -23,7 +23,7 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
         per person, and this is one share. Being for the agreement is the easy part; the bars are
         what it actually asks of a single life.
       </p>
-      <div className="chart-card">
+      <div className="chart-card breakout">
         <p className="hero-stat">
           <span className="hero-number">{formatYearsSpan(budgetYears)} years</span>
           <br />
