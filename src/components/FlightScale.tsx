@@ -125,6 +125,12 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
           buys the most where the tonnes are: the flights, then the car, then the plate. The
           straws will round themselves.
         </p>
+        <p className="chart-note caveat">
+          A caveat, so the small stuff gets its due: these bars bill one line item — greenhouse
+          gases. Land use, water use, and plastic pollution are real costs kept on other ledgers;
+          a straw rounds to zero carbon and can still wash up on a beach. Those ledgers could get
+          receipts of their own someday. This one prices the cost where flying dominates.
+        </p>
         <details className="data-table">
           <summary>Data table</summary>
           <table>

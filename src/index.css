@@ -397,6 +397,12 @@ button:focus-visible {
   color: var(--ink);
 }
 
+.chart-note.caveat {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin-top: 0.6rem;
+}
+
 .swatch {
   display: inline-block;
   width: 0.7em;
