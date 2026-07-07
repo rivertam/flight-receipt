@@ -19,6 +19,26 @@ export function BudgetChart({ flightTonnes, budgetYears, cabinYears }: BudgetCha
   return (
     <section className="section" id="allowance">
       <h2>The flight vs. your travel allowance</h2>
+      <aside className="aside-card">
+        <h3>The Paris Agreement, in sixty seconds</h3>
+        <p>
+          <strong>What it is.</strong> A 2015 treaty adopted by 196 parties — nearly every
+          country on Earth — to hold warming “well below 2 °C” and pursue 1.5 °C.{' '}
+          <Cite id="paris" />
+        </p>
+        <p>
+          <strong>Is it too strict?</strong> The people who run the numbers argue the opposite.
+          In a 2024 survey of senior IPCC scientists, only 6% expected the 1.5 °C limit to
+          hold, and nearly 80% foresee at least 2.5 °C. <Cite id="parisview" /> Among climate
+          scientists, Paris isn’t ambitious — it’s the floor.
+        </p>
+        <p>
+          <strong>Why back it anyway?</strong> It’s the one plan everyone signed, it ratchets
+          every five years, and the science beneath it — that burning carbon warms the planet —
+          carries 97%+ agreement among publishing climate scientists. <Cite id="consensus" />{' '}
+          Every fraction of a degree it saves is suffering avoided.
+        </p>
+      </aside>
       <p className="section-sub">
         The receipt ends with a line called “travel allowance used” — a number we didn’t invent.
         It falls out of the one climate deal nearly every country on Earth has signed.

@@ -25,9 +25,7 @@ describe('App', () => {
 
     expect(screen.getAllByText('2.6 t').length).toBeGreaterThan(0)
     expect(screen.getAllByText('7.8 m²').length).toBeGreaterThan(0)
-    expect(screen.getByText(/If that ice were Paris floor space/)).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Carbon fee/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
   })
 

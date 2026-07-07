@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
-import { formatCount, formatIce, formatKm, formatTonnes, formatUsd, formatYears } from '../lib/format'
+import { formatCount, formatIce, formatKm, formatTonnes, formatYears } from '../lib/format'
 import { ACTIVITIES } from '../lib/reference-data'
-import { CITY_RENT_PER_M2_YEAR_USD } from '../lib/city-prices'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
 
@@ -55,11 +54,6 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seed = `${from.iata}${to.iata}${cabin}${roundTrip ? 'R' : 'O'}`
-  const floorCity = CITY_RENT_PER_M2_YEAR_USD[to.city]
-    ? to.city
-    : CITY_RENT_PER_M2_YEAR_USD[from.city]
-      ? from.city
-      : null
 
   async function copyForFriend() {
     const soda = ACTIVITIES.find((a) => a.id === 'soda')!
@@ -105,27 +99,6 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               )}
               <Row label="Arctic sea ice melted" value={formatIce(impact.iceM2)} footnote="seaice" />
               <IceGraphic iceM2={impact.iceM2} />
-              {!staycation && floorCity && (
-                <Row
-                  label={`If that ice were ${floorCity} floor space`}
-                  value={`≈$${formatCount(impact.iceM2 * CITY_RENT_PER_M2_YEAR_USD[floorCity])}/yr rent`}
-                  footnote="floor"
-                  fine
-                />
-              )}
-              <div className="fee-line">
-                <Row
-                  label="Carbon fee"
-                  value={`+${formatUsd(impact.damagesUsd)}`}
-                  footnote="damages"
-                  fine
-                />
-                {!staycation && (
-                  <span className="stamp" aria-hidden="true">
-                    never charged
-                  </span>
-                )}
-              </div>
             </div>
             <div className="receipt-total">
               <div className="receipt-row">

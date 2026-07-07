@@ -421,45 +421,6 @@ button:focus-visible {
   letter-spacing: 0.08em;
 }
 
-.fee-line {
-  position: relative;
-}
-
-.stamp {
-  position: absolute;
-  right: 4rem;
-  top: -0.55rem;
-  transform: rotate(-8deg);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--cost);
-  border: 2px solid var(--cost);
-  border-radius: 5px;
-  padding: 0.08rem 0.4rem;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse at 32% 44%, black 48%, rgba(0, 0, 0, 0.62) 74%, rgba(0, 0, 0, 0.9) 100%);
-  -webkit-mask-image: radial-gradient(ellipse at 32% 44%, black 48%, rgba(0, 0, 0, 0.62) 74%, rgba(0, 0, 0, 0.9) 100%);
-  animation: stamp-in 260ms cubic-bezier(0.2, 1.4, 0.5, 1) 1.15s both;
-}
-
-@keyframes stamp-in {
-  0% {
-    transform: rotate(-8deg) scale(2);
-    opacity: 0;
-  }
-  62% {
-    transform: rotate(-8deg) scale(0.93);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(-8deg) scale(1);
-    opacity: 1;
-  }
-}
-
 .ice-figure {
   margin: 0.9rem 0 0.5rem;
 }
@@ -545,6 +506,49 @@ button:focus-visible {
 
 .chart-card.breakout {
   margin-inline: calc(-1 * clamp(0rem, (100vw - 680px) / 2, 7.5rem));
+  clear: both;
+}
+
+.aside-card {
+  float: right;
+  width: min(290px, 100%);
+  margin: 0.25rem 0 1rem 1.75rem;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.aside-card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+}
+
+.aside-card p {
+  margin: 0 0 0.6rem;
+}
+
+.aside-card p:last-child {
+  margin-bottom: 0;
+}
+
+.aside-card strong {
+  color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .aside-card {
+    float: none;
+    width: 100%;
+    margin: 0 0 1.25rem;
+  }
 }
 
 .bar-h-track {
@@ -565,7 +569,6 @@ button:focus-visible {
   }
   .print-feed,
   .printer-led,
-  .stamp,
   .source-card:target {
     animation: none;
   }

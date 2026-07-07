@@ -23,18 +23,6 @@ export const SOURCES: Source[] = [
     url: 'https://www.science.org/doi/10.1126/science.aag2345',
   },
   {
-    anchor: 'floor',
-    kicker: 'Floor-space rents',
-    title: 'Numbeo (2026): city-centre price per m² × gross rental yield → yearly rent, by city',
-    url: 'https://www.numbeo.com/cost-of-living/prices_by_city.jsp?displayCurrency=USD&itemId=100',
-  },
-  {
-    anchor: 'damages',
-    kicker: 'Carbon fee benchmark',
-    title: 'US EPA (2023): social cost of CO₂, $190/t central — the fee level damages imply',
-    url: 'https://www.epa.gov/environmental-economics/scghg',
-  },
-  {
     anchor: 'budgets',
     kicker: '1.5 °C, per person',
     title: '1.5-Degree Lifestyles report (Aalto University / IGES): per-person targets',
@@ -45,6 +33,18 @@ export const SOURCES: Source[] = [
     kicker: 'The treaty',
     title: 'UNFCCC: the Paris Agreement — “well below 2 °C,” pursuing 1.5 °C',
     url: 'https://unfccc.int/process-and-meetings/the-paris-agreement',
+  },
+  {
+    anchor: 'parisview',
+    kicker: 'What scientists expect',
+    title: 'The Guardian (2024): survey of IPCC authors — only 6% expect the 1.5 °C limit to hold',
+    url: 'https://www.theguardian.com/environment/article/2024/may/08/world-scientists-climate-failure-survey-global-temperature',
+  },
+  {
+    anchor: 'consensus',
+    kicker: 'The consensus',
+    title: 'NASA: 97%+ of publishing climate scientists agree humans are warming the planet',
+    url: 'https://science.nasa.gov/climate-change/scientific-consensus/',
   },
   {
     anchor: 'cars',

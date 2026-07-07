@@ -90,9 +90,6 @@ export const ICE_M2_PER_TONNE = 3
  */
 export const TRAVEL_BUDGET_TONNES_PER_YEAR = 0.425
 
-/** US EPA (2023) central social cost of carbon, USD per tonne CO₂ (2% discount rate). */
-export const SOCIAL_COST_USD_PER_TONNE = 190
-
 export interface Coordinates {
   lat: number
   lon: number
@@ -110,13 +107,12 @@ export interface FlightImpact {
   tonnesCO2e: number
   iceM2: number
   travelBudgetYears: number
-  damagesUsd: number
 }
 
 export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): FlightImpact {
   const distanceKm = greatCircleKm(from.lat, from.lon, to.lat, to.lon)
   if (distanceKm < 0.5) {
-    return { distanceKm: 0, tonnesCO2e: 0, iceM2: 0, travelBudgetYears: 0, damagesUsd: 0 }
+    return { distanceKm: 0, tonnesCO2e: 0, iceM2: 0, travelBudgetYears: 0 }
   }
   const legs = roundTrip ? 2 : 1
   const tonnesCO2e = (perLegKg(distanceKm, cabin) * legs) / 1000
@@ -125,6 +121,5 @@ export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): Fligh
     tonnesCO2e,
     iceM2: tonnesCO2e * ICE_M2_PER_TONNE,
     travelBudgetYears: tonnesCO2e / TRAVEL_BUDGET_TONNES_PER_YEAR,
-    damagesUsd: tonnesCO2e * SOCIAL_COST_USD_PER_TONNE,
   }
 }

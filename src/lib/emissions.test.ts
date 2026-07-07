@@ -60,13 +60,11 @@ describe('flightImpact', () => {
     expect(impact.distanceKm).toBe(0)
     expect(impact.tonnesCO2e).toBe(0)
     expect(impact.iceM2).toBe(0)
-    expect(impact.damagesUsd).toBe(0)
   })
 
   test('derived externalities scale from tonnes', () => {
     const impact = flightImpact({ from: JFK, to: CDG, cabin: 'first', roundTrip: true })
     expect(impact.iceM2).toBeCloseTo(impact.tonnesCO2e * 3, 10)
     expect(impact.travelBudgetYears).toBeCloseTo(impact.tonnesCO2e / 0.425, 10)
-    expect(impact.damagesUsd).toBeCloseTo(impact.tonnesCO2e * 190, 10)
   })
 })

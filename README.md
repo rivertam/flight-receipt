@@ -30,10 +30,10 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
 
 ## What's on the page
 
-1. **The receipt** — CO₂e (myclimate model), Arctic sea ice melted (Notz &
-   Stroeve 2016), a carbon-fee line at the US EPA's damage estimate (deliberately
-   fine print: no such fee exists), and the total: years of Paris-aligned travel
-   allowance consumed.
+1. **The receipt** — prints from a little thermal-printer slot: CO₂e (myclimate
+   model), Arctic sea ice melted (Notz & Stroeve 2016) drawn to scale beside a
+   yoga mat, queen bed, and parking spot, and the total: years of 1.5 °C travel
+   allowance consumed. Plus a per-route barcode and a copy-to-share button.
 2. **The flight vs. everything else** — absolute activity footprints, never
    savings-vs-a-baseline: a year of gas-car driving at the US average (EPA), a
    year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et

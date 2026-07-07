@@ -57,10 +57,10 @@ export function Sources() {
           <li>
             The headline is CO₂-<em>equivalent</em>, not CO₂: the ×2 multiplier for non-CO₂
             warming (contrails, NOx at altitude) sits mid-range of published estimates (≈1.7–3);
-            the CO₂ alone is about half the printed figure. The sea-ice and carbon-fee lines
-            apply per-tonne-of-CO₂ coefficients to the full CO₂e figure — treating altitude
-            effects as if they were CO₂ — so read them as honest scale, not lab precision. The
-            2018 parameters are kept from the original site; fleets have grown somewhat more
+            the CO₂ alone is about half the printed figure. The sea-ice line applies a
+            per-tonne-of-CO₂ coefficient to the full CO₂e figure — treating altitude effects as
+            if they were CO₂ — so read it as honest scale, not lab precision. The 2018
+            parameters are kept from the original site; fleets have grown somewhat more
             efficient since, so per-seat numbers likely run slightly high.
           </li>
           <li>
@@ -101,19 +101,9 @@ export function Sources() {
             heavy chatbot use is invisible next to a flight.
           </li>
           <li>
-            The floor-space line prices the melted area as a year’s rent on apartment floor in
-            the destination’s city centre (origin, when the destination isn’t covered):
-            Numbeo’s per-m² purchase prices times its city-centre gross rental yields{' '}
-            <Cite id="floor" /> — an illustration of scale, not a damage estimate. Sea ice is
-            not for sale.
-          </li>
-          <li>
-            The carbon-fee line prices this flight’s CO₂e at the US EPA’s central social cost of
-            carbon, $190 per tonne (2020 dollars, 2% discount rate; the published range is
-            wide) — roughly what an effective carbon fee would add to the fare.{' '}
-            <Cite id="damages" /> Why “never charged”: a web of postwar aviation treaties keeps
-            fuel for international flights effectively untaxed, so no carbon price reaches an
-            international fare today.
+            “Externalities billed separately” is the literal situation, not just a joke: a web
+            of postwar aviation treaties keeps fuel for international flights effectively
+            untaxed, so no carbon price reaches an international fare today.
           </li>
         </ul>
       </details>
