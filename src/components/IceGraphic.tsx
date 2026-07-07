@@ -1,34 +1,46 @@
 import { formatIce } from '../lib/format'
 
 const MARGIN = 0.5
-const PERSON_L = 1.8
-const PERSON_W = 0.44
-const GAP = 0.6
+const GAP = 0.7
+const LABEL_GAP = 0.62
+
+const MAT = { w: 1.73, h: 0.61, label: 'yoga mat · 1 m²' }
+const BED = { w: 2.03, h: 1.52, label: 'queen bed · 3 m²' }
+const SPOT = { w: 4.8, h: 2.4, label: 'parking spot · 12 m²' }
 
 export function IceGraphic({ iceM2 }: { iceM2: number }) {
   if (iceM2 < 0.05) return null
 
   const side = Math.sqrt(iceM2)
-  const plotH = Math.max(side, PERSON_L)
-  const vbW = MARGIN + side + GAP + PERSON_W + MARGIN + 0.9
-  const vbH = MARGIN + plotH + 1.05
-  const fs = vbW * 0.037
-  const labelInside = side > fs * 4.2
+  const objX = MARGIN + side + GAP
+  const matY = MARGIN
+  const bedY = matY + MAT.h + LABEL_GAP
+  const spotY = bedY + BED.h + LABEL_GAP
+  const stackH = spotY + SPOT.h + LABEL_GAP - MARGIN
 
-  const personX = MARGIN + side + GAP
-  const personCx = personX + PERSON_W / 2
+  const plotH = Math.max(side, stackH)
+  const vbW = objX + SPOT.w + MARGIN
+  const vbH = MARGIN + plotH + 0.9
+  const fs = Math.max(vbW * 0.031, 0.26)
+  const labelInside = side > fs * 4.2
 
   const gridX = []
   for (let x = 0; x <= Math.ceil(vbW); x++) gridX.push(x)
   const gridY = []
   for (let y = 0; y <= Math.ceil(vbH); y++) gridY.push(y)
 
+  const reference = [
+    { ...MAT, y: matY },
+    { ...BED, y: bedY },
+    { ...SPOT, y: spotY },
+  ]
+
   return (
     <div className="ice-figure">
       <svg
         viewBox={`0 0 ${vbW} ${vbH}`}
         role="img"
-        aria-label={`${formatIce(iceM2)} of Arctic sea ice drawn to scale beside a human figure lying down, who covers about one square meter`}
+        aria-label={`${formatIce(iceM2)} of Arctic sea ice drawn to scale beside a yoga mat, a queen bed, and a parking spot`}
       >
         <defs>
           <pattern id="ice-dots-pat" patternUnits="userSpaceOnUse" width="0.24" height="0.24">
@@ -78,32 +90,46 @@ export function IceGraphic({ iceM2 }: { iceM2: number }) {
           {formatIce(iceM2)}
         </text>
 
-        <circle
-          cx={personCx}
-          cy={MARGIN + 0.15}
-          r={0.13}
-          fill="none"
+        {reference.map((obj) => (
+          <g key={obj.label}>
+            <rect
+              x={objX}
+              y={obj.y}
+              width={obj.w}
+              height={obj.h}
+              rx={0.1}
+              fill="none"
+              stroke="var(--muted)"
+              strokeWidth={0.045}
+            />
+            <text
+              x={objX + obj.w / 2}
+              y={obj.y + obj.h + fs * 1.1}
+              textAnchor="middle"
+              fontSize={fs * 0.85}
+              fill="var(--muted)"
+            >
+              {obj.label}
+            </text>
+          </g>
+        ))}
+        <line
+          x1={objX + BED.w * 0.12}
+          y1={bedY + 0.42}
+          x2={objX + BED.w * 0.88}
+          y2={bedY + 0.42}
           stroke="var(--muted)"
-          strokeWidth={0.045}
-        />
-        <rect
-          x={personX}
-          y={MARGIN + 0.34}
-          width={PERSON_W}
-          height={PERSON_L - 0.36}
-          rx={0.21}
-          fill="none"
-          stroke="var(--muted)"
-          strokeWidth={0.045}
+          strokeWidth={0.03}
         />
         <text
-          x={personCx}
-          y={MARGIN + PERSON_L + 0.34}
+          x={objX + SPOT.w / 2}
+          y={spotY + SPOT.h / 2 + fs * 0.4}
           textAnchor="middle"
-          fontSize={fs * 0.85}
-          fill="var(--muted)"
+          fontSize={fs * 1.15}
+          fontWeight={700}
+          fill="var(--hairline)"
         >
-          you, to scale
+          P
         </text>
 
         <g stroke="var(--ink-2)" strokeWidth={0.028}>
@@ -115,7 +141,7 @@ export function IceGraphic({ iceM2 }: { iceM2: number }) {
           1 m
         </text>
       </svg>
-      <div className="ice-note">september sea ice, drawn to scale — every tonne melts ≈3 m²</div>
+      <div className="ice-note">september sea ice, drawn to scale — every tonne melts ≈ 3 m² — about one queen bed</div>
     </div>
   )
 }

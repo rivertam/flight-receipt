@@ -29,6 +29,12 @@ export const SOURCES: Source[] = [
     url: 'https://www.theguardian.com/environment/2016/nov/03/your-carbon-footprint-destroys-30-square-metres-of-arctic-sea-ice-a-year',
   },
   {
+    anchor: 'floor',
+    kicker: 'Floor-space prices',
+    title: 'Numbeo (2026): price per m² to buy an apartment in the city centre, by city',
+    url: 'https://www.numbeo.com/cost-of-living/prices_by_city.jsp?displayCurrency=USD&itemId=100',
+  },
+  {
     anchor: 'damages',
     kicker: 'Carbon fee benchmark',
     title: 'US EPA (2023): social cost of CO₂, $190/t central — the fee level damages imply',

@@ -14,7 +14,9 @@ interface FlightScaleProps {
 
 export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProps) {
   const { tip, show, hide } = useTooltip()
-  const [mode, setMode] = useState<Mode>('amounts')
+  const [mode, setMode] = useState<Mode>(() =>
+    new URLSearchParams(window.location.search).has('units') ? 'equivalents' : 'amounts',
+  )
   const flightKg = flightTonnes * 1000
   const typicalTonnes = (a: (typeof ACTIVITIES)[number]) => (a.typicalAmount * a.kgPerUnit) / 1000
   const scaleMax = Math.max(flightTonnes, ...ACTIVITIES.map(typicalTonnes))

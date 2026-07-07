@@ -89,6 +89,12 @@ export function Sources() {
             a flight.
           </li>
           <li>
+            The floor-space line prices the melted area as if it were apartment floor in the
+            destination’s city centre (origin, when the destination isn’t covered), using
+            Numbeo’s per-m² purchase prices <Cite id="floor" /> — an illustration of scale, not a
+            damage estimate. Sea ice is not for sale.
+          </li>
+          <li>
             The carbon-fee line prices this flight’s CO₂e at the US EPA’s central social cost of
             carbon, $190 per tonne (2020 dollars, 2% discount rate) — roughly what an effective
             carbon fee would add to the fare. No such fee is charged on airfare today.{' '}

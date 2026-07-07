@@ -30,7 +30,7 @@ export const ACTIVITIES: Activity[] = [
   {
     id: 'gas-car',
     noun: 'Driving a gas car',
-    typicalLabel: 'a year at the U.S. average (11,500 mi)',
+    typicalLabel: '≈32 miles a day for a year (11,500 mi)',
     kgPerUnit: 0.4,
     typicalAmount: 11500,
     unitLabel: 'miles in a gas car',
@@ -41,7 +41,7 @@ export const ACTIVITIES: Activity[] = [
   {
     id: 'ev',
     noun: 'Driving an EV',
-    typicalLabel: 'a year at the U.S. average (11,500 mi)',
+    typicalLabel: '≈32 miles a day for a year (11,500 mi)',
     kgPerUnit: 0.11,
     typicalAmount: 11500,
     unitLabel: 'miles in an EV',
