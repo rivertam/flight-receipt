@@ -16,8 +16,9 @@
  * UK's official 2025 conversion factors adopt from the same table (their
  * uplift, like ours, applies to combustion CO₂ only, not to WTT). The
  * choice of the 100-year clock keeps every number on the page — meals,
- * miles, flights — in the same currency. On a 20-year clock the two
- * altitude lines run ≈4× larger; on Lee's numbers the contrail term's
+ * miles, flights — in the same currency. On a 20-year clock the altitude
+ * total runs ≈4× larger (contrails ≈3.7×, NOx & other ≈6.2× — Table 5's
+ * GWP20 column); on Lee's numbers the contrail term's
  * 5–95% range spans ≈⅓×–1.7× the central value, and the newest global
  * simulation (Teoh et al. 2024) lands near the bottom of that range.
  *
@@ -37,8 +38,15 @@
  * total, roughly doubling the ice.)
  *
  * Corrections to the original site kept from earlier revisions: the a·x²
- * term is actually squared (the original's `^` was bitwise XOR), and
- * 1500–2500 km interpolates between haul models per the myclimate docs.
+ * term is actually squared (the original's `^` was bitwise XOR),
+ * 1500–2500 km interpolates between haul models per the myclimate docs,
+ * and the cabin-class weights are un-swapped — the myclimate table gives
+ * short-haul economy 0.96 / business 1.26 and long-haul economy 0.80 /
+ * business 1.54 (lie-flat business claims more of a wide-body's floor);
+ * the original had the two pairs exchanged. One knowing simplification:
+ * the 1500/2500 km haul cutoffs are applied to great-circle distance
+ * before the detour constant, where the doc defines them on x = GCD + DC
+ * — negligible either way.
  */
 
 export type Cabin = 'economy' | 'business' | 'first'
@@ -69,7 +77,7 @@ interface HaulModel {
 const SHORT_HAUL: HaulModel = {
   seats: 158.44,
   detourKm: 50,
-  cabinWeight: { economy: 0.8, business: 1.54, first: 2.4 },
+  cabinWeight: { economy: 0.96, business: 1.26, first: 2.4 },
   a: 0.0000387871,
   b: 2.9866,
   c: 1263.42,
@@ -78,7 +86,7 @@ const SHORT_HAUL: HaulModel = {
 const LONG_HAUL: HaulModel = {
   seats: 280.39,
   detourKm: 125,
-  cabinWeight: { economy: 0.96, business: 1.26, first: 2.4 },
+  cabinWeight: { economy: 0.8, business: 1.54, first: 2.4 },
   a: 0.000134576,
   b: 6.1798,
   c: 3446.2,
@@ -217,8 +225,10 @@ export function contrailSkyFactor(from: Coordinates, to: Coordinates): number {
 export const ICE_M2_PER_TONNE = 3
 
 /**
- * Paris-aligned personal carbon allowance for all car + air travel,
- * tonnes CO₂e per person per year (1.5-Degree Lifestyles, Aalto/IGES).
+ * Paris-aligned personal allowance for all mobility (car, bus, train,
+ * plane), tonnes CO₂e per person per year: the 2030 milestone of the
+ * 1.5-Degree Lifestyles technical report (IGES/Aalto/D-mat 2019) —
+ * 17% of the 2.5 t/yr footprint target, Annex D Table D.1.
  */
 export const TRAVEL_BUDGET_TONNES_PER_YEAR = 0.425
 

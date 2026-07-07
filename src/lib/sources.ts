@@ -13,8 +13,8 @@ export const SOURCES: Source[] = [
   {
     anchor: 'myclimate',
     kicker: 'Fuel model',
-    title: 'myclimate flight calculator methodology (2018 parameters, archived): fuel per passenger, CO₂ and well-to-tank rates',
-    url: 'https://web.archive.org/web/20200812003135/https://www.myclimate.org/fileadmin/user_upload/myclimate_-_home/01_Information/01_About_myclimate/09_Calculation_principles/Documents/myclimate-flight-calculator-documentation_EN.pdf',
+    title: 'myclimate flight calculator methodology (2015 document, in force through 2018, archived): fuel per passenger, CO₂ and well-to-tank rates',
+    url: 'https://web.archive.org/web/20181121123919/https://www.myclimate.org/fileadmin/user_upload/myclimate_-_home/01_Information/01_About_myclimate/09_Calculation_principles/Documents/myclimate-flight-calculator-documentation_EN.pdf',
   },
   {
     anchor: 'lee2021',
@@ -31,7 +31,7 @@ export const SOURCES: Source[] = [
   {
     anchor: 'teoh2024',
     kicker: 'Contrail geography',
-    title: 'Teoh et al. (2024): contrail forcing per km flown, by region (Table 2) — and the ≈3% of flights behind 80% of it',
+    title: 'Teoh et al. (2024): contrail forcing per km flown, by region (Table 2) — and the ≈2.7% of flights behind 80% of it',
     url: 'https://acp.copernicus.org/articles/24/6071/2024/',
   },
   {
@@ -43,8 +43,8 @@ export const SOURCES: Source[] = [
   {
     anchor: 'budgets',
     kicker: '1.5 °C, per person',
-    title: '1.5-Degree Lifestyles report (Aalto University / IGES): per-person targets',
-    url: 'https://www.aalto.fi/en/department-of-design/15-degrees-lifestyles',
+    title: '1.5-Degree Lifestyles technical report (IGES / Aalto / D-mat, 2019): per-person footprint targets; the mobility split is Annex D, Table D.1',
+    url: 'https://www.iges.or.jp/en/publication_documents/pub/technicalreport/en/6719/15_Degree_Lifestyles_MainReport.pdf',
   },
   {
     anchor: 'paris',
@@ -113,6 +113,12 @@ export const SOURCES: Source[] = [
     url: 'https://www.levistrauss.com/wp-content/uploads/2015/03/Full-LCA-Results-Deck-FINAL.pdf',
   },
   {
+    anchor: 'pirg',
+    kicker: 'The 53-garment year',
+    title: 'US PIRG (2024): the average American buys ≈53 new items of clothing a year',
+    url: 'https://pirg.org/articles/how-many-clothes-are-too-many/',
+  },
+  {
     anchor: 'foodwaste',
     kicker: 'Food waste',
     title: 'FAO: Food Wastage Footprint — the climate cost of uneaten food',
@@ -133,8 +139,14 @@ export const SOURCES: Source[] = [
   {
     anchor: 'items',
     kicker: 'Everyday item footprints',
-    title: 'Berners-Lee, “How Bad Are Bananas?” — footprints of bottles, bags, straws',
-    url: 'https://en.wikipedia.org/wiki/How_Bad_Are_Bananas%3F',
+    title: 'Berners-Lee, “How Bad Are Bananas? The Carbon Footprint of Everything” (rev. ed. 2020, Profile Books) — bottles, lattes, showers',
+    url: 'https://profilebooks.com/work/how-bad-are-bananas/',
+  },
+  {
+    anchor: 'straw-lca',
+    kicker: 'Plastic straws',
+    title: 'Lifecycle studies of disposable straws: ≈1.5 g CO₂e per polypropylene straw',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8897272/',
   },
   {
     anchor: 'soda',
@@ -194,7 +206,7 @@ export const SOURCES: Source[] = [
     anchor: 'albedo',
     kicker: 'Albedo feedback',
     title: 'NASA Earth Observatory: the Arctic is absorbing more sunlight',
-    url: 'https://earthobservatory.nasa.gov/images/84930/the-arctic-is-absorbing-more-sunlight',
+    url: 'https://science.nasa.gov/earth/earth-observatory/the-arctic-is-absorbing-more-sunlight-84930',
   },
   {
     anchor: 'credit-trf',

@@ -23,8 +23,8 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     render(<App />)
 
-    expect(screen.getAllByText('3.0 t').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('3.6 m²').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3.0 m²').length).toBeGreaterThan(0)
     expect(screen.getByText('Contrail cirrus, expected')).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
@@ -46,7 +46,7 @@ describe('App', () => {
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
     expect(screen.getByText('4.6 t')).toBeDefined()
     expect(screen.getAllByText('A year of eating').length).toBeGreaterThan(0)
-    expect(screen.getByText(/of 9.2 t possible/)).toBeDefined()
+    expect(screen.getByText(/of 9.3 t possible/)).toBeDefined()
 
     // the cuts are chips; picking some fills the bottom bar with their sum
     fireEvent.click(screen.getByRole('button', { name: 'go vegan −1.0 t' }))
@@ -85,7 +85,7 @@ describe('App', () => {
 
     // "take the whole monk year" selects the deepest cut everywhere
     fireEvent.click(screen.getByRole('button', { name: 'take the whole monk year' }))
-    expect(screen.getByText('9.2 t')).toBeDefined()
+    expect(screen.getByText('9.3 t')).toBeDefined()
 
     // the data table lists every candidate currency, exactly
     const impact = jfkCdgImpact()
@@ -136,7 +136,7 @@ describe('App', () => {
     fireEvent.click(printBtn)
 
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
-    expect(screen.getAllByText('3.0 t').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Print receipt' })).toBeNull()
   })
 

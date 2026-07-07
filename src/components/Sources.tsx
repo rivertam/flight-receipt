@@ -20,10 +20,11 @@ export function Sources() {
         <a href="https://web.archive.org/web/20210127130235/https://grafikprogram.com/">
           Grafik + Program
         </a>
-        . This version keeps his data and sources, fixes two calculation bugs (an operator typo
-        that silently dropped the distance-squared term, and a hard model cutoff where the
-        documentation interpolates), and retires the shame: it’s a bill, not a verdict. No
-        affiliation, no funding, nothing for sale.
+        . This version keeps his data and sources, fixes three calculation bugs (an operator
+        typo that silently dropped the distance-squared term, a hard model cutoff where the
+        documentation interpolates, and cabin-class weights swapped between the short- and
+        long-haul models), and retires the shame: it’s a bill, not a verdict. No affiliation,
+        no funding, nothing for sale.
       </p>
       <div className="sources-grid">
         {SOURCES.map((s, i) => (
@@ -71,7 +72,7 @@ export function Sources() {
             publish contrail climate forcing per km flown in eleven regions; divided by the
             global mean these become the receipt’s “sky factor” — North Atlantic ≈2.4×, Europe
             ≈1.4×, China ≈0.28×, unlisted airspace 1.0 — averaged along the great circle.{' '}
-            <Cite id="teoh2024" /> Contrails are weather: ≈3% of flights cause 80% of the
+            <Cite id="teoh2024" /> Contrails are weather: ≈2.7% of flights cause 80% of the
             forcing, so the line is this route’s expected value, not a measurement of your
             flight — and its central estimate is genuinely uncertain (Lee’s 5–95% band spans
             ≈⅓×–1.7×; Teoh’s newer simulation lands near the bottom of it). Premium cabins
@@ -80,10 +81,14 @@ export function Sources() {
             contrail.
           </li>
           <li>
-            Two corrections to the original Shame Plane implementation: its <code>a·x²</code> term
-            was silently dropped by a JavaScript operator bug (<code>^</code> is XOR, not power),
-            understating long-haul flights by roughly 10–15%, and it used a hard 2,000 km cutoff
-            instead of the documented interpolation.
+            Three corrections to the original Shame Plane implementation: its <code>a·x²</code>{' '}
+            term was silently dropped by a JavaScript operator bug (<code>^</code> is XOR, not
+            power), understating long-haul flights by roughly 10–15%; it used a hard 2,000 km
+            cutoff instead of the documented interpolation; and it swapped the cabin-class
+            weights between the haul models — the myclimate table gives short-haul economy 0.96
+            / business 1.26 and long-haul economy 0.80 / business 1.54 (lie-flat business
+            claims more of a wide-body’s floor), so the original overbilled long-haul economy
+            by ≈20% and underbilled long-haul business by ≈18%.
           </li>
           <li>
             Arctic sea ice: 3 m² of September sea-ice loss per tonne of CO₂ (Notz &amp; Stroeve,
@@ -92,9 +97,12 @@ export function Sources() {
             <Cite id="seaice" />
           </li>
           <li>
-            Travel allowance: the 1.5-Degree Lifestyles targets leave roughly 0.425 tCO₂e per
-            person per year for all mobility. “Travel allowance used” divides this flight by that
-            number. <Cite id="budgets" />
+            Travel allowance: the 1.5-Degree Lifestyles report’s 2030 milestone leaves 0.425
+            tCO₂e per person per year for all mobility — 17% of the 2.5 t/yr footprint target
+            (Annex D, Table D.1); that’s the ≈0.43 t/yr on the receipt, and “travel allowance
+            used” divides this flight by it. The report calls the per-domain split indicative —
+            a person who spends less of their total on housing or diet can spend more of it on
+            travel. <Cite id="budgets" />
           </li>
           <li>
             The comparison chart draws each year as a stacked bar: the slices are what a named
@@ -109,20 +117,28 @@ export function Sources() {
             <Cite id="cars" />; EV ≈0.11 kg/mi on the average US grid <Cite id="ev" />; meals
             from Scarborough et al. 2014 daily diet footprints at 3 meals/day — average (medium
             meat) ≈1.9 kg, vegetarian ≈1.3 kg, vegan ≈1 kg per meal <Cite id="diets" />; food
-            waste ≈0.34 kg per meal <Cite id="foodwaste" />; composting credits ≈¼ of that — the
+            waste ≈0.34 kg per meal — the consumer-stage share of North America’s ≈0.8 t/yr
+            per-person food-wastage footprint <Cite id="foodwaste" />; composting credits ≈¼ of that — the
             landfill-methane slice per EPA — since the emissions from growing the food are
             already spent <Cite id="compost" />; central A/C ≈1.1 kg/hour (≈3 kWh at
-            the ≈0.37 kg/kWh grid average) <Cite id="grid" />; half-liter bottle ≈110 g and straw
-            ≈1.5 g <Cite id="items" />; a 330 ml can of Diet Coke ≈150 g per the Carbon Trust’s
+            the ≈0.37 kg/kWh grid average) <Cite id="grid" />; half-liter bottle ≈160 g <Cite id="items" /> and straw
+            ≈1.5 g <Cite id="straw-lca" />; a 330 ml can of Diet Coke ≈150 g per the Carbon Trust’s
             lifecycle assessment with Coca-Cola <Cite id="soda" />; a quarter-pound hamburger
-            ≈3.6 kg and a whole rotisserie chicken ≈6 kg, from Poore &amp; Nemecek’s per-food
-            footprints <Cite id="meat" />; a gas-furnace winter ≈2 t (≈380 therms at ≈5.3 kg
+            ≈3.6 kg — U.S.-typical (feedlot + dairy-herd) beef intensity; Poore &amp; Nemecek’s
+            global beef-herd mean would read ≈11 kg — and a whole rotisserie chicken ≈6 kg,
+            from their per-food footprints <Cite id="meat" />; a gas-furnace winter ≈2.4 t
+            (≈450 therms, the RECS 2020 average for gas-heated homes, at ≈5.3 kg
             each <Cite id="heating" />), with a heat pump’s share of the same warmth as the
-            floor <Cite id="heatpump" />; a new garment ≈10 kg and ≈53 of them in an average
-            year <Cite id="fashion" />, a pair of jeans ≈33 kg <Cite id="jeans" />; a large
+            floor <Cite id="heatpump" />; ≈53 new garments in an average year{' '}
+            <Cite id="pirg" /> at an assumed ≈10 kg each (between a ≈7 kg tee and ≈33 kg
+            jeans) <Cite id="fashion" />, a pair of jeans ≈33 kg <Cite id="jeans" />; a large
             latte ≈340 g against black coffee’s ≈21 g <Cite id="items" />; a flagship phone
             ≈70 kg, mostly manufacturing <Cite id="phone" />; streaming ≈55 g per hour{' '}
-            <Cite id="streaming" />. All order-of-magnitude by design.
+            <Cite id="streaming" />. All order-of-magnitude by design. One boundary note: the
+            car, grid, and A/C figures are point-of-use (tailpipe or meter) only; adding their
+            upstream well-to-tank share — ≈+20–25% for gasoline and grid power — would raise
+            every ground bar. The flight, which does carry its own “making the fuel” line,
+            keeps its lead either way, just by a little less.
           </li>
           <li>
             AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e at the
@@ -135,15 +151,18 @@ export function Sources() {
             Per-token energy follows Couch’s coding-agent estimate, which hangs Anthropic’s
             billing rates on Epoch AI’s measured ≈0.3 Wh GPT-4o query{' '}
             <Cite id="ai-agent" /> <Cite id="ai-epoch" />; at Fable’s price tier, ≈1.5M
-            generated tokens plus ≈80M re-read come to ≈15 kWh — one utilized H100 running
-            the full 15 hours — ≈5.6 kg CO₂e at the U.S. grid average <Cite id="grid" />.
-            Call it four years of the thirty-queries-a-day habit per build, and still a
-            rounding error on the flight.
+            generated tokens (≈2.9 kWh) plus ≈80M re-read, nearly all prompt-cache hits
+            (≈3.1 kWh), come to ≈6 kWh — an H100 loafing along at ≈40% for the full 15
+            hours — ≈2.2 kg CO₂e at the U.S. grid average <Cite id="grid" />. Call it a year
+            and a half of the thirty-queries-a-day habit per build, and still a rounding
+            error on the flight.
           </li>
           <li>
             “Externalities billed separately” is the literal situation, not just a joke: a web
-            of postwar aviation treaties keeps fuel for international flights effectively
-            untaxed, so no carbon price reaches an international fare today.
+            of postwar aviation treaties keeps jet fuel on international flights effectively
+            untaxed, and most international fares still reach the gate without a carbon price —
+            flights within Europe, covered by the EU and UK emissions trading schemes, are the
+            main exception.
           </li>
         </ul>
       </details>

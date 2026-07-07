@@ -44,11 +44,11 @@ export const ACTIVITIES: Activity[] = [
     id: 'ev',
     noun: 'Driving an EV',
     typicalLabel: '≈32 miles a day for a year (11,500 mi)',
-    kgPerUnit: 0.11,
+    kgPerUnit: 0.1,
     typicalAmount: 11500,
     unitLabel: 'miles in an EV',
     unitShort: 'miles',
-    basis: '≈110 g CO₂/mi on the average U.S. grid (US DOE)',
+    basis: '≈100 g CO₂/mi — AFDC assumptions: 3.6 mi/kWh on the 2024 U.S. grid (US DOE)',
     sourceIds: ['ev'],
   },
   {
@@ -92,7 +92,8 @@ export const ACTIVITIES: Activity[] = [
     typicalAmount: 1095,
     unitLabel: 'meals’ worth of food waste',
     unitShort: 'meals’ waste',
-    basis: '≈0.34 kg wasted per meal, FAO-based',
+    basis:
+      '≈0.34 kg wasted per meal — the consumer-stage share of North America’s ≈0.8 t/person-yr food-wastage footprint (FAO)',
     sourceIds: ['foodwaste'],
   },
   {
@@ -110,11 +111,11 @@ export const ACTIVITIES: Activity[] = [
     id: 'bottle',
     noun: 'Bottled water',
     typicalLabel: 'a bottle-a-day habit (365)',
-    kgPerUnit: 0.11,
+    kgPerUnit: 0.16,
     typicalAmount: 365,
     unitLabel: 'half-liter plastic bottles',
     unitShort: 'bottles',
-    basis: '≈110 g each, Berners-Lee',
+    basis: '≈160 g each, Berners-Lee',
     sourceIds: ['items'],
   },
   {
@@ -147,8 +148,8 @@ export const ACTIVITIES: Activity[] = [
     typicalAmount: 365,
     unitLabel: 'plastic straws',
     unitShort: 'straws',
-    basis: '≈1.5 g each, Berners-Lee',
-    sourceIds: ['items'],
+    basis: '≈1.5 g each, per lifecycle studies of polypropylene straws',
+    sourceIds: ['straw-lca'],
   },
 ]
 
@@ -222,28 +223,28 @@ export const FLOOR_COLOR = '#b3a78c'
 export const SACRIFICE_BARS: SacrificeBar[] = [
   {
     id: 'driving',
-    noun: 'Driving 31 miles every day for a year',
+    noun: 'Driving ≈32 miles every day for a year',
     detail: 'That\'s the U.S. average',
     slices: [
       {
         id: 'ev-share',
         cut: 'going car-free',
         label:
-          'What an EV would still emit over the same 11,500 miles (≈110 g/mi on the average U.S. grid) — only going car-free clears this inner slice',
-        kg: 11500 * 0.11,
+          'What an EV would still emit over the same 11,500 miles (≈100 g/mi on the 2024 U.S. grid) — only going car-free clears this inner slice',
+        kg: 11500 * 0.1,
         color: '#2a78d6',
       },
       {
         id: 'gas-premium',
         cut: 'swapping to an EV',
         label:
-          'The gas premium: ≈290 g/mi × 11,500 mi — gone the day you drive electric (EPA ≈400 g/mi vs. US DOE ≈110 g/mi)',
-        kg: 11500 * (0.4 - 0.11),
+          'The gas premium: ≈300 g/mi × 11,500 mi — gone the day you drive electric (EPA ≈400 g/mi vs. US DOE ≈100 g/mi)',
+        kg: 11500 * (0.4 - 0.1),
         color: '#86b6ef',
       },
     ],
     options: [
-      { id: 'ev-swap', label: 'swap to an EV −3.3 t', sliceIds: ['gas-premium'] },
+      { id: 'ev-swap', label: 'swap to an EV −3.5 t', sliceIds: ['gas-premium'] },
       { id: 'car-free', label: 'go car-free −4.6 t', sliceIds: ['ev-share', 'gas-premium'] },
     ],
     analogies: [
@@ -282,11 +283,11 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
       },
       {
         id: 'ev-years',
-        kgPerUnit: 11500 * 0.11,
+        kgPerUnit: 11500 * 0.1,
         tick: 'a full year of EV driving, ≈{n} times over',
         unitLabel: 'years of typical U.S. driving in an EV',
         maxCount: 20,
-        basis: 'US DOE: ≈110 g CO₂/mi on the average U.S. grid',
+        basis: 'US DOE (AFDC assumptions): ≈100 g CO₂/mi on the 2024 U.S. grid',
         sourceIds: ['ev'],
       },
     ],
@@ -301,8 +302,8 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         id: 'heat-pump-floor',
         cut: null,
         label:
-          'What a modern heat pump would emit delivering the same warmth on today’s U.S. grid — the floor until the grid cleans up',
-        kg: 1000,
+          'What a modern heat pump would emit delivering the same warmth on today’s U.S. grid (seasonal COP ≈3) — the floor until the grid cleans up',
+        kg: 1300,
         color: FLOOR_COLOR,
       },
       {
@@ -310,15 +311,15 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         cut: 'switching to a heat pump',
         label:
           'The gas premium: what the furnace burns beyond a heat pump’s share of the same warmth — gone with the electric swap',
-        kg: 800,
+        kg: 840,
         color: '#a63d2f',
       },
       {
         id: 'thermostat',
         cut: 'turning it down 3 °F',
         label:
-          'The top few degrees: nudging the thermostat down ≈3 °F trims roughly a tenth of the season’s gas',
-        kg: 200,
+          'The top few degrees: nudging the thermostat down ≈3 °F trims roughly a tenth of the season’s gas (DOE’s rule of thumb: ≈1% per °F)',
+        kg: 240,
         color: '#d08e74',
       },
       {
@@ -334,7 +335,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
       { id: 'thermostat', label: 'turn it down 3 °F −0.2 t', sliceIds: ['thermostat'], group: 'heat' },
       {
         id: 'heat-pump',
-        label: 'switch to a heat pump −1.0 t',
+        label: 'switch to a heat pump −1.1 t',
         sliceIds: ['gas-premium', 'thermostat'],
         group: 'heat',
       },
@@ -347,15 +348,15 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         tick: 'keeping the furnace on for ≈{n} winter months',
         unitLabel: 'months of a typical gas-furnace season',
         maxCount: 12,
-        basis: 'a ≈380-therm heating season spread over ≈5 cold months (US EIA)',
+        basis: 'a ≈450-therm heating season spread over ≈6 cold months (US EIA RECS 2020)',
         sourceIds: ['heating'],
       },
       {
         id: 'winters',
-        kgPerUnit: 2000,
+        kgPerUnit: 2380,
         tick: 'heating your home for ≈{n} winters',
         unitLabel: 'gas-furnace winters',
-        basis: 'a ≈380-therm season ≈ 2 t CO₂e (US EIA)',
+        basis: 'a ≈450-therm season ≈ 2.4 t CO₂e (US EIA RECS 2020 average for gas-heated homes)',
         sourceIds: ['heating'],
       },
       {
@@ -368,10 +369,10 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
       },
       {
         id: 'showers',
-        kgPerUnit: 1.2,
+        kgPerUnit: 1.7,
         tick: 'taking ≈{n} long hot showers',
-        unitLabel: '≈8-minute gas-heated showers',
-        basis: '≈1.2 kg CO₂e per long gas-heated shower (Berners-Lee)',
+        unitLabel: '≈15-minute electric power showers',
+        basis: '≈1.7 kg CO₂e per 15-minute electric power shower (Berners-Lee)',
         sourceIds: ['items'],
       },
       {
@@ -480,7 +481,8 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         kgPerUnit: 3.6,
         tick: 'eating ≈{n} hamburgers',
         unitLabel: 'quarter-pound hamburgers',
-        basis: '≈3.6 kg CO₂e each, beef patty and trimmings (Poore & Nemecek 2018)',
+        basis:
+          '≈3.6 kg CO₂e each — a 113 g patty at ≈33 kg/kg, the U.S.-typical (feedlot + dairy-herd) beef intensity; Poore & Nemecek’s global beef-herd mean would read ≈11 kg',
         sourceIds: ['meat'],
       },
       {
@@ -488,7 +490,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         kgPerUnit: 6,
         tick: 'eating ≈{n} rotisserie chickens',
         unitLabel: 'whole rotisserie chickens',
-        basis: '≈6 kg CO₂e per bird — ≈1 kg of meat at poultry’s ≈6 kg/kg (Poore & Nemecek 2018)',
+        basis: '≈6 kg CO₂e per bird — ≈0.65 kg of meat at poultry’s ≈10 kg/kg (Poore & Nemecek 2018, per-kg data via Our World in Data)',
         sourceIds: ['meat'],
       },
       {
@@ -497,7 +499,8 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         tick: 'a hamburger a day for ≈{n} years',
         unitLabel: 'years of a hamburger-a-day habit',
         maxCount: 20,
-        basis: '365 quarter-pounders a year at ≈3.6 kg CO₂e each (Poore & Nemecek 2018)',
+        basis:
+          '365 quarter-pounders a year at ≈3.6 kg CO₂e each (U.S.-typical beef intensity, Poore & Nemecek 2018)',
         sourceIds: ['meat'],
       },
       {
@@ -505,7 +508,8 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         kgPerUnit: 0.34,
         tick: 'scraping ≈{n} meals into the bin',
         unitLabel: 'meals’ worth of typical food waste',
-        basis: '≈0.34 kg CO₂e wasted per meal, FAO-based',
+        basis:
+          '≈0.34 kg CO₂e wasted per meal — the consumer-stage share of North America’s FAO food-wastage footprint',
         sourceIds: ['foodwaste'],
       },
       {
@@ -513,7 +517,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         kgPerUnit: 1095 * 0.34,
         tick: 'a year of typical food waste, ≈{n} times over',
         unitLabel: 'years of one person’s typical food waste',
-        basis: '1,095 meals a year at ≈0.34 kg CO₂e wasted each',
+        basis: '1,095 meals a year at ≈0.34 kg CO₂e wasted each (consumer stage, FAO-based)',
         sourceIds: ['foodwaste'],
       },
     ],
@@ -528,7 +532,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         id: 'basics',
         cut: null,
         label:
-          'New socks and underwear: the ≈30 kg a year even a full-thrift wardrobe still buys new',
+          'New socks and underwear: call it ≈30 kg a year — a few unavoidable new basics at the assumed ≈10 kg each — even a full-thrift wardrobe buys these new',
         kg: 30,
         color: FLOOR_COLOR,
       },
@@ -536,7 +540,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         id: 'average-wardrobe',
         cut: 'thrifting nearly everything',
         label:
-          'The average shopper’s year: ≈53 new garments at ≈10 kg each — going almost all-secondhand erases this',
+          'The average shopper’s year: ≈53 new garments (US PIRG) at ≈10 kg each (our assumed average — between a ≈7 kg tee and ≈33 kg jeans; sector totals imply more) — going almost all-secondhand erases this',
         kg: 500,
         color: '#008ba3',
       },
@@ -571,7 +575,7 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         kgPerUnit: 7,
         tick: 'buying ≈{n} new cotton T-shirts',
         unitLabel: 'new cotton T-shirts',
-        basis: '≈7 kg CO₂e per cotton tee (industry LCAs via UNEP)',
+        basis: '≈7 kg CO₂e per cotton tee (typical of published industry LCAs)',
         sourceIds: ['fashion'],
       },
       {
@@ -580,11 +584,11 @@ export const SACRIFICE_BARS: SacrificeBar[] = [
         tick: 'an average wardrobe year, ≈{n} times over',
         unitLabel: 'years of average-pace clothes shopping',
         maxCount: 20,
-        basis: '≈53 new garments a year at ≈10 kg CO₂e each (UNEP/industry LCAs)',
-        sourceIds: ['fashion'],
+        basis: '≈53 new garments a year (US PIRG 2024) at an assumed ≈10 kg CO₂e each',
+        sourceIds: ['pirg', 'fashion'],
       },
     ],
-    sourceIds: ['fashion', 'jeans'],
+    sourceIds: ['fashion', 'pirg', 'jeans'],
   },
 ]
 
@@ -725,27 +729,27 @@ export const HABIT_BARS: SacrificeBar[] = [
       {
         id: 'bottles',
         cut: 'quitting bottled water',
-        label: '365 half-liter bottles × ≈110 g (Berners-Lee)',
-        kg: 365 * 0.11,
+        label: '365 half-liter bottles × ≈160 g (Berners-Lee)',
+        kg: 365 * 0.16,
         color: '#c65b8a',
       },
     ],
-    options: [{ id: 'quit', label: 'carry a flask −40 kg', sliceIds: ['bottles'] }],
+    options: [{ id: 'quit', label: 'carry a flask −58 kg', sliceIds: ['bottles'] }],
     analogies: [
       {
         id: 'bottles',
-        kgPerUnit: 0.11,
+        kgPerUnit: 0.16,
         tick: 'drinking ≈{n} bottles of water',
         unitLabel: 'half-liter plastic bottles',
-        basis: '≈110 g CO₂e each, Berners-Lee',
+        basis: '≈160 g CO₂e each, Berners-Lee',
         sourceIds: ['items'],
       },
       {
         id: 'habit-years',
-        kgPerUnit: 365 * 0.11,
+        kgPerUnit: 365 * 0.16,
         tick: 'bottled water daily for ≈{n} years',
         unitLabel: 'years of a bottle-a-day habit',
-        basis: '365 bottles a year at ≈110 g CO₂e each (Berners-Lee)',
+        basis: '365 bottles a year at ≈160 g CO₂e each (Berners-Lee)',
         sourceIds: ['items'],
       },
     ],
@@ -804,11 +808,11 @@ export const HABIT_BARS: SacrificeBar[] = [
     analogies: [
       {
         id: 'vibe-coding',
-        kgPerUnit: 5.6,
+        kgPerUnit: 2.2,
         tick: 'vibe coding this site ≈{n} times',
         unitLabel: 'vibe-codings of this site',
         basis:
-          'one build ≈15 h of Claude (Fable 5, max effort): ≈1.5M tokens generated + ≈80M re-read ≈15 kWh ≈5.6 kg CO₂e at the U.S. grid average',
+          'one build ≈15 h of Claude (Fable 5, max effort): ≈1.5M tokens generated + ≈80M re-read, nearly all prompt-cache hits ≈6 kWh ≈2.2 kg CO₂e at the U.S. grid average',
         sourceIds: ['ai-agent', 'grid'],
       },
       {
@@ -830,7 +834,7 @@ export const HABIT_BARS: SacrificeBar[] = [
       {
         id: 'straws',
         cut: 'sipping from the glass',
-        label: '365 plastic straws × ≈1.5 g (Berners-Lee)',
+        label: '365 plastic straws × ≈1.5 g (polypropylene-straw LCAs)',
         kg: 365 * 0.0015,
         color: '#c65b8a',
       },
@@ -842,19 +846,19 @@ export const HABIT_BARS: SacrificeBar[] = [
         kgPerUnit: 0.0015,
         tick: 'sipping through ≈{n} plastic straws',
         unitLabel: 'plastic straws',
-        basis: '≈1.5 g CO₂e each, Berners-Lee',
-        sourceIds: ['items'],
+        basis: '≈1.5 g CO₂e each, per lifecycle studies of polypropylene straws',
+        sourceIds: ['straw-lca'],
       },
       {
         id: 'habit-years',
         kgPerUnit: 365 * 0.0015,
         tick: 'a straw a day for ≈{n} years',
         unitLabel: 'years of a straw-a-day habit',
-        basis: '365 straws a year at ≈1.5 g CO₂e each (Berners-Lee)',
-        sourceIds: ['items'],
+        basis: '365 straws a year at ≈1.5 g CO₂e each (straw LCAs)',
+        sourceIds: ['straw-lca'],
       },
     ],
-    sourceIds: ['items'],
+    sourceIds: ['straw-lca'],
   },
 ]
 
@@ -902,8 +906,10 @@ export function totalKg(bar: SacrificeBar): number {
 
 /**
  * Paris-aligned per-person carbon footprint targets, tonnes CO₂e per year,
- * from the 1.5-Degree Lifestyles report (Aalto University / IGES).
- * `travel` is the slice available for all mobility — car, bus, train, plane.
+ * from the 1.5-Degree Lifestyles technical report (IGES/Aalto/D-mat, 2019).
+ * `travel` is the slice available for all mobility — car, bus, train, plane —
+ * per Annex D, Table D.1: 17% of 2.5 t (2030), 14% of 1.4 t (2040), 9% of
+ * 0.7 t (2050). The report calls the per-domain split indicative.
  */
 export interface BudgetTarget {
   year: number
@@ -914,28 +920,22 @@ export interface BudgetTarget {
 
 export const BUDGET_TARGETS: BudgetTarget[] = [
   {
-    year: 2019,
-    total: 3.0,
-    travel: 0.425,
-    meaning:
-      'the study’s starting benchmark — roughly where a 1.5°-compatible lifestyle already needed to be when it was published (its case countries then averaged: Finland ≈10.4 t, Japan ≈7.6 t, China ≈4.2 t, India ≈2 t; the U.S. wasn’t studied, and its average runs higher than any of these)',
-  },
-  {
     year: 2030,
     total: 2.5,
-    travel: 0.4,
-    meaning: 'the first milestone on the 1.5 °C path',
+    travel: 0.425,
+    meaning:
+      'the first milestone on the 1.5 °C path — for scale, the study’s case countries averaged (2017 data): Finland ≈10.4 t, Japan ≈7.6 t, China ≈4.2 t, Brazil ≈2.8 t, India ≈2 t; the U.S. wasn’t studied, and its average runs higher than any of these',
   },
   {
     year: 2040,
     total: 1.4,
-    travel: 0.2,
+    travel: 0.196,
     meaning: 'the halfway mark',
   },
   {
     year: 2050,
     total: 0.7,
-    travel: 0.06,
+    travel: 0.063,
     meaning: 'the net-zero era — what’s left for one person, per year',
   },
 ]

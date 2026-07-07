@@ -12,7 +12,7 @@ and [Fast Company](https://www.fastcompany.com/90378092/this-site-will-show-you-
 — credits Stockholm web and typeface designer **Victor Muller**, who built it as a
 personal project; the site itself signed off with a link to his studio page,
 [Grafik + Program](https://web.archive.org/web/20210127130235/https://grafikprogram.com/).
-This version keeps his data and sources, fixes two calculation bugs, and retires
+This version keeps his data and sources, fixes three calculation bugs, and retires
 the shame: it's a bill, not a verdict.
 
 ## Develop
@@ -44,16 +44,20 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
    year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et
    al. 2014), a year's food waste, a summer of A/C, a bottle-a-day habit, a
    straw-a-day habit, and 30 ChatGPT queries a day (OpenAI's ≈0.34 Wh/query).
-   A toggle animates the same bars into flight-equivalents, re-pricing the
-   trip in each activity's own units ("6,500 gas miles", "2,700 vegan meals",
-   "vibe coding this site ≈500 times" — one vibe-coding being the ≈15 h of
-   Claude (Fable 5, max effort) that built this site, ≈15 kWh ≈5.6 kg CO₂e).
+   A dashed line marks the flight on every bar, quoted in that row's own
+   units ("6,500 gas miles", "2,700 vegan meals", "vibe coding this site
+   ≈1,100 times" — one vibe-coding being the ≈15 h of Claude (Fable 5, max
+   effort) that built this site: ≈1.5M tokens generated plus ≈80M re-read,
+   nearly all prompt-cache hits, ≈6 kWh ≈2.2 kg CO₂e); tappable cut chips
+   (go vegan, swap to an EV, compost…) carve their slices out of each year
+   and pile them into a "your swaps, combined" bar, and a zoom panel redraws
+   the seven little habits at the flight's own scale.
    The thesis: get the big decisions right and
    the small ones stop carrying the guilt.
-3. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
-   targets (1.5-Degree Lifestyles, Aalto/IGES: 3.0 → 2.5 → 1.4 → 0.7 t/yr), each
-   with the slice available for all mobility, plus a legend explaining every
-   benchmark.
+3. **The flight vs. your travel allowance** — per-person Paris-aligned footprint
+   targets (1.5-Degree Lifestyles, IGES/Aalto 2019: 2.5 → 1.4 → 0.7 t/yr for
+   2030/2040/2050), each with the slice available for all mobility (17% / 14% /
+   9%, Annex D Table D.1), plus a legend explaining every benchmark.
 
 ## Methodology
 
@@ -66,8 +70,11 @@ F_kg = ((a·x² + b·x + c) / (S · PLF)) · (1 − CF) · CW
 
 where `x` = great-circle distance + detour constant (50 km short-haul, 125 km
 long-haul), `S` = average seats, `PLF` = 0.77 load factor, `CF` = 4.9% belly
-cargo share, `CW` = cabin-class weight. Flights ≤1,500 km use the short-haul
-curve, ≥2,500 km the long-haul curve, linear interpolation between.
+cargo share, `CW` = cabin-class weight (short-haul economy 0.96 / business
+1.26 / first 2.4; long-haul 0.80 / 1.54 / 2.4). Flights ≤1,500 km use the
+short-haul curve, ≥2,500 km the long-haul curve, linear interpolation between
+(the cutoffs are applied to great-circle distance, before the detour constant
+— the doc defines them on `x`; the difference is negligible).
 
 The bill then itemizes that fuel, all lines in CO₂e on the 100-year clock
 (GWP100):
@@ -103,7 +110,7 @@ Honesty notes (the receipt's fine print says the same):
   climatological expectation, not a measurement of your flight.
 - **The 100-year clock is a choice.** It keeps flights in the same currency
   as every other number on the page (meals, miles — all GWP100, methane
-  included). On a 20-year clock the altitude lines run ≈4× larger; myclimate
+  included). On a 20-year clock the altitude total runs ≈4× larger; myclimate
   itself has since raised its flat multiplier from 2 to 3, citing Lee et al.
   (2021) and SCNAT (2021) — the paper's rate-based (GWP*) arithmetic under
   current traffic growth. We follow the UK factors' GWP100 basis instead.
@@ -125,24 +132,31 @@ Honesty notes (the receipt's fine print says the same):
 
 1. **Fixed the x² bug.** The original computed `a*x^2` in JavaScript, where `^`
    is bitwise XOR — the quadratic term was silently dropped, understating
-   long-haul flights ~10–15%. (Its published example, NY⇄Paris economy = 2.3 t,
-   reproduces exactly with the bug; corrected, under the original's flat ×2
-   multiplier, it's ≈2.6 t.)
+   long-haul flights ~10–15% (up to ~20% on the longest routes). (The archived
+   site's own output for NY⇄Paris economy, 2.3 t, reproduces exactly with the
+   bug; corrected, under the original's flat ×2 multiplier and its own cabin
+   weights, it's ≈2.6 t.)
 2. **Documented interpolation** between 1,500–2,500 km instead of the original's
    hard 2,000 km cutoff.
-3. **Comparisons rethought.** The original's tick-what-you-do checkboxes
+3. **Un-swapped the cabin-class weights.** The myclimate parameter table gives
+   short-haul economy 0.96 / business 1.26 and long-haul economy 0.80 /
+   business 1.54 — lie-flat business claims more of a wide-body's floor. The
+   original had the two pairs exchanged, overbilling long-haul economy ≈20%
+   and underbilling long-haul business ≈18%.
+4. **Comparisons rethought.** The original's tick-what-you-do checkboxes
    ("going vegetarian saves 0.9 t/yr") assumed a baseline lifestyle. They're
    replaced with absolute amounts — a year of an activity is a year of that
    activity, whatever you already do — convertible into flight-equivalents.
-4. **The flat ×2 multiplier retired for an itemized bill.** The original (and
+5. **The flat ×2 multiplier retired for an itemized bill.** The original (and
    myclimate 2018) folded every non-CO₂ effect into `EF × 2`. This version
    itemizes contrail cirrus and NOx separately at Lee et al. (2021) GWP100
    rates, with the contrail line priced to the route's skies (Teoh et al.
    2024). Average skies reproduce the UK 2025 convention's arithmetic (the
    Lee table sums to ×1.74 on CO₂; the UK rounds it to 1.7); contrail-prone
-   corridors bill more (NY⇄Paris ≈3.0 t vs ≈2.6 t under the flat ×2),
-   subtropical routes less (Beijing⇄Shanghai ≈0.27 t vs ≈0.40 t).
-5. **Sea ice answers to CO₂ only.** Notz & Stroeve's 3 m² per tonne is defined
+   corridors bill more (NY⇄Paris economy round trip ≈2.5 t vs ≈2.2 t under
+   the flat ×2), subtropical routes less (Beijing⇄Shanghai ≈0.32 t vs
+   ≈0.48 t).
+6. **Sea ice answers to CO₂ only.** Notz & Stroeve's 3 m² per tonne is defined
    per tonne of *CO₂* — the linear relationship is with cumulative carbon, and
    short-lived contrail forcing doesn't accumulate that way. The original
    applied it to the ×2 CO₂e total, roughly doubling the ice; here the ice

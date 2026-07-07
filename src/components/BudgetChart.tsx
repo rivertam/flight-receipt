@@ -39,16 +39,17 @@ export function BudgetChart({ flightTonnes, cabinYears }: BudgetChartProps) {
         </p>
       </aside>
       <p className="section-sub">
-        The receipt ends with a line called “travel allowance used” — a number we didn’t invent.
-        It falls out of the one climate deal nearly every country on Earth has signed.
+        The receipt ends with a line called “travel allowance used.” No treaty prints that
+        number: researchers took the Paris Agreement’s ceiling, divided it into equal
+        per-person shares, and asked how much of a share travel could claim. Equal shares is
+        one defensible choice among several — here’s the arithmetic, so you can judge it.
       </p>
       <p className="section-sub">
-        In December 2015, at a UN conference in Paris, 196 parties — essentially the whole world
-        — adopted the Paris Agreement. <Cite id="paris" /> Its core promise is a ceiling: hold
-        the rise in global average temperature to well below 2 °C above pre-industrial levels,
-        and pursue efforts to stop near 1.5 °C, the range past which heat, harvests, and
-        coastlines get much harder to live with. The treaty sets national pledges and five-year
-        report cards, but it binds countries, not people — it never mentions your vacation.
+        The treaty itself (the card at right has the sixty-second version) binds countries,
+        not people — it never mentions your vacation. Its core promise is a ceiling: hold the
+        rise in global average temperature to well below 2 °C above pre-industrial levels, and
+        pursue efforts to stop near 1.5 °C, the range past which heat, harvests, and coastlines
+        get much harder to live with.
       </p>
       <p className="section-sub">
         A temperature ceiling is secretly a carbon ceiling: past a certain total of CO₂e, the
@@ -58,8 +59,8 @@ export function BudgetChart({ flightTonnes, cabinYears }: BudgetChartProps) {
         can spend roughly 2.5 t a year by 2030, falling to 0.7 t by 2050, for everything
         combined. <Cite id="budgets" /> The slice available for getting around — car, bus,
         train, ferry, and plane, all of it — is the travel allowance on your receipt: about
-        0.43 t a year now, tightening each decade. Below, those allowances stand next to this
-        one flight.
+        0.43 t a year at the 2030 milestone, tightening each decade after. Below, those
+        allowances stand next to this one flight.
       </p>
       <div className="chart-card breakout">
         <div className="budget-plot" style={{ height: PLOT_HEIGHT }}>

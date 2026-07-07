@@ -56,11 +56,11 @@ function skyNote(factor: number): string {
   const f = `×${factor.toFixed(1)}`
   const skies =
     factor >= 1.25
-      ? `contrail-prone skies (${f} the average km flown)`
+      ? `heat-trapping cloud trails, priced to contrail-prone skies (${f} the global average, per km flown)`
       : factor <= 0.75
-        ? `contrail-lean skies (${f} the average km flown)`
-        : `about-average skies (${f})`
-  return `${skies} — weather decides the day; ≈3% of flights cause 80% of contrail warming`
+        ? `heat-trapping cloud trails, priced to contrail-lean skies (${f} the global average, per km flown)`
+        : `heat-trapping cloud trails, priced to about-average skies (${f})`
+  return `${skies}. Weather decides the day — ≈2.7% of flights cause 80% of contrail warming; science’s range on this line runs ⅓× to 1.7×`
 }
 
 function barcodeWidths(seed: string): number[] {
@@ -162,8 +162,10 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               {!staycation && (
                 <>
                   <div className="co2-note">
-                    itemized below — altitude effects billed at the 100-year rate (GWP100){' '}
-                    <Cite id="defra2025" />
+                    itemized below — CO₂ plus the flight&apos;s other warming effects, each
+                    converted to the CO₂ that would warm the planet the same over 100 years
+                    (that&apos;s the &ldquo;e&rdquo;; a 20-year clock would run the altitude
+                    lines ≈4× higher) <Cite id="defra2025" />
                   </div>
                   <Row
                     fine
@@ -198,7 +200,10 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 footnotes={['seaice']}
               />
               {!staycation && (
-                <div className="co2-note">3 m² per tonne of CO₂ — the jet-fuel line only</div>
+                <div className="co2-note">
+                  3 m² per tonne of CO₂, the jet-fuel line only — decades of satellite ice maps
+                  plotted against humanity&apos;s cumulative CO₂ fall on a straight line
+                </div>
               )}
               <IceGraphic iceM2={impact.iceM2} />
             </div>
@@ -211,8 +216,8 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 <span className="r-value">{formatYears(impact.travelBudgetYears)}</span>
               </div>
               <span className="note">
-                years of the ≈0.43 t/yr one person can spend on <em>all</em> travel on a 1.5 °C
-                path — <a href="#allowance">explained below ↓</a>
+                years of the ≈0.43 t/yr the 2030 target leaves one person for <em>all</em> travel
+                on a 1.5 °C path — <a href="#allowance">explained below ↓</a>
               </span>
             </div>
             <div className="receipt-code" aria-hidden="true">

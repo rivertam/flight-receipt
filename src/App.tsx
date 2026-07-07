@@ -88,8 +88,8 @@ export default function App() {
             <p className="pull-quote">
               That last line means this one {route.roundTrip ? 'trip' : 'flight'} spends{' '}
               <span className="mark">≈{formatYearsSpan(impact.travelBudgetYears)} years</span>{' '}
-              of your travel allowance — the ≈0.43 t a year that covers <em>all</em> getting
-              around. <a href="#allowance">the math ↓</a>
+              of your travel allowance — the ≈0.43 t a year the 2030 target leaves for{' '}
+              <em>all</em> getting around. <a href="#allowance">the math ↓</a>
             </p>
           )}
 

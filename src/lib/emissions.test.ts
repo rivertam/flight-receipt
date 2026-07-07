@@ -41,10 +41,24 @@ describe('perLegFuelKg', () => {
 
   test('includes the quadratic term the original site dropped', () => {
     // With the XOR bug the a·x² term vanishes: a 6000 km economy leg
-    // allocates ≈175 kg of fuel instead of ≈196 kg.
+    // allocates ≈145 kg of fuel instead of ≈163 kg.
     const kg = perLegFuelKg(6000, 'economy')
-    expect(kg).toBeGreaterThan(185)
-    expect(kg).toBeLessThan(210)
+    expect(kg).toBeGreaterThan(155)
+    expect(kg).toBeLessThan(175)
+  })
+
+  test('cabin weights follow the myclimate table, not the original swap', () => {
+    // myclimate 2018 parameter table: short-haul economy 0.96 / business 1.26,
+    // long-haul economy 0.80 / business 1.54. The original site had the two
+    // pairs exchanged.
+    expect(perLegFuelKg(1000, 'business') / perLegFuelKg(1000, 'economy')).toBeCloseTo(
+      1.26 / 0.96,
+      6,
+    )
+    expect(perLegFuelKg(6000, 'business') / perLegFuelKg(6000, 'economy')).toBeCloseTo(
+      1.54 / 0.8,
+      6,
+    )
   })
 })
 
@@ -78,9 +92,9 @@ describe('contrailSkyFactor', () => {
 })
 
 describe('flightImpact', () => {
-  test('JFK–CDG round trip economy ≈ 3.0 tCO₂e, half of it altitude effects', () => {
+  test('JFK–CDG round trip economy ≈ 2.5 tCO₂e, half of it altitude effects', () => {
     const impact = flightImpact({ from: JFK, to: CDG, cabin: 'economy', roundTrip: true })
-    expect(impact.tonnesCO2e).toBeCloseTo(3.0, 1)
+    expect(impact.tonnesCO2e).toBeCloseTo(2.5, 1)
     expect(impact.contrailTonnes).toBeGreaterThan(impact.co2Tonnes)
   })
 
@@ -115,8 +129,8 @@ describe('flightImpact', () => {
   test('cabin class scales every line alike — one allocation policy', () => {
     const eco = flightImpact({ from: JFK, to: CDG, cabin: 'economy', roundTrip: false })
     const first = flightImpact({ from: JFK, to: CDG, cabin: 'first', roundTrip: false })
-    const ratio = first.co2Tonnes / eco.co2Tonnes // long-haul: 2.4 / 0.96
-    expect(ratio).toBeCloseTo(2.5, 6)
+    const ratio = first.co2Tonnes / eco.co2Tonnes // long-haul: 2.4 / 0.8
+    expect(ratio).toBeCloseTo(3.0, 6)
     expect(first.contrailTonnes / eco.contrailTonnes).toBeCloseTo(ratio, 6)
     expect(first.wttTonnes / eco.wttTonnes).toBeCloseTo(ratio, 6)
   })

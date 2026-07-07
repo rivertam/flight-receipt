@@ -369,8 +369,14 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
         </div>
 
         <p className="chart-note">
-          Here’s the quiet point of this whole page: the dashed line beats almost every whole
-          bar, floors included.
+          Here’s the quiet point of this whole page:{' '}
+          {(() => {
+            const beaten = SACRIFICE_BARS.filter((bar) => flightKg > totalKg(bar)).length
+            if (beaten >= 3) return 'the dashed line beats almost every whole bar, floors included.'
+            if (beaten >= 1)
+              return `the dashed line beats ${beaten === 1 ? 'one' : 'two'} of these whole-year bars, floors included — and dwarfs everything in the “…but what about?” row.`
+            return 'on a short hop the whole-year bars still win — but a single long-haul trip would lay its dashed line past almost every one of them, floors included.'
+          })()}
           {flightTonnes > 0 && (
             <>
               {' '}
