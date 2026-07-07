@@ -8,80 +8,57 @@ import { FlightScale } from './components/FlightScale'
 import { BudgetChart } from './components/BudgetChart'
 import { Sources } from './components/Sources'
 
-const DEFAULT_ROUTES: [string, string][] = [
-  ['LHR', 'JFK'],
-  ['LAX', 'CDG'],
-  ['BER', 'CPT'],
-  ['ARN', 'BKK'],
-  ['CPH', 'DXB'],
-  ['CDG', 'ORD'],
-  ['SFO', 'NRT'],
-]
-
 const CABINS: Cabin[] = ['economy', 'business', 'first']
 
 interface FlightState {
-  from: Airport
-  to: Airport
+  from: Airport | null
+  to: Airport | null
   cabin: Cabin
   roundTrip: boolean
 }
 
 function initialState(): FlightState {
   const params = new URLSearchParams(window.location.search)
-  const from = findAirport(params.get('from') ?? '')
-  const to = findAirport(params.get('to') ?? '')
   const cabinParam = params.get('cabin') as Cabin | null
-  const cabin = cabinParam && CABINS.includes(cabinParam) ? cabinParam : 'economy'
-  const roundTrip = params.get('oneway') === null
-
-  if (from && to) return { from, to, cabin, roundTrip }
-
-  const [f, t] = DEFAULT_ROUTES[Math.floor(Math.random() * DEFAULT_ROUTES.length)]
   return {
-    from: findAirport(f) ?? findAirport('JFK')!,
-    to: findAirport(t) ?? findAirport('CDG')!,
-    cabin,
-    roundTrip,
+    from: findAirport(params.get('from') ?? '') ?? null,
+    to: findAirport(params.get('to') ?? '') ?? null,
+    cabin: cabinParam && CABINS.includes(cabinParam) ? cabinParam : 'economy',
+    roundTrip: params.get('oneway') === null,
   }
 }
 
 export default function App() {
   const [state, setState] = useState<FlightState>(initialState)
+  const [revealed, setRevealed] = useState(() => state.from !== null && state.to !== null)
 
-  const impact = useMemo(() => flightImpact(state), [state])
+  const { from, to } = state
+  const route = from && to ? { ...state, from, to } : null
+
+  const impact = useMemo(() => (route ? flightImpact(route) : null), [state])
   const cabinYears = useMemo(
     () =>
-      Object.fromEntries(
-        CABINS.map((cabin) => [cabin, flightImpact({ ...state, cabin }).travelBudgetYears]),
-      ) as Record<Cabin, number>,
+      route
+        ? (Object.fromEntries(
+            CABINS.map((cabin) => [cabin, flightImpact({ ...route, cabin }).travelBudgetYears]),
+          ) as Record<Cabin, number>)
+        : null,
     [state],
   )
 
   useEffect(() => {
+    if (!revealed || !route || !impact) return
     const params = new URLSearchParams()
-    params.set('from', state.from.iata)
-    params.set('to', state.to.iata)
-    if (state.cabin !== 'economy') params.set('cabin', state.cabin)
-    if (!state.roundTrip) params.set('oneway', '1')
+    params.set('from', route.from.iata)
+    params.set('to', route.to.iata)
+    if (route.cabin !== 'economy') params.set('cabin', route.cabin)
+    if (!route.roundTrip) params.set('oneway', '1')
     window.history.replaceState(null, '', `?${params.toString()}`)
-    document.title = `${state.from.iata} ${state.roundTrip ? '⇄' : '→'} ${state.to.iata} · ${formatTonnes(impact.tonnesCO2e)} CO₂e — Flight Receipt`
-  }, [state, impact])
+    document.title = `${route.from.iata} ${route.roundTrip ? '⇄' : '→'} ${route.to.iata} · ${formatTonnes(impact.tonnesCO2e)} CO₂e — Flight Receipt`
+  }, [revealed, state, impact])
 
   return (
     <div className="wrap">
-      <header className="masthead">
-        <h1>Flight Receipt</h1>
-        <p>
-          Almost nobody gets shown these numbers when they buy a ticket. That’s all this is — no
-          scolding, nothing for sale. Pick a flight and see what one trip adds to the sky, next
-          to a whole year of the small stuff most of us quietly try at (the tote bag, the
-          refilled bottle, the pang over a Diet Coke). It’s surprisingly hard to know which
-          habits are teaspoons and which are bathtubs. Every little blue number links to its
-          source.
-        </p>
-      </header>
-
       <FlightForm
         from={state.from}
         to={state.to}
@@ -91,30 +68,37 @@ export default function App() {
         onTo={(to) => setState((s) => ({ ...s, to }))}
         onCabin={(cabin) => setState((s) => ({ ...s, cabin }))}
         onRoundTrip={(roundTrip) => setState((s) => ({ ...s, roundTrip }))}
+        showPrint={!revealed}
+        canPrint={route !== null}
+        onPrint={() => setRevealed(true)}
       />
 
-      <Receipt
-        key={`${state.from.iata}-${state.to.iata}-${state.cabin}-${state.roundTrip}`}
-        from={state.from}
-        to={state.to}
-        cabin={state.cabin}
-        roundTrip={state.roundTrip}
-        impact={impact}
-      />
+      {revealed && route && impact && cabinYears && (
+        <>
+          <Receipt
+            key={`${route.from.iata}-${route.to.iata}-${route.cabin}-${route.roundTrip}`}
+            from={route.from}
+            to={route.to}
+            cabin={route.cabin}
+            roundTrip={route.roundTrip}
+            impact={impact}
+          />
 
-      <FlightScale
-        flightTonnes={impact.tonnesCO2e}
-        roundTrip={state.roundTrip}
-        toCity={state.to.city}
-      />
+          <FlightScale
+            flightTonnes={impact.tonnesCO2e}
+            roundTrip={route.roundTrip}
+            toCity={route.to.city}
+          />
 
-      <BudgetChart
-        flightTonnes={impact.tonnesCO2e}
-        budgetYears={impact.travelBudgetYears}
-        cabinYears={cabinYears}
-      />
+          <BudgetChart
+            flightTonnes={impact.tonnesCO2e}
+            budgetYears={impact.travelBudgetYears}
+            cabinYears={cabinYears}
+          />
 
-      <Sources />
+          <Sources />
+        </>
+      )}
 
       <footer className="site-foot">
         <p>

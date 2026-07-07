@@ -9,14 +9,17 @@ const CABINS: { value: Cabin; label: string }[] = [
 ]
 
 interface FlightFormProps {
-  from: Airport
-  to: Airport
+  from: Airport | null
+  to: Airport | null
   cabin: Cabin
   roundTrip: boolean
   onFrom: (a: Airport) => void
   onTo: (a: Airport) => void
   onCabin: (c: Cabin) => void
   onRoundTrip: (rt: boolean) => void
+  showPrint: boolean
+  canPrint: boolean
+  onPrint: () => void
 }
 
 export function FlightForm({
@@ -28,9 +31,18 @@ export function FlightForm({
   onTo,
   onCabin,
   onRoundTrip,
+  showPrint,
+  canPrint,
+  onPrint,
 }: FlightFormProps) {
   return (
-    <form className="flight-form" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className="flight-form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (canPrint) onPrint()
+      }}
+    >
       <div className="route-fields">
         <AirportCombobox label="From" value={from} onChange={onFrom} />
         <AirportCombobox label="To" value={to} onChange={onTo} />
@@ -57,6 +69,11 @@ export function FlightForm({
           Round trip
         </label>
       </div>
+      {showPrint && (
+        <button type="submit" className="print-btn" disabled={!canPrint}>
+          Print receipt
+        </button>
+      )}
     </form>
   )
 }

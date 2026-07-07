@@ -1,9 +1,10 @@
 // Builds src/data/airports.json from the public-domain OurAirports dataset.
-// Usage: bun run scripts/build-airports.ts [path/to/airports.csv] [path/to/countries.csv]
+// Usage: bun run scripts/build-airports.ts [path/to/airports.csv] [path/to/countries.csv] [path/to/runways.csv]
 // Without args, downloads fresh CSVs from davidmegginson.github.io/ourairports-data.
 
 const AIRPORTS_URL = 'https://davidmegginson.github.io/ourairports-data/airports.csv'
 const COUNTRIES_URL = 'https://davidmegginson.github.io/ourairports-data/countries.csv'
+const RUNWAYS_URL = 'https://davidmegginson.github.io/ourairports-data/runways.csv'
 
 type Row = Record<string, string>
 
@@ -55,20 +56,41 @@ async function load(url: string, localPath?: string): Promise<string> {
   return await res.text()
 }
 
-const [airportsArg, countriesArg] = Bun.argv.slice(2)
+const [airportsArg, countriesArg, runwaysArg] = Bun.argv.slice(2)
 const airportsCsv = await load(AIRPORTS_URL, airportsArg)
 const countriesCsv = await load(COUNTRIES_URL, countriesArg)
+const runwaysCsv = await load(RUNWAYS_URL, runwaysArg)
 
 const countryName = new Map(countriesCsv ? parseCsv(countriesCsv).map((c) => [c.code, c.name]) : [])
 
-const sizeRank: Record<string, number> = { large_airport: 0, medium_airport: 1, small_airport: 2 }
+// Runway count and longest-runway length are the best size proxy in the
+// OurAirports data (it carries no passenger-traffic numbers).
+const runwayStats = new Map<string, { count: number; maxLenFt: number }>()
+for (const r of parseCsv(runwaysCsv)) {
+  if (r.closed === '1') continue
+  const stats = runwayStats.get(r.airport_ident) ?? { count: 0, maxLenFt: 0 }
+  stats.count++
+  stats.maxLenFt = Math.max(stats.maxLenFt, parseInt(r.length_ft, 10) || 0)
+  runwayStats.set(r.airport_ident, stats)
+}
+
+const sizeBase: Record<string, number> = { large_airport: 60, medium_airport: 25, small_airport: 0 }
+
+// Higher = more significant airport; used only to break ties between equally
+// good text matches in the client-side search.
+function weight(a: Row): number {
+  const rw = runwayStats.get(a.ident) ?? { count: 0, maxLenFt: 0 }
+  return Math.round(
+    sizeBase[a.type] + Math.min(rw.count, 6) * 4 + (Math.min(rw.maxLenFt, 14000) / 14000) * 20,
+  )
+}
 
 const airports = parseCsv(airportsCsv)
   .filter(
     (a) =>
       a.scheduled_service === 'yes' &&
       a.iata_code?.length === 3 &&
-      a.type in sizeRank &&
+      a.type in sizeBase &&
       a.latitude_deg !== '' &&
       a.longitude_deg !== '',
   )
@@ -79,9 +101,9 @@ const airports = parseCsv(airportsCsv)
     country: countryName.get(a.iso_country) ?? a.iso_country,
     lat: Math.round(parseFloat(a.latitude_deg) * 1000) / 1000,
     lon: Math.round(parseFloat(a.longitude_deg) * 1000) / 1000,
-    rank: sizeRank[a.type],
+    weight: weight(a),
   }))
-  .sort((a, b) => a.rank - b.rank || a.city.localeCompare(b.city))
+  .sort((a, b) => b.weight - a.weight || a.city.localeCompare(b.city))
 
 const seen = new Set<string>()
 const deduped = airports.filter((a) => (seen.has(a.iata) ? false : (seen.add(a.iata), true)))

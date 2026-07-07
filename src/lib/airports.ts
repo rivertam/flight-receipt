@@ -7,7 +7,8 @@ export interface Airport {
   country: string
   lat: number
   lon: number
-  rank: number
+  /** Size proxy from runway data; higher = more significant airport. */
+  weight: number
 }
 
 export const airports = airportsJson as Airport[]
@@ -28,36 +29,100 @@ function fold(s: string): string {
 interface Indexed {
   airport: Airport
   city: string
-  name: string
+  cityWords: string[]
+  nameWords: string[]
   iata: string
 }
 
-const index: Indexed[] = airports.map((airport) => ({
-  airport,
-  city: fold(airport.city),
-  name: fold(airport.name),
-  iata: airport.iata.toLowerCase(),
-}))
+const index: Indexed[] = airports.map((airport) => {
+  const city = fold(airport.city)
+  return {
+    airport,
+    city,
+    cityWords: city.split(/[\s/-]+/),
+    nameWords: fold(airport.name).split(/[\s/-]+/),
+    iata: airport.iata.toLowerCase(),
+  }
+})
+
+/** True when `word` is within one edit (insert/delete/replace/adjacent swap) of `token`. */
+function withinOneEdit(token: string, word: string): boolean {
+  if (Math.abs(token.length - word.length) > 1) return false
+  let i = 0
+  while (i < token.length && i < word.length && token[i] === word[i]) i++
+  if (i === token.length && i === word.length) return true
+  if (token.length === word.length) {
+    if (token[i] === word[i + 1] && token[i + 1] === word[i]) {
+      return token.slice(i + 2) === word.slice(i + 2)
+    }
+    return token.slice(i + 1) === word.slice(i + 1)
+  }
+  const [shorter, longer] = token.length < word.length ? [token, word] : [word, token]
+  return shorter.slice(i) === longer.slice(i + 1)
+}
+
+/** Every query token must prefix-match (or, for tokens of 4+ chars, fuzzily match) a distinct word. */
+function tokensMatchWords(tokens: string[], words: string[]): { exact: boolean } | null {
+  const used = new Set<number>()
+  let exact = true
+  for (const token of tokens) {
+    let found = -1
+    for (let w = 0; w < words.length; w++) {
+      if (!used.has(w) && words[w].startsWith(token)) {
+        found = w
+        break
+      }
+    }
+    if (found < 0 && token.length >= 4) {
+      for (let w = 0; w < words.length; w++) {
+        if (!used.has(w) && withinOneEdit(token, words[w].slice(0, token.length))) {
+          found = w
+          exact = false
+          break
+        }
+      }
+    }
+    if (found < 0) return null
+    used.add(found)
+  }
+  return { exact }
+}
+
+function matchQuality(entry: Indexed, q: string, tokens: string[]): number {
+  if (entry.iata === q) return 100
+  let quality = 0
+  if (entry.iata.startsWith(q)) quality = 70
+
+  const cityMatch = tokensMatchWords(tokens, entry.cityWords)
+  if (cityMatch) {
+    const base = entry.city.startsWith(tokens[0]) ? 70 : 62
+    quality = Math.max(quality, cityMatch.exact ? base : base - 30)
+  }
+  const nameMatch = tokensMatchWords(tokens, entry.nameWords)
+  if (nameMatch) quality = Math.max(quality, nameMatch.exact ? 55 : 28)
+
+  if (quality === 0 && q.length >= 3 && (entry.city.includes(q) || entry.nameWords.join(' ').includes(q))) {
+    quality = 20
+  }
+  return quality
+}
 
 export function searchAirports(query: string, limit = 8): Airport[] {
   const q = fold(query.trim())
   if (q.length === 0) return []
+  const tokens = q.split(/[\s/-]+/).filter(Boolean)
 
-  const scored: { airport: Airport; score: number }[] = []
+  const scored: { airport: Airport; quality: number }[] = []
   for (const entry of index) {
-    let score = -1
-    if (entry.iata === q) score = 0
-    else if (entry.city.startsWith(q)) score = 1
-    else if (entry.name.startsWith(q)) score = 2
-    else if (q.length >= 3 && (entry.city.includes(q) || entry.name.includes(q))) score = 3
-    if (score >= 0) scored.push({ airport: entry.airport, score })
+    const quality = matchQuality(entry, q, tokens)
+    if (quality > 0) scored.push({ airport: entry.airport, quality })
   }
 
   return scored
     .sort(
       (x, y) =>
-        x.score - y.score ||
-        x.airport.rank - y.airport.rank ||
+        y.quality - x.quality ||
+        y.airport.weight - x.airport.weight ||
         x.airport.city.localeCompare(y.airport.city),
     )
     .slice(0, limit)

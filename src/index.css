@@ -222,6 +222,27 @@ button:focus-visible {
   height: 1rem;
 }
 
+.print-btn {
+  justify-self: start;
+  font: inherit;
+  font-weight: 600;
+  color: var(--card);
+  background: var(--ink);
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 1.4rem;
+  cursor: pointer;
+}
+
+.print-btn:hover {
+  background: var(--ink-2);
+}
+
+.print-btn:disabled {
+  background: var(--baseline);
+  cursor: not-allowed;
+}
+
 /* ---------- receipt (the one deliberately mono corner) ---------- */
 
 .printer {

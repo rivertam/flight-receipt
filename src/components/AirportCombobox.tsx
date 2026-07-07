@@ -3,12 +3,12 @@ import { searchAirports, type Airport } from '../lib/airports'
 
 interface AirportComboboxProps {
   label: string
-  value: Airport
+  value: Airport | null
   onChange: (airport: Airport) => void
 }
 
-function displayValue(airport: Airport): string {
-  return `${airport.city} (${airport.iata})`
+function displayValue(airport: Airport | null): string {
+  return airport ? `${airport.city} (${airport.iata})` : ''
 }
 
 export function AirportCombobox({ label, value, onChange }: AirportComboboxProps) {
@@ -69,6 +69,7 @@ export function AirportCombobox({ label, value, onChange }: AirportComboboxProps
           id={id}
           type="text"
           role="combobox"
+          placeholder="City or airport code"
           autoComplete="off"
           spellCheck={false}
           aria-expanded={open}
