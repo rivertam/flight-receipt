@@ -130,7 +130,15 @@ export function Sources() {
             median for a Gemini text prompt is lower still (0.24 Wh, 0.03 g CO₂e market-based).{' '}
             <Cite id="ai-google" /> Both numbers are company-reported and exclude model
             training; the chart deliberately uses the higher of the two. Either way, a year of
-            heavy chatbot use is invisible next to a flight.
+            heavy chatbot use is invisible next to a flight. The “vibe coding this site” line
+            prices this site’s own build — ≈15 hours of Claude (Fable 5) at max effort.
+            Per-token energy follows Couch’s coding-agent estimate, which hangs Anthropic’s
+            billing rates on Epoch AI’s measured ≈0.3 Wh GPT-4o query{' '}
+            <Cite id="ai-agent" /> <Cite id="ai-epoch" />; at Fable’s price tier, ≈1.5M
+            generated tokens plus ≈80M re-read come to ≈15 kWh — one utilized H100 running
+            the full 15 hours — ≈5.6 kg CO₂e at the U.S. grid average <Cite id="grid" />.
+            Call it four years of the thirty-queries-a-day habit per build, and still a
+            rounding error on the flight.
           </li>
           <li>
             “Externalities billed separately” is the literal situation, not just a joke: a web

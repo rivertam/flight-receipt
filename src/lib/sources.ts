@@ -167,6 +167,18 @@ export const SOURCES: Source[] = [
     url: 'https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference',
   },
   {
+    anchor: 'ai-agent',
+    kicker: 'Agentic coding energy',
+    title: 'Couch (2026): electricity use of AI coding agents — Claude per-token energy back-figured from billing rates, anchored to Epoch AI’s GPT-4o measurement',
+    url: 'https://simonpcouch.com/blog/2026-01-20-cc-impact/',
+  },
+  {
+    anchor: 'ai-epoch',
+    kicker: 'The per-query anchor',
+    title: 'Epoch AI (2025): how much energy does ChatGPT use? — ≈0.3 Wh per GPT-4o query, ≈1 second of one H100 at ≈1,050 W',
+    url: 'https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use',
+  },
+  {
     anchor: 'seaice-guardian',
     kicker: 'Arctic sea ice, explained',
     title: 'The Guardian on the sea-ice figure and what it means',

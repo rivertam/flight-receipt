@@ -803,12 +803,13 @@ export const HABIT_BARS: SacrificeBar[] = [
     options: [{ id: 'quit', label: 'log off −1.4 kg', sliceIds: ['queries'] }],
     analogies: [
       {
-        id: 'queries',
-        kgPerUnit: 0.00013,
-        tick: 'asking ChatGPT ≈{n} questions',
-        unitLabel: 'ChatGPT queries',
-        basis: 'OpenAI’s own figure: ≈0.34 Wh ≈ 0.13 g CO₂e per query',
-        sourceIds: ['ai-openai'],
+        id: 'vibe-coding',
+        kgPerUnit: 5.6,
+        tick: 'vibe coding this site ≈{n} times',
+        unitLabel: 'vibe-codings of this site',
+        basis:
+          'one build ≈15 h of Claude (Fable 5, max effort): ≈1.5M tokens generated + ≈80M re-read ≈15 kWh ≈5.6 kg CO₂e at the U.S. grid average',
+        sourceIds: ['ai-agent', 'grid'],
       },
       {
         id: 'habit-years',

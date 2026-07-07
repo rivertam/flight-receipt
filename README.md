@@ -46,7 +46,9 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
    straw-a-day habit, and 30 ChatGPT queries a day (OpenAI's ≈0.34 Wh/query).
    A toggle animates the same bars into flight-equivalents, re-pricing the
    trip in each activity's own units ("6,500 gas miles", "2,700 vegan meals",
-   "20,000,000 ChatGPT queries"). The thesis: get the big decisions right and
+   "vibe coding this site ≈500 times" — one vibe-coding being the ≈15 h of
+   Claude (Fable 5, max effort) that built this site, ≈15 kWh ≈5.6 kg CO₂e).
+   The thesis: get the big decisions right and
    the small ones stop carrying the guilt.
 3. **The flight vs. your carbon budget** — per-person Paris-aligned footprint
    targets (1.5-Degree Lifestyles, Aalto/IGES: 3.0 → 2.5 → 1.4 → 0.7 t/yr), each
@@ -155,6 +157,11 @@ with IATA codes, ~4,000 entries). Refresh with:
 ```bash
 bun run build-airports
 ```
+
+`src/data/metros.ts` is hand-curated on top of it: multi-airport city groupings
+(IATA metro codes like NYC/LON/TYO) and alternate city names (Bombay, Saigon,
+München), so searches like "NYC" or "Tokyo" reach airports whose OurAirports
+municipality is Newark or Narita.
 
 ## Renaming
 

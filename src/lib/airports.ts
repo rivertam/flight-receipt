@@ -1,4 +1,5 @@
 import airportsJson from '../data/airports.json'
+import { metros } from '../data/metros'
 
 export interface Airport {
   iata: string
@@ -24,6 +25,7 @@ function fold(s: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^\p{L}\p{N}\s/-]/gu, '')
 }
 
 interface Indexed {
@@ -32,6 +34,9 @@ interface Indexed {
   cityWords: string[]
   nameWords: string[]
   iata: string
+  /** Folded metro names/codes this airport answers to, e.g. "nyc", "new york". */
+  aliases: string[]
+  aliasWordLists: string[][]
 }
 
 const index: Indexed[] = airports.map((airport) => {
@@ -42,8 +47,24 @@ const index: Indexed[] = airports.map((airport) => {
     cityWords: city.split(/[\s/-]+/),
     nameWords: fold(airport.name).split(/[\s/-]+/),
     iata: airport.iata.toLowerCase(),
+    aliases: [],
+    aliasWordLists: [],
   }
 })
+
+const indexByIata = new Map(index.map((e) => [e.iata, e]))
+for (const metro of metros) {
+  const aliases = [metro.name, ...(metro.aliases ?? [])]
+  if (metro.code) aliases.push(metro.code)
+  const folded = aliases.map(fold)
+  const wordLists = folded.map((a) => a.split(/[\s/-]+/))
+  for (const code of metro.airports) {
+    const entry = indexByIata.get(code.toLowerCase())
+    if (!entry) continue // no scheduled service in the current dataset
+    entry.aliases.push(...folded)
+    entry.aliasWordLists.push(...wordLists)
+  }
+}
 
 /** True when `word` is within one edit (insert/delete/replace/adjacent swap) of `token`. */
 function withinOneEdit(token: string, word: string): boolean {
@@ -91,12 +112,22 @@ function tokensMatchWords(tokens: string[], words: string[]): { exact: boolean }
 function matchQuality(entry: Indexed, q: string, tokens: string[]): number {
   if (entry.iata === q) return 100
   let quality = 0
-  if (entry.iata.startsWith(q)) quality = 70
+  // A full metro name/code ("nyc", "washington dc") beats partial-IATA and
+  // plain city matches but never an exactly typed airport code.
+  if (entry.aliases.includes(q)) quality = 92
+  else if (entry.iata.startsWith(q)) quality = 70
 
   const cityMatch = tokensMatchWords(tokens, entry.cityWords)
   if (cityMatch) {
     const base = entry.city.startsWith(tokens[0]) ? 70 : 62
     quality = Math.max(quality, cityMatch.exact ? base : base - 30)
+  }
+  for (const words of entry.aliasWordLists) {
+    const aliasMatch = tokensMatchWords(tokens, words)
+    if (aliasMatch) {
+      const base = words[0].startsWith(tokens[0]) ? 70 : 62
+      quality = Math.max(quality, aliasMatch.exact ? base : base - 30)
+    }
   }
   const nameMatch = tokensMatchWords(tokens, entry.nameWords)
   if (nameMatch) quality = Math.max(quality, nameMatch.exact ? 55 : 28)
@@ -111,6 +142,7 @@ export function searchAirports(query: string, limit = 8): Airport[] {
   const q = fold(query.trim())
   if (q.length === 0) return []
   const tokens = q.split(/[\s/-]+/).filter(Boolean)
+  if (tokens.length === 0) return []
 
   const scored: { airport: Airport; quality: number }[] = []
   for (const entry of index) {
