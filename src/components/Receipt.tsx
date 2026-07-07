@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
+import { copyElementAsImage } from '../lib/receipt-image'
 import {
   formatCount,
   formatIce,
@@ -71,6 +72,10 @@ function barcodeWidths(seed: string): number[] {
 
 export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const [copied, setCopied] = useState(false)
+  const [imageState, setImageState] = useState<'idle' | 'busy' | 'copied' | 'downloaded' | 'failed'>(
+    'idle',
+  )
+  const receiptRef = useRef<HTMLDivElement>(null)
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seed = `${from.iata}${to.iata}${cabin}${roundTrip ? 'R' : 'O'}`
@@ -84,6 +89,29 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
     setTimeout(() => setCopied(false), 2500)
   }
 
+  async function copyAsImage() {
+    const el = receiptRef.current
+    if (!el || imageState === 'busy') return
+    setImageState('busy')
+    try {
+      const outcome = await copyElementAsImage(el, `flight-receipt-${from.iata}-${to.iata}.png`, {
+        omit: ['.receipt-share'],
+      })
+      setImageState(outcome)
+    } catch {
+      setImageState('failed')
+    }
+    setTimeout(() => setImageState('idle'), 2500)
+  }
+
+  const imageLabel = {
+    idle: 'copy as image',
+    busy: 'printing…',
+    copied: 'image copied',
+    downloaded: 'image downloaded',
+    failed: 'couldn’t copy — sorry',
+  }[imageState]
+
   return (
     <section className="printer" aria-label="Flight climate receipt">
       <div className="printer-slot">
@@ -92,7 +120,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
       <div className="print-window">
         <div className="print-paper">
           <div className="print-feed">
-          <div className="receipt">
+          <div className="receipt" ref={receiptRef}>
             <div className="receipt-head">
               <div className="receipt-title">Flight Receipt</div>
               <div className="receipt-tag">what the atmosphere pays</div>
@@ -184,6 +212,9 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               <div className="receipt-share">
                 <button type="button" onClick={copyForFriend}>
                   {copied ? 'copied — paste it anywhere' : 'customer copy — send to a friend'}
+                </button>
+                <button type="button" onClick={copyAsImage}>
+                  {imageLabel}
                 </button>
               </div>
             )}

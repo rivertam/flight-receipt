@@ -35,8 +35,10 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
    skies (Lee et al. 2021; Teoh et al. 2024), NOx, and fuel production — then
    Arctic sea ice melted by the CO₂ line (Notz & Stroeve 2016) drawn to scale
    beside a yoga mat, queen bed, and parking spot, and the total: years of
-   1.5 °C travel allowance consumed. Plus a per-route barcode and a
-   copy-to-share button.
+   1.5 °C travel allowance consumed. Plus a per-route barcode, a
+   copy-to-share button, and a copy-as-image button that puts a PNG of the
+   receipt on the clipboard (all client-side: the receipt DOM is serialized
+   into an SVG `foreignObject` and rasterized on a canvas).
 2. **The flight vs. everything else** — absolute activity footprints, never
    savings-vs-a-baseline: a year of gas-car driving at the US average (EPA), a
    year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et
