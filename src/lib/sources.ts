@@ -65,10 +65,46 @@ export const SOURCES: Source[] = [
     url: 'https://link.springer.com/article/10.1007/s10584-014-1169-1',
   },
   {
+    anchor: 'meat',
+    kicker: 'Meat footprints',
+    title: 'Poore & Nemecek (2018), Science: per-food footprints — beef, poultry and the rest',
+    url: 'https://www.science.org/doi/10.1126/science.aaq0216',
+  },
+  {
+    anchor: 'heating',
+    kicker: 'Home heating',
+    title: 'US EIA: Residential Energy Consumption Survey — household natural gas use',
+    url: 'https://www.eia.gov/consumption/residential/',
+  },
+  {
+    anchor: 'heatpump',
+    kicker: 'The electric swap',
+    title: 'US DOE: heat pump systems — several times more efficient than combustion heat',
+    url: 'https://www.energy.gov/energysaver/heat-pump-systems',
+  },
+  {
+    anchor: 'fashion',
+    kicker: 'Fast fashion',
+    title: 'UNEP: putting the brakes on fast fashion — the industry’s climate share',
+    url: 'https://www.unep.org/news-and-stories/story/putting-brakes-fast-fashion',
+  },
+  {
+    anchor: 'jeans',
+    kicker: 'One pair of jeans',
+    title: 'Levi Strauss & Co. (2015): lifecycle assessment of the 501 — ≈33 kg CO₂e',
+    url: 'https://www.levistrauss.com/wp-content/uploads/2015/03/Full-LCA-Results-Deck-FINAL.pdf',
+  },
+  {
     anchor: 'foodwaste',
     kicker: 'Food waste',
     title: 'FAO: Food Wastage Footprint — the climate cost of uneaten food',
     url: 'https://www.fao.org/4/i3347e/i3347e.pdf',
+  },
+  {
+    anchor: 'compost',
+    kicker: 'Composting',
+    title: 'US EPA (2023): quantifying methane emissions from landfilled food waste',
+    url: 'https://www.epa.gov/land-research/quantifying-methane-emissions-landfilled-food-waste',
   },
   {
     anchor: 'grid',
@@ -87,6 +123,18 @@ export const SOURCES: Source[] = [
     kicker: 'Soda footprints',
     title: 'Carbon Trust × Coca-Cola LCA (2009): a 330 ml can of Diet Coke ≈ 150 g CO₂e',
     url: 'https://trellis.net/article/canned-diet-coke-offers-smaller-carbon-footprint/',
+  },
+  {
+    anchor: 'phone',
+    kicker: 'One new phone',
+    title: 'Apple product environmental reports: ≈70 kg CO₂e per flagship iPhone',
+    url: 'https://www.apple.com/environment/',
+  },
+  {
+    anchor: 'streaming',
+    kicker: 'Streaming video',
+    title: 'Carbon Trust (2021): the carbon impact of video streaming — ≈55 g CO₂e/hour',
+    url: 'https://www.carbontrust.com/our-work-and-impact/guides-reports-and-tools/carbon-impact-of-video-streaming',
   },
   {
     anchor: 'ai-openai',

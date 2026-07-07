@@ -576,16 +576,152 @@ button:focus-visible {
   height: 15px;
   display: flex;
   align-items: stretch;
+  gap: 2px; /* the surface gap between stacked slices */
+  position: relative;
 }
 
-.bar-h {
+.bar-h,
+.bar-seg {
   border-radius: 0 4px 4px 0;
   min-width: 2px;
   transition: width 480ms cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
+/* interior slices are square; only the bar's free end is rounded */
+.bar-seg {
+  min-width: 1px;
+  border-radius: 0;
+}
+
+.bar-seg:last-of-type {
+  border-radius: 0 4px 4px 0;
+}
+
+.bar-cell {
+  min-width: 0;
+}
+
+.row-cuts {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* a slice the chosen cut erases stays in the chart as a shadow of itself */
+.bar-seg.erased {
+  opacity: 0.22;
+  transition:
+    opacity 320ms ease,
+    width 480ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.cut-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.cut-chip {
+  font: inherit;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--baseline);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  cursor: pointer;
+}
+
+.cut-chip:hover {
+  border-color: var(--ink-2);
+}
+
+.cut-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
+/* the rounding errors, redrawn at their own scale */
+.zoom-panel {
+  display: grid;
+  gap: 0.7rem;
+  border: 1px dashed var(--baseline);
+  border-radius: 10px;
+  padding: 0.85rem 0.9rem;
+  margin: 0.1rem 0;
+}
+
+.zoom-panel .zoom-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.zoom-panel .zoom-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.zoom-panel .zoom-close {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.link-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.flight-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 0;
+  border-left: 2px dashed var(--cost);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+/* the flight, quoted in the row's own currency, riding the dashed line */
+.flight-tick .tick-label {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 5px;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cost);
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* near the right edge, hang the label off the line's left side instead */
+.flight-tick .tick-label.flip {
+  left: auto;
+  right: 5px;
+}
+
+/* rows with a quoted line need headroom above the bar for the label */
+.bar-cell.labeled .bar-h-track {
+  margin-top: 1.35rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bar-h {
+  .bar-h,
+  .bar-seg {
     transition: none;
   }
   .print-feed,
@@ -691,43 +827,19 @@ button:focus-visible {
 
 /* ---------- the flight vs. everything else ---------- */
 
-.seg-toggle {
-  display: inline-flex;
-  gap: 0;
-  margin-bottom: 1.25rem;
-  border: 1px solid var(--baseline);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.seg-toggle button {
-  font: inherit;
-  font-size: 0.88rem;
-  color: var(--ink-2);
-  background: transparent;
-  border: 0;
-  padding: 0.45rem 0.9rem;
-  cursor: pointer;
-}
-
-.seg-toggle button + button {
-  border-left: 1px solid var(--baseline);
-}
-
-.seg-toggle button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--card);
-}
-
 .toggle-note {
   color: var(--muted);
   font-size: 0.78rem;
-  margin: -0.75rem 0 1.1rem;
+  margin: 0 0 1.1rem;
+}
+
+.data-table .table-note {
+  margin: 0.9rem 0 0.4rem;
 }
 
 .effort-rows {
   display: grid;
-  gap: 0.7rem;
+  gap: 1.25rem;
 }
 
 .effort-row {

@@ -7,11 +7,10 @@ const PLOT_HEIGHT = 190
 
 interface BudgetChartProps {
   flightTonnes: number
-  budgetYears: number
   cabinYears: Record<'economy' | 'business' | 'first', number>
 }
 
-export function BudgetChart({ flightTonnes, budgetYears, cabinYears }: BudgetChartProps) {
+export function BudgetChart({ flightTonnes, cabinYears }: BudgetChartProps) {
   const { tip, show, hide } = useTooltip()
   const scaleMax = Math.max(flightTonnes, ...BUDGET_TARGETS.map((t) => t.total))
   const px = (t: number) => Math.max((t / scaleMax) * PLOT_HEIGHT, 2)
@@ -63,14 +62,6 @@ export function BudgetChart({ flightTonnes, budgetYears, cabinYears }: BudgetCha
         one flight.
       </p>
       <div className="chart-card breakout">
-        <p className="hero-stat">
-          <span className="hero-number">{formatYearsSpan(budgetYears)} years</span>
-          <br />
-          <span className="hero-caption">
-            of your travel allowance — the roughly 0.43 t a year that covers <em>all</em>{' '}
-            getting around — spent on this one trip.
-          </span>
-        </p>
         <div className="budget-plot" style={{ height: PLOT_HEIGHT }}>
           <div className="budget-col">
             <div className="col-value">{formatTonnes(flightTonnes)}</div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { findAirport, type Airport } from './lib/airports'
 import { flightImpact, type Cabin } from './lib/emissions'
-import { formatTonnes } from './lib/format'
+import { formatTonnes, formatYearsSpan } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
 import { FlightScale } from './components/FlightScale'
@@ -84,17 +84,22 @@ export default function App() {
             impact={impact}
           />
 
+          {impact.tonnesCO2e > 0 && (
+            <p className="pull-quote">
+              That last line means this one {route.roundTrip ? 'trip' : 'flight'} spends{' '}
+              <span className="mark">≈{formatYearsSpan(impact.travelBudgetYears)} years</span>{' '}
+              of your travel allowance — the ≈0.43 t a year that covers <em>all</em> getting
+              around. <a href="#allowance">the math ↓</a>
+            </p>
+          )}
+
           <FlightScale
             flightTonnes={impact.tonnesCO2e}
             roundTrip={route.roundTrip}
             toCity={route.to.city}
           />
 
-          <BudgetChart
-            flightTonnes={impact.tonnesCO2e}
-            budgetYears={impact.travelBudgetYears}
-            cabinYears={cabinYears}
-          />
+          <BudgetChart flightTonnes={impact.tonnesCO2e} cabinYears={cabinYears} />
 
           <Sources />
         </>
