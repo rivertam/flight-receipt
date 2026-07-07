@@ -134,5 +134,17 @@ describe('flightImpact', () => {
     expect(impact.contrailTonnes).toBe(0)
     expect(impact.iceM2).toBe(0)
     expect(impact.skyFactor).toBe(1)
+    expect(impact.aircraftTonnesCO2e).toBe(0)
+  })
+
+  test('per-ticket impact is a proportional slice of the whole aircraft', () => {
+    const impact = flightImpact({ from: JFK, to: CDG, cabin: 'economy', roundTrip: true })
+    expect(impact.seatShareOfAircraft).toBeGreaterThan(0)
+    expect(impact.seatShareOfAircraft).toBeLessThan(0.01)
+    expect(impact.tonnesCO2e).toBeCloseTo(
+      impact.aircraftTonnesCO2e * impact.seatShareOfAircraft,
+      10,
+    )
+    expect(impact.aircraftTonnesCO2e).toBeGreaterThan(impact.tonnesCO2e * 100)
   })
 })

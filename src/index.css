@@ -362,6 +362,16 @@ button:focus-visible {
   font-size: 0.8rem;
 }
 
+.receipt-allocation {
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  margin: 0.15rem 0 0.75rem;
+  padding: 0 0.25rem 0.65rem;
+  border-bottom: 1px dashed var(--baseline);
+}
+
 .receipt-items {
   margin: 1rem 0 0;
   padding: 0;

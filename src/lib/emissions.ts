@@ -96,11 +96,29 @@ export function greatCircleKm(lat1: number, lon1: number, lat2: number, lon2: nu
   return Math.atan2(Math.sqrt(a), b) * EARTH_RADIUS_KM
 }
 
+/** Total jet fuel for one leg, kg — the myclimate fuel curve, whole aircraft. */
+function haulFuelCurve(model: HaulModel, distanceKm: number): number {
+  const x = distanceKm + model.detourKm
+  return model.a * x ** 2 + model.b * x + model.c
+}
+
 /** Jet fuel per passenger for one leg, kg — the myclimate fuel curve, allocated. */
 function haulFuelKg(model: HaulModel, distanceKm: number, cabin: Cabin): number {
-  const x = distanceKm + model.detourKm
-  const fuelCurve = model.a * x ** 2 + model.b * x + model.c
-  return (fuelCurve / (model.seats * PLF)) * PASSENGER_SHARE * model.cabinWeight[cabin]
+  return (
+    (haulFuelCurve(model, distanceKm) / (model.seats * PLF)) *
+    PASSENGER_SHARE *
+    model.cabinWeight[cabin]
+  )
+}
+
+function aircraftFuelKgPerLeg(distanceKm: number): number {
+  if (distanceKm <= SHORT_HAUL_KM) return haulFuelCurve(SHORT_HAUL, distanceKm)
+  if (distanceKm >= LONG_HAUL_KM) return haulFuelCurve(LONG_HAUL, distanceKm)
+  const t = (distanceKm - SHORT_HAUL_KM) / (LONG_HAUL_KM - SHORT_HAUL_KM)
+  return (
+    (1 - t) * haulFuelCurve(SHORT_HAUL, SHORT_HAUL_KM) +
+    t * haulFuelCurve(LONG_HAUL, LONG_HAUL_KM)
+  )
 }
 
 export function perLegFuelKg(distanceKm: number, cabin: Cabin): number {
@@ -230,6 +248,10 @@ export interface FlightImpact {
   noxOtherTonnes: number
   /** This route's contrail intensity vs. the global average km flown. */
   skyFactor: number
+  /** This ticket's share of the whole aircraft's fuel burn (and thus every line). */
+  seatShareOfAircraft: number
+  /** Whole-aircraft bill for the same itinerary, tonnes CO₂e at GWP100. */
+  aircraftTonnesCO2e: number
   iceM2: number
   travelBudgetYears: number
 }
@@ -245,11 +267,14 @@ export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): Fligh
       contrailTonnes: 0,
       noxOtherTonnes: 0,
       skyFactor: 1,
+      seatShareOfAircraft: 1,
+      aircraftTonnesCO2e: 0,
       iceM2: 0,
       travelBudgetYears: 0,
     }
   }
   const legs = roundTrip ? 2 : 1
+  const seatShareOfAircraft = perLegFuelKg(distanceKm, cabin) / aircraftFuelKgPerLeg(distanceKm)
   const fuelKg = perLegFuelKg(distanceKm, cabin) * legs
   const skyFactor = contrailSkyFactor(from, to)
 
@@ -267,6 +292,8 @@ export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): Fligh
     contrailTonnes,
     noxOtherTonnes,
     skyFactor,
+    seatShareOfAircraft,
+    aircraftTonnesCO2e: tonnesCO2e / seatShareOfAircraft,
     iceM2: co2Tonnes * ICE_M2_PER_TONNE,
     travelBudgetYears: tonnesCO2e / TRAVEL_BUDGET_TONNES_PER_YEAR,
   }

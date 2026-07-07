@@ -8,6 +8,7 @@ import {
   formatKm,
   formatTonnes,
   formatTonnesSmart,
+  formatWhole,
   formatYears,
 } from '../lib/format'
 import { ACTIVITIES } from '../lib/reference-data'
@@ -78,6 +79,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const receiptRef = useRef<HTMLDivElement>(null)
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
+  const seatFraction = staycation ? 1 : Math.round(1 / impact.seatShareOfAircraft)
   const seed = `${from.iata}${to.iata}${cabin}${roundTrip ? 'R' : 'O'}`
 
   async function copyForFriend() {
@@ -123,7 +125,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
           <div className="receipt" ref={receiptRef}>
             <div className="receipt-head">
               <div className="receipt-title">Flight Receipt</div>
-              <div className="receipt-tag">what the atmosphere pays</div>
+              <div className="receipt-tag">per ticket · one seat&apos;s share of the flight</div>
             </div>
             <div className="receipt-route">
               <div className="route-line">
@@ -132,12 +134,27 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               <div className="route-meta">
                 {staycation
                   ? 'you’re already there — 0 km flown'
-                  : `${cabin} · ${roundTrip ? 'round trip' : 'one way'} · ${formatKm(legsKm)} flown`}
+                  : `1 ticket · ${cabin} · ${roundTrip ? 'round trip' : 'one way'} · ${formatKm(legsKm)} flown`}
               </div>
             </div>
             <div className="receipt-items">
+              {!staycation && (
+                <>
+                  <Row
+                    fine
+                    label="Whole flight (aircraft)"
+                    value={formatTonnes(impact.aircraftTonnesCO2e)}
+                    footnotes={['myclimate', 'lee2021']}
+                  />
+                  <div className="receipt-allocation">
+                    Your {cabin} ticket ≈ 1/{formatWhole(seatFraction)} of the aircraft — the
+                    plane&apos;s full impact, split by seat{'\u00A0'}
+                    <Cite id="myclimate" />
+                  </div>
+                </>
+              )}
               <Row
-                label="CO₂ equivalent"
+                label={staycation ? 'CO₂ equivalent' : 'CO₂ equivalent · your ticket'}
                 value={formatTonnes(impact.tonnesCO2e)}
                 footnotes={['myclimate', 'lee2021']}
                 hero
