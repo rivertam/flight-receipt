@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How bad are…? — the itemized bill for everyday things</title>
+    <meta
+      name="description"
+      content="Small tools that hand you the itemized bill the planet pays for everyday things. Start with flights."
+    />
+    <link rel="canonical" href="https://howbadare.com/" />
+    <meta property="og:title" content="How bad are…?" />
+    <meta
+      property="og:description"
+      content="The itemized bill the planet pays for everyday things."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://howbadare.com/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>"
+    />
+    <style>
+      :root {
+        --page: #f2ead9;
+        --card: #fdf9ef;
+        --ink: #2b2620;
+        --muted: #8f8676;
+        --hairline: #e7dfcc;
+        --cost: #eb6834;
+        --sans: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans',
+          source-sans-pro, sans-serif;
+        --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page);
+        color: var(--ink);
+        font-family: var(--sans);
+        display: flex;
+        justify-content: center;
+        padding: 8vh 1.25rem 6vh;
+      }
+      main {
+        width: 100%;
+        max-width: 34rem;
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 0.75rem;
+      }
+      h1 {
+        font-size: clamp(2.1rem, 7vw, 3rem);
+        line-height: 1.04;
+        margin: 0 0 0.75rem;
+        font-weight: 700;
+      }
+      .lede {
+        font-size: 1.05rem;
+        line-height: 1.5;
+        color: #4a4136;
+        margin: 0 0 2.25rem;
+        max-width: 30rem;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+      a.card {
+        display: flex;
+        align-items: baseline;
+        gap: 0.9rem;
+        padding: 1.05rem 1.15rem;
+        background: var(--card);
+        border: 1px solid var(--hairline);
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+      a.card:hover {
+        border-color: var(--cost);
+        transform: translateY(-1px);
+      }
+      a.card .emoji {
+        font-size: 1.5rem;
+        line-height: 1;
+      }
+      a.card .label {
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+      a.card .sub {
+        display: block;
+        font-size: 0.9rem;
+        color: var(--muted);
+        font-weight: 400;
+        margin-top: 0.15rem;
+      }
+      a.card .arrow {
+        margin-left: auto;
+        color: var(--cost);
+        font-size: 1.2rem;
+      }
+      li.soon {
+        padding: 1.05rem 1.15rem;
+        border: 1px dashed var(--hairline);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-family: var(--mono);
+      }
+      footer {
+        margin-top: 2.5rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">How bad are…?</p>
+      <h1>The itemized bill the planet pays.</h1>
+      <p class="lede">
+        Small tools that take an everyday thing and hand you the receipt — the
+        costs that never show up on the price tag.
+      </p>
+      <ul>
+        <li>
+          <a class="card" href="/flights">
+            <span class="emoji">✈️</span>
+            <span>
+              <span class="label">Flights</span>
+              <span class="sub"
+                >CO₂e, Arctic sea ice, and the climate damages your fare
+                doesn't cover.</span
+              >
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li class="soon">More on the way…</li>
+      </ul>
+      <footer>howbadare.com — one receipt at a time.</footer>
+    </main>
+  </body>
+</html>

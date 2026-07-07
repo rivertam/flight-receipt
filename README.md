@@ -19,10 +19,24 @@ the shame: it's a bill, not a verdict.
 
 ```bash
 bun install
-bun run dev        # dev server
+bun run dev        # dev server → http://localhost:5173/flights/
 bun run test       # emissions math + render smoke tests (vitest)
 bun run typecheck  # tsc
 bun run build      # production build → dist/
+```
+
+The app is served under **howbadare.com/flights**, so it builds with a
+`/flights/` base into `dist/flights/`. The build also copies `hub/index.html`
+(the "How bad are…?" landing) to `dist/index.html`, served at the domain root.
+The old **howbadisittofly.com** domain redirects to `howbadare.com/flights`
+(Cloudflare Redirect Rule).
+
+```
+dist/
+├── index.html          # hub landing        → howbadare.com/
+└── flights/            # the flight app     → howbadare.com/flights
+    ├── index.html
+    └── assets/
 ```
 
 No backend. Everything (airport data, math) runs client-side, so `dist/` deploys
