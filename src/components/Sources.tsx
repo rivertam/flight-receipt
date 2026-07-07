@@ -20,8 +20,10 @@ export function Sources() {
         <a href="https://web.archive.org/web/20210127130235/https://grafikprogram.com/">
           Grafik + Program
         </a>
-        . This version keeps his data and sources, fixes two calculation bugs, and retires the
-        shame: it’s a bill, not a verdict. No affiliation, no funding, nothing for sale.
+        . This version keeps his data and sources, fixes two calculation bugs (an operator typo
+        that silently dropped the distance-squared term, and a hard model cutoff where the
+        documentation interpolates), and retires the shame: it’s a bill, not a verdict. No
+        affiliation, no funding, nothing for sale.
       </p>
       <div className="sources-grid">
         {SOURCES.map((s, i) => (
@@ -51,6 +53,15 @@ export function Sources() {
             125 km long-haul). Flights under 1,500 km use the short-haul curve, over 2,500 km the
             long-haul curve, linearly interpolated between. The result includes a ×2 multiplier
             for non-CO₂ warming at altitude and fuel pre-production. <Cite id="myclimate" />
+          </li>
+          <li>
+            The headline is CO₂-<em>equivalent</em>, not CO₂: the ×2 multiplier for non-CO₂
+            warming (contrails, NOx at altitude) sits mid-range of published estimates (≈1.7–3);
+            the CO₂ alone is about half the printed figure. The sea-ice and carbon-fee lines
+            apply per-tonne-of-CO₂ coefficients to the full CO₂e figure — treating altitude
+            effects as if they were CO₂ — so read them as honest scale, not lab precision. The
+            2018 parameters are kept from the original site; fleets have grown somewhat more
+            efficient since, so per-seat numbers likely run slightly high.
           </li>
           <li>
             Two corrections to the original Shame Plane implementation: its <code>a·x²</code> term
@@ -85,20 +96,24 @@ export function Sources() {
             AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e at the
             US grid average, the figure used here. <Cite id="ai-openai" /> Google’s measured
             median for a Gemini text prompt is lower still (0.24 Wh, 0.03 g CO₂e market-based).{' '}
-            <Cite id="ai-google" /> Either way, a year of heavy chatbot use is invisible next to
-            a flight.
+            <Cite id="ai-google" /> Both numbers are company-reported and exclude model
+            training; the chart deliberately uses the higher of the two. Either way, a year of
+            heavy chatbot use is invisible next to a flight.
           </li>
           <li>
-            The floor-space line prices the melted area as if it were apartment floor in the
-            destination’s city centre (origin, when the destination isn’t covered), using
-            Numbeo’s per-m² purchase prices <Cite id="floor" /> — an illustration of scale, not a
-            damage estimate. Sea ice is not for sale.
+            The floor-space line prices the melted area as a year’s rent on apartment floor in
+            the destination’s city centre (origin, when the destination isn’t covered):
+            Numbeo’s per-m² purchase prices times its city-centre gross rental yields{' '}
+            <Cite id="floor" /> — an illustration of scale, not a damage estimate. Sea ice is
+            not for sale.
           </li>
           <li>
             The carbon-fee line prices this flight’s CO₂e at the US EPA’s central social cost of
-            carbon, $190 per tonne (2020 dollars, 2% discount rate) — roughly what an effective
-            carbon fee would add to the fare. No such fee is charged on airfare today.{' '}
-            <Cite id="damages" />
+            carbon, $190 per tonne (2020 dollars, 2% discount rate; the published range is
+            wide) — roughly what an effective carbon fee would add to the fare.{' '}
+            <Cite id="damages" /> Why “never charged”: a web of postwar aviation treaties keeps
+            fuel for international flights effectively untaxed, so no carbon price reaches an
+            international fare today.
           </li>
         </ul>
       </details>

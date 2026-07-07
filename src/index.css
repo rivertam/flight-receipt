@@ -387,6 +387,14 @@ button:focus-visible {
   color: var(--ink-2);
 }
 
+.co2-note {
+  text-align: right;
+  color: var(--muted);
+  font-size: 0.74rem;
+  margin-top: -0.35rem;
+  padding-bottom: 0.2rem;
+}
+
 .receipt-total {
   margin-top: 0.9rem;
   padding: 0.55rem 0;
@@ -685,6 +693,12 @@ button:focus-visible {
 .seg-toggle button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--card);
+}
+
+.toggle-note {
+  color: var(--muted);
+  font-size: 0.78rem;
+  margin: -0.75rem 0 1.1rem;
 }
 
 .effort-rows {

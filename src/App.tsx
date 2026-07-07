@@ -50,6 +50,13 @@ export default function App() {
   const [state, setState] = useState<FlightState>(initialState)
 
   const impact = useMemo(() => flightImpact(state), [state])
+  const cabinYears = useMemo(
+    () =>
+      Object.fromEntries(
+        CABINS.map((cabin) => [cabin, flightImpact({ ...state, cabin }).travelBudgetYears]),
+      ) as Record<Cabin, number>,
+    [state],
+  )
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -66,11 +73,12 @@ export default function App() {
       <header className="masthead">
         <h1>Flight Receipt</h1>
         <p>
-          Most of us are quietly trying — the tote bag, the refilled bottle, the little pang over
-          a Diet Coke. It’s just surprisingly hard to know which habits are teaspoons and which
-          are bathtubs. Pick a flight and see what one trip adds to the sky, next to a whole year
-          of the small stuff. No scolding; almost nobody gets shown these numbers. Each little
-          blue number links to its source.
+          Almost nobody gets shown these numbers when they buy a ticket. That’s all this is — no
+          scolding, nothing for sale. Pick a flight and see what one trip adds to the sky, next
+          to a whole year of the small stuff most of us quietly try at (the tote bag, the
+          refilled bottle, the pang over a Diet Coke). It’s surprisingly hard to know which
+          habits are teaspoons and which are bathtubs. Every little blue number links to its
+          source.
         </p>
       </header>
 
@@ -100,7 +108,11 @@ export default function App() {
         toCity={state.to.city}
       />
 
-      <BudgetChart flightTonnes={impact.tonnesCO2e} budgetYears={impact.travelBudgetYears} />
+      <BudgetChart
+        flightTonnes={impact.tonnesCO2e}
+        budgetYears={impact.travelBudgetYears}
+        cabinYears={cabinYears}
+      />
 
       <Sources />
 

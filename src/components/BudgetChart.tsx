@@ -8,15 +8,16 @@ const PLOT_HEIGHT = 190
 interface BudgetChartProps {
   flightTonnes: number
   budgetYears: number
+  cabinYears: Record<'economy' | 'business' | 'first', number>
 }
 
-export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
+export function BudgetChart({ flightTonnes, budgetYears, cabinYears }: BudgetChartProps) {
   const { tip, show, hide } = useTooltip()
   const scaleMax = Math.max(flightTonnes, ...BUDGET_TARGETS.map((t) => t.total))
   const px = (t: number) => Math.max((t / scaleMax) * PLOT_HEIGHT, 2)
 
   return (
-    <section className="section">
+    <section className="section" id="allowance">
       <h2>The flight vs. your travel allowance</h2>
       <p className="section-sub">
         The receipt ends with a line called “travel allowance used” — a number we didn’t invent.
@@ -33,20 +34,21 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
       <p className="section-sub">
         A temperature ceiling is secretly a carbon ceiling: past a certain total of CO₂e, the
         thermometer follows, no matter who emitted it. Researchers at Aalto University and
-        Japan’s IGES turned that global total into a personal one — divide what remains by the
-        people sharing it — and got the footprint a 1.5 °C-compatible life can spend each year:
-        roughly 2.5 t by 2030, falling to 0.7 t by 2050, for everything combined.{' '}
-        <Cite id="budgets" /> The slice available for getting around — car, bus, train, ferry,
-        and plane, all of it — is the travel allowance on your receipt: about 0.4 t a year now,
-        tightening each decade. Below, those allowances stand next to this one flight.
+        Japan’s IGES turned that global total into a personal one — <em>if</em> you accept an
+        equal per-person share (their arithmetic, not the treaty’s), a 1.5 °C-compatible life
+        can spend roughly 2.5 t a year by 2030, falling to 0.7 t by 2050, for everything
+        combined. <Cite id="budgets" /> The slice available for getting around — car, bus,
+        train, ferry, and plane, all of it — is the travel allowance on your receipt: about
+        0.43 t a year now, tightening each decade. Below, those allowances stand next to this
+        one flight.
       </p>
       <div className="chart-card breakout">
         <p className="hero-stat">
           <span className="hero-number">{formatYearsSpan(budgetYears)} years</span>
           <br />
           <span className="hero-caption">
-            of your travel allowance — the roughly {formatTonnes(0.425)} a year that covers{' '}
-            <em>all</em> getting around — spent on this one trip.
+            of your travel allowance — the roughly 0.43 t a year that covers <em>all</em>{' '}
+            getting around — spent on this one trip.
           </span>
         </p>
         <div className="budget-plot" style={{ height: PLOT_HEIGHT }}>
@@ -132,6 +134,13 @@ export function BudgetChart({ flightTonnes, budgetYears }: BudgetChartProps) {
             <dd>everything else a life emits: food, housing, goods, services</dd>
           </div>
         </dl>
+        <p className="chart-note">
+          Whether or not you accept the budget, the levers are yours. This exact route runs{' '}
+          ≈{formatYearsSpan(cabinYears.economy)} allowance-years in economy,{' '}
+          ≈{formatYearsSpan(cabinYears.business)} in business, and{' '}
+          ≈{formatYearsSpan(cabinYears.first)} in first — and the biggest lever of all is simply
+          one trip fewer.
+        </p>
         <details className="data-table">
           <summary>Data table</summary>
           <table>

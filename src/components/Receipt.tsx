@@ -3,7 +3,7 @@ import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
 import { formatCount, formatIce, formatKm, formatTonnes, formatUsd, formatYears } from '../lib/format'
 import { ACTIVITIES } from '../lib/reference-data'
-import { CITY_PRICE_PER_M2_USD } from '../lib/city-prices'
+import { CITY_RENT_PER_M2_YEAR_USD } from '../lib/city-prices'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
 
@@ -55,9 +55,9 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seed = `${from.iata}${to.iata}${cabin}${roundTrip ? 'R' : 'O'}`
-  const floorCity = CITY_PRICE_PER_M2_USD[to.city]
+  const floorCity = CITY_RENT_PER_M2_YEAR_USD[to.city]
     ? to.city
-    : CITY_PRICE_PER_M2_USD[from.city]
+    : CITY_RENT_PER_M2_YEAR_USD[from.city]
       ? from.city
       : null
 
@@ -100,12 +100,15 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 footnote="myclimate"
                 hero
               />
+              {!staycation && (
+                <div className="co2-note">incl. high-altitude effects — ≈2× the CO₂ alone</div>
+              )}
               <Row label="Arctic sea ice melted" value={formatIce(impact.iceM2)} footnote="seaice" />
               <IceGraphic iceM2={impact.iceM2} />
               {!staycation && floorCity && (
                 <Row
-                  label={`That much floor, central ${floorCity}`}
-                  value={`≈$${formatCount(impact.iceM2 * CITY_PRICE_PER_M2_USD[floorCity])}`}
+                  label={`If that ice were ${floorCity} floor space`}
+                  value={`≈$${formatCount(impact.iceM2 * CITY_RENT_PER_M2_YEAR_USD[floorCity])}/yr rent`}
                   footnote="floor"
                   fine
                 />
@@ -132,7 +135,10 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 <span className="r-dots" aria-hidden="true" />
                 <span className="r-value">{formatYears(impact.travelBudgetYears)}</span>
               </div>
-              <span className="note">of the ≈0.4 t/yr a Paris-aligned life budgets for all travel</span>
+              <span className="note">
+                years of the ≈0.43 t/yr one person can spend on <em>all</em> travel on a 1.5 °C
+                path — <a href="#allowance">explained below ↓</a>
+              </span>
             </div>
             <div className="receipt-code" aria-hidden="true">
               <div className="bars">

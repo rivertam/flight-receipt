@@ -52,6 +52,11 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
             This flight, in other units
           </button>
         </div>
+        {mode === 'equivalents' && (
+          <p className="toggle-note">
+            counts rounded to friendly numbers — the small ≈ line is the honest tonnage
+          </p>
+        )}
 
         <div className="effort-rows">
           <div className="effort-row">

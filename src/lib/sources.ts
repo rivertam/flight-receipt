@@ -23,15 +23,9 @@ export const SOURCES: Source[] = [
     url: 'https://www.science.org/doi/10.1126/science.aag2345',
   },
   {
-    anchor: 'seaice-guardian',
-    kicker: 'Arctic sea ice, explained',
-    title: 'The Guardian on the sea-ice figure and what it means',
-    url: 'https://www.theguardian.com/environment/2016/nov/03/your-carbon-footprint-destroys-30-square-metres-of-arctic-sea-ice-a-year',
-  },
-  {
     anchor: 'floor',
-    kicker: 'Floor-space prices',
-    title: 'Numbeo (2026): price per m² to buy an apartment in the city centre, by city',
+    kicker: 'Floor-space rents',
+    title: 'Numbeo (2026): city-centre price per m² × gross rental yield → yearly rent, by city',
     url: 'https://www.numbeo.com/cost-of-living/prices_by_city.jsp?displayCurrency=USD&itemId=100',
   },
   {
@@ -41,16 +35,16 @@ export const SOURCES: Source[] = [
     url: 'https://www.epa.gov/environmental-economics/scghg',
   },
   {
+    anchor: 'budgets',
+    kicker: '1.5 °C, per person',
+    title: '1.5-Degree Lifestyles report (Aalto University / IGES): per-person targets',
+    url: 'https://www.aalto.fi/en/department-of-design/15-degrees-lifestyles',
+  },
+  {
     anchor: 'paris',
     kicker: 'The treaty',
     title: 'UNFCCC: the Paris Agreement — “well below 2 °C,” pursuing 1.5 °C',
     url: 'https://unfccc.int/process-and-meetings/the-paris-agreement',
-  },
-  {
-    anchor: 'budgets',
-    kicker: 'Paris, per person',
-    title: '1.5-Degree Lifestyles report (Aalto University / IGES): per-person targets',
-    url: 'https://www.aalto.fi/en/department-of-design/15-degrees-lifestyles',
   },
   {
     anchor: 'cars',
@@ -97,14 +91,20 @@ export const SOURCES: Source[] = [
   {
     anchor: 'ai-openai',
     kicker: 'AI query energy',
-    title: 'OpenAI / Sam Altman (2025): the average ChatGPT query uses ≈0.34 Wh',
+    title: 'OpenAI / Sam Altman (2025), company figure: the average ChatGPT query uses ≈0.34 Wh',
     url: 'https://blog.samaltman.com/the-gentle-singularity',
   },
   {
     anchor: 'ai-google',
     kicker: 'AI query emissions',
-    title: 'Google (2025): a median Gemini text prompt measures 0.24 Wh, 0.03 g CO₂e',
+    title: 'Google (2025), company figure: a median Gemini text prompt measures 0.24 Wh, 0.03 g CO₂e',
     url: 'https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference',
+  },
+  {
+    anchor: 'seaice-guardian',
+    kicker: 'Arctic sea ice, explained',
+    title: 'The Guardian on the sea-ice figure and what it means',
+    url: 'https://www.theguardian.com/environment/2016/nov/03/your-carbon-footprint-destroys-30-square-metres-of-arctic-sea-ice-a-year',
   },
   {
     anchor: 'why-ice',

@@ -134,7 +134,7 @@ export const ACTIVITIES: Activity[] = [
     typicalAmount: 10950,
     unitLabel: 'ChatGPT queries',
     unitShort: 'queries',
-    basis: 'OpenAI: ≈0.34 Wh/query (2025) ≈0.13 g CO₂e on the U.S. grid',
+    basis: 'OpenAI’s own figure (2025): ≈0.34 Wh ≈0.13 g CO₂e/query — the higher of two company numbers',
     sourceIds: ['ai-openai', 'ai-google'],
   },
   {
@@ -168,13 +168,13 @@ export const BUDGET_TARGETS: BudgetTarget[] = [
     total: 3.0,
     travel: 0.425,
     meaning:
-      'the study’s starting benchmark — roughly where a 1.5°-compatible lifestyle already needed to be when it was published (average lifestyle footprints then: Finland ≈10.4 t, Japan ≈7.6 t, China ≈4.2 t, India ≈2 t)',
+      'the study’s starting benchmark — roughly where a 1.5°-compatible lifestyle already needed to be when it was published (its case countries then averaged: Finland ≈10.4 t, Japan ≈7.6 t, China ≈4.2 t, India ≈2 t; the U.S. wasn’t studied, and its average runs higher than any of these)',
   },
   {
     year: 2030,
     total: 2.5,
     travel: 0.4,
-    meaning: 'the first Paris-aligned milestone',
+    meaning: 'the first milestone on the 1.5 °C path',
   },
   {
     year: 2040,
