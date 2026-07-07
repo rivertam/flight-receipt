@@ -30,10 +30,13 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
 
 ## What's on the page
 
-1. **The receipt** — prints from a little thermal-printer slot: CO₂e (myclimate
-   model), Arctic sea ice melted (Notz & Stroeve 2016) drawn to scale beside a
-   yoga mat, queen bed, and parking spot, and the total: years of 1.5 °C travel
-   allowance consumed. Plus a per-route barcode and a copy-to-share button.
+1. **The receipt** — prints from a little thermal-printer slot: CO₂e, itemized
+   — jet-fuel CO₂ (myclimate model), contrail cirrus priced to the route's
+   skies (Lee et al. 2021; Teoh et al. 2024), NOx, and fuel production — then
+   Arctic sea ice melted by the CO₂ line (Notz & Stroeve 2016) drawn to scale
+   beside a yoga mat, queen bed, and parking spot, and the total: years of
+   1.5 °C travel allowance consumed. Plus a per-route barcode and a
+   copy-to-share button.
 2. **The flight vs. everything else** — absolute activity footprints, never
    savings-vs-a-baseline: a year of gas-car driving at the US average (EPA), a
    year of EV driving, a year of average/vegetarian/vegan meals (Scarborough et
@@ -50,33 +53,96 @@ to any static host: Netlify, Vercel, Cloudflare Pages, GitHub Pages.
 
 ## Methodology
 
-Per-passenger emissions use the myclimate flight calculator formula (2018
+Per-passenger **fuel** follows the myclimate flight calculator formula (2018
 parameter set, as used by the original site):
 
 ```
-E_kg = ((a·x² + b·x + c) / (S · PLF)) · (1 − CF) · CW · (EF · M + P)
+F_kg = ((a·x² + b·x + c) / (S · PLF)) · (1 − CF) · CW
 ```
 
 where `x` = great-circle distance + detour constant (50 km short-haul, 125 km
-long-haul), `S` = average seats, `PLF` = 0.77 load factor, `CW` = cabin-class
-weight, `EF·M + P` = 3.15 kg CO₂/kg fuel × 2 (non-CO₂ altitude effects) + 0.51
-(fuel pre-production). Flights ≤1,500 km use the short-haul curve, ≥2,500 km the
-long-haul curve, linear interpolation between.
+long-haul), `S` = average seats, `PLF` = 0.77 load factor, `CF` = 4.9% belly
+cargo share, `CW` = cabin-class weight. Flights ≤1,500 km use the short-haul
+curve, ≥2,500 km the long-haul curve, linear interpolation between.
+
+The bill then itemizes that fuel, all lines in CO₂e on the 100-year clock
+(GWP100):
+
+| line | rate | source |
+| --- | --- | --- |
+| Jet fuel burned (CO₂) | 3.15 kg CO₂ / kg fuel | myclimate |
+| Contrail cirrus | 0.63 × CO₂ × **sky factor** | Lee et al. (2021), Table 5 |
+| NOx & other altitude effects | 0.11 × CO₂ | Lee et al. (2021), Table 5 |
+| Making the fuel (well-to-tank) | 0.51 kg CO₂e / kg fuel | myclimate |
+
+The 0.63 and 0.11 are Lee et al.'s 2018 CO₂-equivalences at GWP100: contrail
+cirrus 652 Tg vs CO₂ 1034 Tg → 0.63; net NOx 163 + soot 11 + sulfate −84 +
+water vapour 23 = 113 Tg → 0.11. At sky factor 1.0 the altitude lines total
+CO₂ × 1.74 — the same table the UK's 2025 official conversion factors round
+to their ×1.7 aviation uplift (also GWP100, also applied to combustion CO₂
+only, never to well-to-tank).
+
+The **sky factor** re-prices the contrail line by where the route flies.
+Teoh et al. (2024, Table 2) publish contrail energy forcing per km flown in
+eleven regions (bounding boxes in their Table S5), attributed to where each
+contrail formed; divided by the global mean (0.164 × 10⁸ J m⁻¹) they become
+dimensionless intensities — North Atlantic ≈2.4×, Europe ≈1.4×, USA ≈0.8×,
+China ≈0.28×. The app samples the great circle every ≤200 km and averages;
+unlisted airspace bills at the global mean (1.0). Only the *pattern* comes
+from Teoh; the absolute level stays calibrated to Lee, the anchor of the
+official conventions.
+
+Honesty notes (the receipt's fine print says the same):
+
+- **Contrails are a weather lottery.** ≈2.7% of flights cause 80% of annual
+  contrail forcing (Teoh et al. 2024); the receipt prints the route's
+  climatological expectation, not a measurement of your flight.
+- **The 100-year clock is a choice.** It keeps flights in the same currency
+  as every other number on the page (meals, miles — all GWP100, methane
+  included). On a 20-year clock the altitude lines run ≈4× larger; myclimate
+  itself has since raised its flat multiplier from 2 to 3, citing Lee et al.
+  (2021) and SCNAT (2021) — the paper's rate-based (GWP*) arithmetic under
+  current traffic growth. We follow the UK factors' GWP100 basis instead.
+- **The contrail line is genuinely uncertain.** Lee's 5–95% band spans
+  ≈⅓×–1.7× the central estimate, and the newest global simulation (Teoh et
+  al. 2024) lands near the bottom of it (their contrail GWP100 is 0.30 vs
+  Lee's 0.63). We print Lee's central value because it is what official
+  factors use.
+- **Cabin class scales every line alike**, contrails included — an
+  allocation of the whole aircraft's impact by floor space, the same
+  convention as the UK factors' seating-class multipliers. The plane, not
+  the seat, makes the contrail; premium seats just claim more of the plane.
+- **Very short hops are billed the same per-km contrail rate** even though
+  they spend more of the trip below contrail altitudes — the official
+  uplifts share this approximation (the UK methodology notes the evidence
+  "relates to aviation emissions in their entirety").
 
 ### Deliberate deviations from the original site
 
 1. **Fixed the x² bug.** The original computed `a*x^2` in JavaScript, where `^`
    is bitwise XOR — the quadratic term was silently dropped, understating
    long-haul flights ~10–15%. (Its published example, NY⇄Paris economy = 2.3 t,
-   reproduces exactly with the bug; corrected it's ≈2.6 t.)
+   reproduces exactly with the bug; corrected, under the original's flat ×2
+   multiplier, it's ≈2.6 t.)
 2. **Documented interpolation** between 1,500–2,500 km instead of the original's
    hard 2,000 km cutoff.
 3. **Comparisons rethought.** The original's tick-what-you-do checkboxes
    ("going vegetarian saves 0.9 t/yr") assumed a baseline lifestyle. They're
    replaced with absolute amounts — a year of an activity is a year of that
    activity, whatever you already do — convertible into flight-equivalents.
-4. **Carbon-fee line added** — EPA's $190/t social cost of carbon applied to
-   full CO₂e, framed as the fee no ticket charges, kept out of the headline.
+4. **The flat ×2 multiplier retired for an itemized bill.** The original (and
+   myclimate 2018) folded every non-CO₂ effect into `EF × 2`. This version
+   itemizes contrail cirrus and NOx separately at Lee et al. (2021) GWP100
+   rates, with the contrail line priced to the route's skies (Teoh et al.
+   2024). Average skies reproduce the UK 2025 convention's arithmetic (the
+   Lee table sums to ×1.74 on CO₂; the UK rounds it to 1.7); contrail-prone
+   corridors bill more (NY⇄Paris ≈3.0 t vs ≈2.6 t under the flat ×2),
+   subtropical routes less (Beijing⇄Shanghai ≈0.27 t vs ≈0.40 t).
+5. **Sea ice answers to CO₂ only.** Notz & Stroeve's 3 m² per tonne is defined
+   per tonne of *CO₂* — the linear relationship is with cumulative carbon, and
+   short-lived contrail forcing doesn't accumulate that way. The original
+   applied it to the ×2 CO₂e total, roughly doubling the ice; here the ice
+   line bills the jet-fuel CO₂ line alone.
 
 ## Data
 

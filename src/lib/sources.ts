@@ -12,9 +12,27 @@ export interface Source {
 export const SOURCES: Source[] = [
   {
     anchor: 'myclimate',
-    kicker: 'Emissions model',
-    title: 'myclimate flight calculator methodology (2018 parameters, archived)',
+    kicker: 'Fuel model',
+    title: 'myclimate flight calculator methodology (2018 parameters, archived): fuel per passenger, CO₂ and well-to-tank rates',
     url: 'https://web.archive.org/web/20200812003135/https://www.myclimate.org/fileadmin/user_upload/myclimate_-_home/01_Information/01_About_myclimate/09_Calculation_principles/Documents/myclimate-flight-calculator-documentation_EN.pdf',
+  },
+  {
+    anchor: 'lee2021',
+    kicker: 'Altitude effects',
+    title: 'Lee et al. (2021): aviation’s non-CO₂ forcing — contrail cirrus ≈0.63× and NOx & aerosols ≈0.11× the CO₂ at GWP100 (Table 5)',
+    url: 'https://www.sciencedirect.com/science/article/pii/S1352231020305689',
+  },
+  {
+    anchor: 'defra2025',
+    kicker: 'The 100-year clock',
+    title: 'UK Government GHG Conversion Factors 2025 (methodology, §8.43–8.45): the ×1.7 altitude uplift on aviation CO₂, GWP100, after Lee et al.',
+    url: 'https://assets.publishing.service.gov.uk/media/6846b0870392ed9b784c0187/2025-GHG-CF-methodology-paper.pdf',
+  },
+  {
+    anchor: 'teoh2024',
+    kicker: 'Contrail geography',
+    title: 'Teoh et al. (2024): contrail forcing per km flown, by region (Table 2) — and the ≈3% of flights behind 80% of it',
+    url: 'https://acp.copernicus.org/articles/24/6071/2024/',
   },
   {
     anchor: 'seaice',

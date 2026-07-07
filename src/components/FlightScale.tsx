@@ -161,6 +161,7 @@ export function FlightScale({ flightTonnes, roundTrip, toCity }: FlightScaleProp
               <span className="row-detail">
                 one {tripNoun} to {toCity}, one seat{'\u00A0'}
                 <Cite id="myclimate" />
+                <Cite id="lee2021" />
               </span>
             </span>
             <div className="bar-cell">

@@ -47,33 +47,49 @@ export function Sources() {
         <summary>How the numbers are computed</summary>
         <ul>
           <li>
-            Per-passenger emissions follow the myclimate flight formula{' '}
-            <code>E = (a·x² + b·x + c) / (S·PLF) · (1−CF) · CW · (EF·M + P)</code>, where{' '}
-            <code>x</code> is great-circle distance plus a detour constant (50 km short-haul /
-            125 km long-haul). Flights under 1,500 km use the short-haul curve, over 2,500 km the
-            long-haul curve, linearly interpolated between. The result includes a ×2 multiplier
-            for non-CO₂ warming at altitude and fuel pre-production. <Cite id="myclimate" />
+            Per-passenger <em>fuel</em> follows the myclimate flight formula{' '}
+            <code>F = (a·x² + b·x + c) / (S·PLF) · (1−CF) · CW</code>, where <code>x</code> is
+            great-circle distance plus a detour constant (50 km short-haul / 125 km long-haul).
+            Flights under 1,500 km use the short-haul curve, over 2,500 km the long-haul curve,
+            linearly interpolated between. Burning a kg of jet fuel emits 3.15 kg of CO₂;
+            making and delivering that kg adds 0.51 kg CO₂e (“making the fuel”).{' '}
+            <Cite id="myclimate" /> The 2018 parameters are kept from the original site; fleets
+            have grown somewhat more efficient since, so per-seat numbers likely run slightly
+            high.
           </li>
           <li>
-            The headline is CO₂-<em>equivalent</em>, not CO₂: the ×2 multiplier for non-CO₂
-            warming (contrails, NOx at altitude) sits mid-range of published estimates (≈1.7–3);
-            the CO₂ alone is about half the printed figure. The sea-ice line applies a
-            per-tonne-of-CO₂ coefficient to the full CO₂e figure — treating altitude effects as
-            if they were CO₂ — so read it as honest scale, not lab precision. The 2018
-            parameters are kept from the original site; fleets have grown somewhat more
-            efficient since, so per-seat numbers likely run slightly high.
+            The altitude lines price aviation’s non-CO₂ warming on the 100-year clock (GWP100):
+            contrail cirrus at 0.63× the combustion CO₂, and net NOx + aerosols + water vapour
+            at 0.11×, both from Lee et al. (2021), Table 5 <Cite id="lee2021" /> — the same
+            table the UK’s official 2025 conversion factors round to their ×1.7 aviation
+            uplift, likewise applied to combustion CO₂ only. <Cite id="defra2025" /> GWP100
+            keeps flights in the same currency as every other number on this page; a 20-year
+            clock would run the altitude lines ≈4× larger.
+          </li>
+          <li>
+            The contrail line is then re-priced by where the route flies. Teoh et al. (2024)
+            publish contrail climate forcing per km flown in eleven regions; divided by the
+            global mean these become the receipt’s “sky factor” — North Atlantic ≈2.4×, Europe
+            ≈1.4×, China ≈0.28×, unlisted airspace 1.0 — averaged along the great circle.{' '}
+            <Cite id="teoh2024" /> Contrails are weather: ≈3% of flights cause 80% of the
+            forcing, so the line is this route’s expected value, not a measurement of your
+            flight — and its central estimate is genuinely uncertain (Lee’s 5–95% band spans
+            ≈⅓×–1.7×; Teoh’s newer simulation lands near the bottom of it). Premium cabins
+            scale every line alike — a floor-space allocation of the whole aircraft, the same
+            convention as the UK seating-class factors; the plane, not the seat, makes the
+            contrail.
           </li>
           <li>
             Two corrections to the original Shame Plane implementation: its <code>a·x²</code> term
             was silently dropped by a JavaScript operator bug (<code>^</code> is XOR, not power),
             understating long-haul flights by roughly 10–15%, and it used a hard 2,000 km cutoff
-            instead of the documented interpolation. Numbers here run slightly higher than the
-            original site’s.
+            instead of the documented interpolation.
           </li>
           <li>
             Arctic sea ice: 3 m² of September sea-ice loss per tonne of CO₂ (Notz &amp; Stroeve,
-            Science, 2016), applied to the full CO₂e figure — an illustration of scale, not a
-            precise physical prediction. <Cite id="seaice" />
+            Science, 2016). The coefficient is defined per tonne of CO₂ — not CO₂e — so the
+            receipt bills it on the jet-fuel CO₂ line only; contrails don’t melt receipt ice.{' '}
+            <Cite id="seaice" />
           </li>
           <li>
             Travel allowance: the 1.5-Degree Lifestyles targets leave roughly 0.425 tCO₂e per

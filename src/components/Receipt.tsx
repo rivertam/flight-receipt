@@ -1,7 +1,14 @@
 import { useState } from 'react'
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
-import { formatCount, formatIce, formatKm, formatTonnes, formatYears } from '../lib/format'
+import {
+  formatCount,
+  formatIce,
+  formatKm,
+  formatTonnes,
+  formatTonnesSmart,
+  formatYears,
+} from '../lib/format'
 import { ACTIVITIES } from '../lib/reference-data'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
@@ -17,13 +24,13 @@ interface ReceiptProps {
 function Row({
   label,
   value,
-  footnote,
+  footnotes,
   hero,
   fine,
 }: {
   label: string
   value: string
-  footnote: string
+  footnotes: string[]
   hero?: boolean
   fine?: boolean
 }) {
@@ -33,12 +40,25 @@ function Row({
       <span className="r-label">
         {label}
         {' '}
-        <Cite id={footnote} />
+        {footnotes.map((id) => (
+          <Cite key={id} id={id} />
+        ))}
       </span>
       <span className="r-dots" aria-hidden="true" />
       <span className="r-value">{value}</span>
     </div>
   )
+}
+
+function skyNote(factor: number): string {
+  const f = `×${factor.toFixed(1)}`
+  const skies =
+    factor >= 1.25
+      ? `contrail-prone skies (${f} the average km flown)`
+      : factor <= 0.75
+        ? `contrail-lean skies (${f} the average km flown)`
+        : `about-average skies (${f})`
+  return `${skies} — weather decides the day; ≈3% of flights cause 80% of contrail warming`
 }
 
 function barcodeWidths(seed: string): number[] {
@@ -91,13 +111,50 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               <Row
                 label="CO₂ equivalent"
                 value={formatTonnes(impact.tonnesCO2e)}
-                footnote="myclimate"
+                footnotes={['myclimate', 'lee2021']}
                 hero
               />
               {!staycation && (
-                <div className="co2-note">incl. high-altitude effects — ≈2× the CO₂ alone</div>
+                <>
+                  <div className="co2-note">
+                    itemized below — altitude effects billed at the 100-year rate (GWP100){' '}
+                    <Cite id="defra2025" />
+                  </div>
+                  <Row
+                    fine
+                    label="Jet fuel burned (CO₂)"
+                    value={formatTonnesSmart(impact.co2Tonnes)}
+                    footnotes={['myclimate']}
+                  />
+                  <Row
+                    fine
+                    label="Contrail cirrus, expected"
+                    value={formatTonnesSmart(impact.contrailTonnes)}
+                    footnotes={['lee2021', 'teoh2024']}
+                  />
+                  <div className="co2-note">{skyNote(impact.skyFactor)}</div>
+                  <Row
+                    fine
+                    label="NOx & other altitude effects"
+                    value={formatTonnesSmart(impact.noxOtherTonnes)}
+                    footnotes={['lee2021']}
+                  />
+                  <Row
+                    fine
+                    label="Making the fuel"
+                    value={formatTonnesSmart(impact.wttTonnes)}
+                    footnotes={['myclimate']}
+                  />
+                </>
               )}
-              <Row label="Arctic sea ice melted" value={formatIce(impact.iceM2)} footnote="seaice" />
+              <Row
+                label="Arctic sea ice melted"
+                value={formatIce(impact.iceM2)}
+                footnotes={['seaice']}
+              />
+              {!staycation && (
+                <div className="co2-note">3 m² per tonne of CO₂ — the jet-fuel line only</div>
+              )}
               <IceGraphic iceM2={impact.iceM2} />
             </div>
             <div className="receipt-total">

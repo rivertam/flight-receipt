@@ -23,8 +23,9 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     render(<App />)
 
-    expect(screen.getAllByText('2.6 t').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('7.8 m²').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3.0 t').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3.6 m²').length).toBeGreaterThan(0)
+    expect(screen.getByText('Contrail cirrus, expected')).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
   })
@@ -135,7 +136,7 @@ describe('App', () => {
     fireEvent.click(printBtn)
 
     expect(screen.getByText(/Victor Muller/)).toBeDefined()
-    expect(screen.getAllByText('2.6 t').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('3.0 t').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Print receipt' })).toBeNull()
   })
 
