@@ -15,6 +15,7 @@ import {
 } from '../lib/format'
 import { JET_FUEL_KG_PER_LITRE } from '../lib/emissions'
 import { ACTIVITIES } from '../lib/reference-data'
+import { planesShareUrl } from '../lib/site'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
 
@@ -76,7 +77,7 @@ function flightUrl(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean)
   params.set('to', to.iata)
   if (cabin !== 'economy') params.set('cabin', cabin)
   if (!roundTrip) params.set('oneway', '1')
-  return `https://howbadare.com/flights?${params.toString()}`
+  return planesShareUrl(params)
 }
 
 export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {

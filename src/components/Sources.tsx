@@ -105,40 +105,13 @@ export function Sources() {
             travel. <Cite id="budgets" />
           </li>
           <li>
-            The comparison chart draws each year as a stacked bar: the slices are what a named
-            cut removes (vegan vs. an average diet, EV vs. gas, compost vs. landfill), and the
-            khaki floor is what no cut touches. The dashed line is this flight, and its label
-            quotes the flight in that row’s own units — of each row’s candidate units, the page
-            prefers whichever rounds most honestly to a friendly number, with near-ties broken
-            by a seed derived from the flight, so different flights get quoted in different
-            currencies; the data table lists every candidate exactly. Per unit: gas
-            car ≈0.40 kg/mi and a typical
-            11,500-mile year{' '}
-            <Cite id="cars" />; EV ≈0.11 kg/mi on the average US grid <Cite id="ev" />; meals
-            from Scarborough et al. 2014 daily diet footprints at 3 meals/day — average (medium
-            meat) ≈1.9 kg, vegetarian ≈1.3 kg, vegan ≈1 kg per meal <Cite id="diets" />; food
-            waste ≈0.34 kg per meal — the consumer-stage share of North America’s ≈0.8 t/yr
-            per-person food-wastage footprint <Cite id="foodwaste" />; composting credits ≈¼ of that — the
-            landfill-methane slice per EPA — since the emissions from growing the food are
-            already spent <Cite id="compost" />; central A/C ≈1.1 kg/hour (≈3 kWh at
-            the ≈0.37 kg/kWh grid average) <Cite id="grid" />; half-liter bottle ≈160 g <Cite id="items" /> and straw
-            ≈1.5 g <Cite id="straw-lca" />; a 330 ml can of Diet Coke ≈150 g per the Carbon Trust’s
-            lifecycle assessment with Coca-Cola <Cite id="soda" />; a quarter-pound hamburger
-            ≈3.6 kg — U.S.-typical (feedlot + dairy-herd) beef intensity; Poore &amp; Nemecek’s
-            global beef-herd mean would read ≈11 kg — and a whole rotisserie chicken ≈6 kg,
-            from their per-food footprints <Cite id="meat" />; a gas-furnace winter ≈2.4 t
-            (≈450 therms, the RECS 2020 average for gas-heated homes, at ≈5.3 kg
-            each <Cite id="heating" />), with a heat pump’s share of the same warmth as the
-            floor <Cite id="heatpump" />; ≈53 new garments in an average year{' '}
-            <Cite id="pirg" /> at an assumed ≈10 kg each (between a ≈7 kg tee and ≈33 kg
-            jeans) <Cite id="fashion" />, a pair of jeans ≈33 kg <Cite id="jeans" />; a large
-            latte ≈340 g against black coffee’s ≈21 g <Cite id="items" />; a flagship phone
-            ≈70 kg, mostly manufacturing <Cite id="phone" />; streaming ≈55 g per hour{' '}
-            <Cite id="streaming" />. All order-of-magnitude by design. One boundary note: the
-            car, grid, and A/C figures are point-of-use (tailpipe or meter) only; adding their
-            upstream well-to-tank share — ≈+20–25% for gasoline and grid power — would raise
-            every ground bar. The flight, which does carry its own “making the fuel” line,
-            keeps its lead either way, just by a little less.
+            The comparison chart sets one CO2e scale (this flight, this order, or the hub
+            default) as full bar width. Each domain — transport, food, home, habits — picks a
+            unit and count so the bar stays readable (meals or weeks instead of always “a year
+            of…”). Factors: gas car ≈0.40 kg/mi <Cite id="cars" />; EV ≈0.11 kg/mi <Cite id="ev" />;
+            Scarborough meals <Cite id="diets" />; hamburger ≈3.6 kg US-typical <Cite id="meat" />{' '}
+            <Cite id="heller" />; A/C, bottles, soda, ChatGPT as cited below. Order-of-magnitude
+            by design.
           </li>
           <li>
             AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e at the

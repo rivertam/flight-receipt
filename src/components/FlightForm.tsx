@@ -43,6 +43,11 @@ export function FlightForm({
         if (canPrint) onPrint()
       }}
     >
+      <header className="form-head">
+        <p className="eyebrow">
+          <a href="/">How bad…?</a> / planes
+        </p>
+      </header>
       <div className="route-fields">
         <AirportCombobox label="From" value={from} onChange={onFrom} />
         <AirportCombobox label="To" value={to} onChange={onTo} />

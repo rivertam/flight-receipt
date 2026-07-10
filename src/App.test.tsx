@@ -2,21 +2,9 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
-import { findAirport } from './lib/airports'
-import { flightImpact } from './lib/emissions'
-import { formatWhole } from './lib/format'
-import { SACRIFICE_BARS } from './lib/reference-data'
 
 afterEach(cleanup)
 
-function jfkCdgImpact() {
-  return flightImpact({
-    from: findAirport('JFK')!,
-    to: findAirport('CDG')!,
-    cabin: 'economy',
-    roundTrip: true,
-  })
-}
 
 describe('App', () => {
   test('renders the receipt for a flight from the URL', () => {
@@ -39,65 +27,15 @@ describe('App', () => {
     expect(screen.getAllByText('0.0 t').length).toBeGreaterThan(0)
   })
 
-  test('comparison chart dissects each year into slices and quotes the flight in each row’s units', () => {
+  test('comparison chart scales domain rows to the flight', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
-    const { container } = render(<App />)
+    render(<App />)
 
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
-    expect(screen.getByText('4.6 t')).toBeDefined()
-    expect(screen.getAllByText('A year of eating').length).toBeGreaterThan(0)
-    expect(screen.getByText(/of 9.3 t possible/)).toBeDefined()
-
-    // the cuts are chips; picking some fills the bottom bar with their sum
-    fireEvent.click(screen.getByRole('button', { name: 'go vegan −1.0 t' }))
-    fireEvent.click(screen.getByRole('button', { name: 'go car-free −4.6 t' }))
-    expect(screen.getByText('5.6 t')).toBeDefined()
-    expect(screen.getByText('go car-free + go vegan')).toBeDefined()
-
-    // within a ladder the cuts are exclusive — vegetarian replaces vegan
-    fireEvent.click(screen.getByRole('button', { name: 'go vegetarian −0.7 t' }))
-    expect(screen.getByText('go car-free + go vegetarian')).toBeDefined()
-
-    // but ladders are independent — compost stacks with vegetarian in the same bar
-    fireEvent.click(screen.getByRole('button', { name: 'compost −0.09 t' }))
-    expect(screen.getByText('go car-free + go vegetarian + compost')).toBeDefined()
-
-    // one dashed-line quote per bar row, plus one on the "…but what about?" strip
-    const labels = Array.from(container.querySelectorAll('.tick-label')).map(
-      (el) => el.textContent ?? '',
-    )
-    expect(labels.length).toBe(SACRIFICE_BARS.length + 1)
-    SACRIFICE_BARS.forEach((bar, i) => {
-      expect(labels[i]).toMatch(/≈[\d,]+/)
-      const fromOwnPool = bar.analogies.some((a) =>
-        a.tick.split('{n}').every((part) => labels[i].includes(part)),
-      )
-      expect(fromOwnPool).toBe(true)
-    })
-
-    // the habits hide behind a "hold them up against the flight" toggle
-    expect(screen.queryByRole('button', { name: 'quit the can −55 kg' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'hold them up against the flight' }))
-    fireEvent.click(screen.getByRole('button', { name: 'quit the can −55 kg' }))
-    expect(
-      screen.getByText(/go car-free \+ go vegetarian \+ compost \+ quit the can/),
-    ).toBeDefined()
-
-    // "take the whole monk year" selects the deepest cut everywhere
-    fireEvent.click(screen.getByRole('button', { name: 'take the whole monk year' }))
-    expect(screen.getByText('9.3 t')).toBeDefined()
-
-    // the data table lists every candidate currency, exactly
-    const impact = jfkCdgImpact()
-    const gasTanks = SACRIFICE_BARS[0].analogies.find((a) => a.id === 'gas-tanks')!
-    expect(
-      screen.getByText(
-        `${formatWhole((impact.tonnesCO2e * 1000) / gasTanks.kgPerUnit)} ${gasTanks.unitLabel}`,
-      ),
-    ).toBeDefined()
-
-    // the two-tab toggle is gone
-    expect(screen.queryByRole('button', { name: 'This flight, in other units' })).toBeNull()
+    expect(screen.getByText('This flight')).toBeDefined()
+    expect(screen.getByText(/each row picks units that fit this scale/)).toBeDefined()
+    expect(screen.getAllByText(/months of average gas driving/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/hamburger|vegan meal|average-diet/i).length).toBeGreaterThan(0)
   })
 
   test('every citation superscript points at a numbered source card', () => {
