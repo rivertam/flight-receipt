@@ -1,0 +1,151 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { MeatImpact, MeatParams } from '../lib/meat'
+import { MEAT_SIZES } from '../lib/meat'
+import { formatIce, formatTonnesSmart, formatYearsSpan } from '../lib/format'
+import { meatShareUrl } from '../lib/site'
+import { meatParamsToSearch } from '../lib/meat'
+import { Cite } from './Cite'
+import { IceGraphic } from './IceGraphic'
+
+interface MeatReceiptProps {
+  params: MeatParams
+  impact: MeatImpact
+}
+
+const DOT_LEADER = '.'.repeat(80)
+
+function Row({
+  label,
+  value,
+  footnotes,
+  hero,
+  fine,
+}: {
+  label: string
+  value: ReactNode
+  footnotes?: string[]
+  hero?: boolean
+  fine?: boolean
+}) {
+  const className = hero ? 'receipt-row hero' : fine ? 'receipt-row fine' : 'receipt-row'
+  return (
+    <div className={className}>
+      <span className="r-label">
+        {label}
+        {'\u00A0'}
+        {(footnotes ?? []).map((id) => (
+          <Cite key={id} id={id} />
+        ))}
+      </span>
+      <span className="r-dots" aria-hidden="true">
+        {DOT_LEADER}
+      </span>
+      <span className="r-value">{value}</span>
+    </div>
+  )
+}
+
+function formatKg(kg: number): string {
+  if (kg >= 100) return formatTonnesSmart(kg / 1000)
+  if (kg < 1) return `${kg.toFixed(2)} kg`
+  if (kg < 10) return `${kg.toFixed(1)} kg`
+  return `${Math.round(kg)} kg`
+}
+
+export function MeatReceipt({ params, impact }: MeatReceiptProps) {
+  const [copied, setCopied] = useState(false)
+  const size = MEAT_SIZES[params.size]
+  const habit =
+    params.per === 'day'
+      ? 'a day'
+      : params.per === 'week'
+        ? 'a week'
+        : params.per === 'month'
+          ? 'a month'
+          : null
+
+  useEffect(() => {
+    document.title = `${params.n}× hamburger · ${formatKg(impact.kgCO2e)} CO2e — How bad is meat?`
+  }, [params, impact])
+
+  const copyUrl = async () => {
+    const url = meatShareUrl(meatParamsToSearch(params))
+    await navigator.clipboard.writeText(url)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }
+
+  return (
+    <section className="section">
+      <div className="receipt" role="article">
+        <div className="receipt-head">
+          <div className="receipt-title">Meat Receipt</div>
+          <div className="receipt-route">
+            <div className="route-line">
+              {params.n}× {params.patty === 'beef' ? 'beef' : 'plant'} hamburger
+              {params.n === 1 ? '' : 's'}
+            </div>
+            <div className="route-meta">
+              {size.label}
+              {params.cheese ? ' · cheese' : ''}
+              {params.bacon ? ' · bacon' : ''}
+              {params.bun ? ' · bun' : ''}
+              {habit ? ` · per ${habit.replace(/^a /, '')}` : ''}
+            </div>
+          </div>
+        </div>
+
+        {impact.lines.map((line) => (
+          <Row
+            key={line.id}
+            label={line.label}
+            value={formatKg(line.kg)}
+            footnotes={
+              line.id === 'methane' || line.id === 'feed' || line.id === 'pack' || line.id === 'plant'
+                ? ['meat', 'heller']
+                : line.id === 'cheese' || line.id === 'bacon' || line.id === 'bun'
+                  ? ['meat']
+                  : undefined
+            }
+          />
+        ))}
+
+        <Row label="Total CO2e (GWP100)" value={formatKg(impact.kgCO2e)} hero footnotes={['meat']} />
+
+        {impact.showIce && (
+          <>
+            <Row
+              label="Arctic sea ice (CO2 fraction only)"
+              value={formatIce(impact.iceM2)}
+              footnotes={['seaice']}
+              fine
+            />
+            <IceGraphic iceM2={impact.iceM2} />
+          </>
+        )}
+
+        <Row
+          label={habit ? 'Food allowance used' : 'Days of 2030 food allowance'}
+          value={
+            habit
+              ? `${formatYearsSpan(impact.foodBudgetYears)} yr`
+              : `≈${Math.max(1, Math.round(impact.foodBudgetDays))} d`
+          }
+          footnotes={['budgets']}
+        />
+
+        <p className="receipt-fine">
+          US-typical beef intensity (~33 kg/kg). Farm line is mostly enteric methane; manure and
+          other farm N2O are lumped in the same Heller cattle stage. Sea ice uses ~50% CO2 fraction
+          of beef CO2e and hides below 0.5 m2. Global dedicated beef-herd mean would read ~3× higher.
+        </p>
+
+        <div className="receipt-actions">
+          <button type="button" onClick={copyUrl}>
+            {copied ? 'Copied link' : 'Copy link'}
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}

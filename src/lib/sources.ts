@@ -95,6 +95,13 @@ export const SOURCES: Source[] = [
     url: 'https://www.science.org/doi/10.1126/science.aaq0216',
   },
   {
+    anchor: 'heller',
+    kicker: 'US burger LCA',
+    title:
+      'Heller & Keoleian (2018), University of Michigan CSS18-10: US quarter-pound beef patty ~3.7 kg CO2e cradle-to-distribution (Thoma et al. beef)',
+    url: 'https://css.umich.edu/sites/default/files/publication/CSS18-10.pdf',
+  },
+  {
     anchor: 'heating',
     kicker: 'Home heating',
     title: 'US EIA: Residential Energy Consumption Survey — household natural gas use',

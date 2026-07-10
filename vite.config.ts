@@ -1,15 +1,20 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 
-// The flight app is served under howbadare.com/flights, so it builds with a
-// /flights/ base and emits into dist/flights/. The hub landing page (copied to
-// dist/index.html by the build script) is served at the domain root.
-// https://vite.dev/config/
+// Multi-page: hub at /, flights at /are/planes/, meat at /is/meat/.
 export default defineConfig({
-  base: '/flights/',
+  base: '/',
   plugins: [react()],
   build: {
-    outDir: 'dist/flights',
+    outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        hub: resolve(__dirname, 'index.html'),
+        planes: resolve(__dirname, 'are/planes/index.html'),
+        meat: resolve(__dirname, 'is/meat/index.html'),
+      },
+    },
   },
 })

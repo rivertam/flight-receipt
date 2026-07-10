@@ -4,7 +4,7 @@ import { flightImpact, type Cabin } from './lib/emissions'
 import { formatTonnes, formatYearsSpan } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
-import { FlightScale } from './components/FlightScale'
+import { ComparisonScale } from './components/ComparisonScale'
 import { BudgetChart } from './components/BudgetChart'
 import { Sources } from './components/Sources'
 
@@ -93,10 +93,15 @@ export default function App() {
             </p>
           )}
 
-          <FlightScale
-            flightTonnes={impact.tonnesCO2e}
-            roundTrip={route.roundTrip}
-            toCity={route.to.city}
+          <ComparisonScale
+            scaleKg={impact.tonnesCO2e * 1000}
+            title="The flight vs. everything else"
+            subject={{
+              label: 'This flight',
+              detail: `one ${route.roundTrip ? 'round trip' : 'flight'} to ${route.to.city}, one seat`,
+              kg: impact.tonnesCO2e * 1000,
+              sourceIds: ['myclimate', 'lee2021'],
+            }}
           />
 
           <BudgetChart flightTonnes={impact.tonnesCO2e} cabinYears={cabinYears} />
@@ -109,7 +114,7 @@ export default function App() {
         <p>
           Every number here is an estimate, and every estimate has a source — click the small
           blue numbers to check the math. To hand someone this exact flight, copy the URL; the
-          route rides along in the address.
+          route rides along in the address. More comparisons at <a href="/">howbad.org</a>.
         </p>
       </footer>
     </div>
