@@ -41,6 +41,12 @@ export const SOURCES: Source[] = [
     url: 'https://www.science.org/doi/10.1126/science.aag2345',
   },
   {
+    anchor: 'jetfuel-density',
+    kicker: 'Fuel density',
+    title: 'Measurement Canada, Volume Correction Factors — Jet A/A-1 (Table 54B): standard density 800 kg/m³ at 15 °C',
+    url: 'https://www.ic.gc.ca/eic/site/mc-mc.nsf/vwapj/VCF_JetA.pdf/$file/VCF_JetA.pdf',
+  },
+  {
     anchor: 'budgets',
     kicker: '1.5 °C, per person',
     title: '1.5-Degree Lifestyles technical report (IGES / Aalto / D-mat, 2019): per-person footprint targets; the mobility split is Annex D, Table D.1',

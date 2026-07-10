@@ -224,6 +224,9 @@ export function contrailSkyFactor(from: Coordinates, to: Coordinates): number {
 /** ≈3 m² of September Arctic sea ice lost per tonne of CO₂ (Notz & Stroeve, 2016). */
 export const ICE_M2_PER_TONNE = 3
 
+/** Jet A-1 standard density at 15 °C, kg per litre (Measurement Canada VCF tables). */
+export const JET_FUEL_KG_PER_LITRE = 0.8
+
 /**
  * Paris-aligned personal allowance for all mobility (car, bus, train,
  * plane), tonnes CO₂e per person per year: the 2030 milestone of the
@@ -250,6 +253,8 @@ export interface FlightImpact {
   tonnesCO2e: number
   /** Combustion CO₂ alone — the line the sea ice answers to. */
   co2Tonnes: number
+  /** Jet fuel burned, this ticket's share. */
+  fuelKg: number
   /** Fuel pre-production (well-to-tank). */
   wttTonnes: number
   /** Contrail cirrus, expected value for this route's skies (GWP100). */
@@ -273,6 +278,7 @@ export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): Fligh
       distanceKm: 0,
       tonnesCO2e: 0,
       co2Tonnes: 0,
+      fuelKg: 0,
       wttTonnes: 0,
       contrailTonnes: 0,
       noxOtherTonnes: 0,
@@ -298,6 +304,7 @@ export function flightImpact({ from, to, cabin, roundTrip }: FlightInput): Fligh
     distanceKm,
     tonnesCO2e,
     co2Tonnes,
+    fuelKg,
     wttTonnes,
     contrailTonnes,
     noxOtherTonnes,

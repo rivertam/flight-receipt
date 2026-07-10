@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { toString as qrToString } from 'qrcode'
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
 import { copyElementAsImage } from '../lib/receipt-image'
@@ -6,11 +7,13 @@ import {
   formatCount,
   formatIce,
   formatKm,
+  formatLitres,
   formatTonnes,
   formatTonnesSmart,
   formatWhole,
   formatYears,
 } from '../lib/format'
+import { JET_FUEL_KG_PER_LITRE } from '../lib/emissions'
 import { ACTIVITIES } from '../lib/reference-data'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
@@ -23,6 +26,8 @@ interface ReceiptProps {
   impact: FlightImpact
 }
 
+const DOT_LEADER = '.'.repeat(80)
+
 function Row({
   label,
   value,
@@ -31,7 +36,7 @@ function Row({
   fine,
 }: {
   label: string
-  value: string
+  value: ReactNode
   footnotes: string[]
   hero?: boolean
   fine?: boolean
@@ -46,7 +51,9 @@ function Row({
           <Cite key={id} id={id} />
         ))}
       </span>
-      <span className="r-dots" aria-hidden="true" />
+      <span className="r-dots" aria-hidden="true">
+        {DOT_LEADER}
+      </span>
       <span className="r-value">{value}</span>
     </div>
   )
@@ -63,12 +70,13 @@ function skyNote(factor: number): string {
   return `${skies}. Weather decides the day — ≈2.7% of flights cause 80% of contrail warming; science’s range on this line runs ⅓× to 1.7×`
 }
 
-function barcodeWidths(seed: string): number[] {
-  const widths: number[] = []
-  for (let i = 0; i < 28; i++) {
-    widths.push(((seed.charCodeAt(i % seed.length) * 31 + i * 7) % 3) + 1)
-  }
-  return widths
+function flightUrl(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean): string {
+  const params = new URLSearchParams()
+  params.set('from', from.iata)
+  params.set('to', to.iata)
+  if (cabin !== 'economy') params.set('cabin', cabin)
+  if (!roundTrip) params.set('oneway', '1')
+  return `https://howbadare.com/flights?${params.toString()}`
 }
 
 export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
@@ -80,7 +88,17 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seatFraction = staycation ? 1 : Math.round(1 / impact.seatShareOfAircraft)
-  const seed = `${from.iata}${to.iata}${cabin}${roundTrip ? 'R' : 'O'}`
+  const [qrSvg, setQrSvg] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    qrToString(flightUrl(from, to, cabin, roundTrip), { type: 'svg', margin: 0 }).then((svg) => {
+      if (!cancelled) setQrSvg(svg)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [from, to, cabin, roundTrip])
 
   async function copyForFriend() {
     const soda = ACTIVITIES.find((a) => a.id === 'soda')!
@@ -169,9 +187,16 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                   </div>
                   <Row
                     fine
-                    label="Jet fuel burned (CO₂)"
-                    value={formatTonnesSmart(impact.co2Tonnes)}
-                    footnotes={['myclimate']}
+                    label="Jet fuel burned"
+                    value={
+                      <>
+                        <span className="r-value-sub">
+                          {formatLitres(impact.fuelKg / JET_FUEL_KG_PER_LITRE)} ·
+                        </span>{' '}
+                        {formatTonnesSmart(impact.co2Tonnes)}
+                      </>
+                    }
+                    footnotes={['myclimate', 'jetfuel-density']}
                   />
                   <Row
                     fine
@@ -212,7 +237,9 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 <span className="r-label">
                   Travel allowance used <Cite id="budgets" />
                 </span>
-                <span className="r-dots" aria-hidden="true" />
+                <span className="r-dots" aria-hidden="true">
+        {DOT_LEADER}
+      </span>
                 <span className="r-value">{formatYears(impact.travelBudgetYears)}</span>
               </div>
               <span className="note">
@@ -220,12 +247,13 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 on a 1.5 °C path — <a href="#allowance">explained below ↓</a>
               </span>
             </div>
-            <div className="receipt-code" aria-hidden="true">
-              <div className="bars">
-                {barcodeWidths(seed).map((w, i) => (
-                  <i key={i} style={{ width: w }} />
-                ))}
-              </div>
+            <div className="receipt-code">
+              <div
+                className="qr"
+                aria-hidden="true"
+                // eslint-disable-next-line react/no-danger
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              />
               <div className="code-text">
                 {from.iata} {roundTrip ? '⇄' : '→'} {to.iata} · {cabin.toUpperCase()}
               </div>
@@ -240,11 +268,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                 </button>
               </div>
             )}
-            <div className="receipt-foot">
-              {staycation
-                ? '*** NO CHARGE — ENJOY THE STAYCATION ***'
-                : '*** EXTERNALITIES BILLED SEPARATELY ***'}
-            </div>
+            {staycation && <div className="receipt-foot">*** NO CHARGE — ENJOY THE STAYCATION ***</div>}
           </div>
           </div>
         </div>

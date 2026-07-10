@@ -348,8 +348,12 @@ button:focus-visible {
 .receipt-route {
   text-align: center;
   padding: 0.75rem 0;
-  border-top: 1px dashed var(--baseline);
-  border-bottom: 1px dashed var(--baseline);
+  background-image:
+    repeating-linear-gradient(to right, var(--baseline) 0 3px, transparent 3px 7px),
+    repeating-linear-gradient(to right, var(--baseline) 0 3px, transparent 3px 7px);
+  background-position: top, bottom;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
 }
 
 .receipt-route .route-line {
@@ -369,7 +373,10 @@ button:focus-visible {
   line-height: 1.45;
   margin: 0.15rem 0 0.75rem;
   padding: 0 0.25rem 0.65rem;
-  border-bottom: 1px dashed var(--baseline);
+  background-image: repeating-linear-gradient(to right, var(--baseline) 0 3px, transparent 3px 7px);
+  background-position: bottom;
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
 }
 
 .receipt-items {
@@ -390,15 +397,22 @@ button:focus-visible {
 
 .receipt-row .r-dots {
   flex: 1;
-  border-bottom: 2px dotted var(--baseline);
-  transform: translateY(-4px);
+  overflow: hidden;
   min-width: 1.5rem;
+  color: var(--baseline);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
 }
 
 .receipt-row .r-value {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.receipt-row .r-value-sub {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .receipt-row .fn {
@@ -482,17 +496,14 @@ button:focus-visible {
   text-align: center;
 }
 
-.receipt-code .bars {
+.receipt-code .qr {
   display: flex;
   justify-content: center;
-  align-items: stretch;
-  gap: 2px;
-  height: 26px;
 }
 
-.receipt-code .bars i {
-  display: block;
-  background: var(--ink);
+.receipt-code .qr svg {
+  width: 84px;
+  height: 84px;
 }
 
 .receipt-code .code-text {

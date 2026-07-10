@@ -17,6 +17,10 @@ export function formatTonnesSmart(t: number): string {
   return formatTonnes(t)
 }
 
+export function formatLitres(l: number): string {
+  return `${number.format(Math.round(l))} L`
+}
+
 export function formatIce(m2: number): string {
   return `${oneDecimal.format(m2)} m²`
 }
