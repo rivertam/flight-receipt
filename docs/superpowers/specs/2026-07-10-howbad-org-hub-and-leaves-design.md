@@ -1,167 +1,145 @@
-# howbad.org hub + leaf pages — design
+# howbad.org hub + leaf pages
 
-**Date:** 2026-07-10  
-**Status:** Approved for planning  
-**Repo today:** Vite/React static app built as `howbadare.com/flights` with a static hub card at `/`.
+Date: 2026-07-10
+Status: approved for planning
 
 ## Goal
 
-Rebrand and restructure around **howbad.org**:
+Restructure around howbad.org:
 
-- **Hub (`/`)** — the comparison bar chart with no subject overlaid (the chart *is* the product).
-- **Leaf pages** — specialized views that set a subject (flight, hamburgers, …), show a receipt, and drive the same chart with that subject’s CO₂e as the scale.
-- **Domains / aliases** — catchy paths and `how-bad.com` redirect into canonical URLs.
+- Hub (/) = comparison bar chart with no subject. The chart is the product.
+- Leaf pages = specialized views (flight, hamburgers) with a receipt; they set the chart scale from that subject.
+- Aliases and how-bad.com redirect to canonical URLs.
 
-Out of scope for this pass: water usage, lives taken, or other non-CO₂e metrics (architecture should not paint us into a corner).
+Out of scope: water, lives taken, other non-CO2e metrics. Keep the chart interface open to them later; do not build them now.
 
 ## Approach
 
-**Multi-page Vite build + Cloudflare 301 redirects** (not a client-side SPA router).
+Multi-page Vite build + Cloudflare 301 redirects (not a client router).
 
 ```
 dist/
-├── index.html                 # hub
-├── are/planes/index.html      # flight leaf
-└── is/meat/index.html         # meat / hamburger leaf
+  index.html              hub
+  are/planes/index.html   flight leaf
+  is/meat/index.html      meat leaf
 ```
 
-Shared libraries: emissions math, reference data, comparison chart, receipt primitives.
+Shared: emissions math, reference data, comparison chart, receipt bits.
 
-## URL map & hosting
+## URLs
 
-| Role | Canonical | 301 aliases (preserve query unless noted) |
-| --- | --- | --- |
-| Hub | `https://howbad.org/` | — |
-| Flights | `https://howbad.org/are/planes/` | `/are/flights`, `/is/a-flight`, `/is/a-plane`, `/flights` (+ path under `/flights/*` → `/are/planes/*`) |
-| Meat | `https://howbad.org/is/meat/` | `/are/hamburgers` → `/is/meat?type=hamburgers` **merging** inbound query |
+Canonical host: howbad.org
+how-bad.com -> https://howbad.org/$path$query (301)
 
-**Hosts**
+| Role    | Canonical     | 301 aliases |
+|---------|---------------|-------------|
+| Hub     | /             | -- |
+| Flights | /are/planes/  | /are/flights, /is/a-flight, /is/a-plane, /flights (+ /flights/* -> /are/planes/*) |
+| Meat    | /is/meat/     | /are/hamburgers -> /is/meat?type=hamburgers (merge inbound query) |
 
-- Canonical: **howbad.org**
-- **how-bad.com** → `https://howbad.org/${path}${query}` (301)
+Share, QR, and canonical meta always use howbad.org + canonical path.
 
-**In-app share / QR / canonical meta** always use howbad.org + canonical path (never aliases).
+Flight query keys unchanged: from, to, cabin, oneway.
 
-**Flight query keys** — unchanged: `from`, `to`, `cabin`, `oneway`.
+Meat query keys:
 
-**Meat query keys (v1)**
+| Key    | Meaning                                      | Default |
+|--------|----------------------------------------------|---------|
+| type   | product kind                                 | hamburgers |
+| n      | count                                        | 1 |
+| per    | habit: omit / day / week / month             | omit = single occasion |
+| size   | patty preset                                 | quarter (113 g) |
+| patty  | beef / plant                                 | beef |
+| cheese | 1 if cheese                                  | omit |
+| bacon  | 1 if bacon                                   | omit |
 
-| Key | Meaning | Default |
-| --- | --- | --- |
-| `type` | product kind | `hamburgers` (set by `/are/hamburgers` redirect) |
-| `n` | count | `1` |
-| `per` | habit: omit \| `day` \| `week` \| `month` | omit ⇒ single occasion |
-| `size` | patty size preset | `quarter` (113 g) |
-| `patty` | `beef` \| `plant` | `beef` |
-| `cheese` | `1` if cheese | omit |
-| `bacon` | `1` if bacon | omit |
+No per => single-occasion total for receipt and chart scale.
+With per => annualise for budget-years and chart scale.
 
-If `per` is absent, the receipt and chart scale use the single-occasion total. If `per` is set, annualise (`n × frequency × 52/12/365` as appropriate) for budget-years and for the chart scale.
+## Comparison chart
 
-## Comparison chart model
+Replace year-locked dashed-line-on-a-year-of-X with:
 
-Replace year-locked “dashed line on a year of X” assumptions with:
+1. Scale: one CO2e width for a full bar (scaleKg).
+2. Domain strategies: each domain (transport, food, home, habits, ...) given scaleKg picks unit, count, label, barFillKg so the bar is readable.
 
-1. **Scale** — a single CO₂e width for a full bar (`scaleKg`).
-2. **Domain strategies** — each domain (transport, food, home energy, small habits, …) given `scaleKg` picks `{ unit, count, label, barFillKg }` so the bar is readable.
+Heuristic: aim for roughly 0.25x-3x of scale as fill; step units (meal/week/month/year, miles/months of driving, etc.) as needed. Domains may use different ladders.
 
-**Heuristic (v1):** prefer a friendly multiple of the scale (roughly ~0.25×–3× bar fill), stepping unit (meal → week → month → year, miles → months of driving, etc.) as needed. Domains may use different unit ladders; that discretion is the point.
+Hub: default scaleKg ~3.6-3.7 kg (one US quarter-pound burger). No subject line. Optional scale control is nice-to-have, not required for v1.
 
-**Hub:** default `scaleKg` ≈ one US ¼-lb burger (~3.6–3.7 kg) so the chart is immediately meaningful; no subject dashed line. Optional scale control is nice-to-have, not required for v1.
+Leaves: scaleKg from the subject (flight tonnes, burger kg, or annualised habit). Subject can be its own 100% row; comparison rows use domain fills.
 
-**Leaves:** set `scaleKg` from the subject (flight tonnes, burger order kg, or annualised habit total when `per` is set). Subject can appear as its own 100%-width row; comparison rows use domain fills — not one global dashed overlay on year-bars.
+Cuts/zoom: keep on leaves where subject-tied; hub can ship adaptive bars without cut chips.
 
-**Cuts / zoom:** keep on leaves where they still depend on a subject; hub can ship adaptive bars first without cut chips if those UX bits are subject-tied.
-
-**Extensibility (shape only):** domain row interface is “fill against a scale in the active metric.” v1 metric is `kgCO2e` only. Future metrics (water, lives) are not implemented.
-
-**Data:** reuse `reference-data` factors; change selection/presentation logic, not the underlying kg/unit tables, unless a bug or missing factor blocks a domain strategy.
+v1 metric is kgCO2e only. Reuse reference-data factors; change selection logic, not the tables, unless blocked.
 
 ## Flight leaf
 
-Existing flight form, receipt, budget chart, and sources remain the specialized view at `/are/planes/`. Updates:
+Existing form, receipt, budget chart, sources at /are/planes/.
 
-- Vite `base` / outDir → `/are/planes/`
-- Canonical / OG / share / QR → `https://howbad.org/are/planes`
-- Wire `ComparisonScale` with flight CO₂e as scale
-- Hub footer / nav link to `/`
+- Vite base/outDir -> /are/planes/
+- Canonical / OG / share / QR -> https://howbad.org/are/planes
+- ComparisonScale with flight CO2e as scale
+- Link back to hub
 
-Calculation methodology unchanged except where the shared chart refactor requires API shape changes.
+Flight math unchanged except chart API shape.
 
-## Meat leaf (`/is/meat`)
+## Meat leaf (/is/meat)
 
-### Form
+Form: n, optional per, size (85 / 113 default / 151 / 226 g), beef|plant, cheese, bacon if cheap.
 
-- Count `n` (default 1)
-- Optional `per`: unset | day | week | month
-- Size: small 85 g / **¼ lb 113 g (default)** / third-pound 151 g / double 226 g
-- Patty: **beef** | plant-based
-- Add-ons: cheese; bacon if cheap to include
+Receipt default: 1x US quarter-pound beef patty ~3.6-3.7 kg CO2e (Heller/Thoma; matches existing chip; Poore dairy-herd ~33 kg/kg). Cite Poore for hierarchy and global beef-herd contrast (~11 kg same patty).
 
-### Receipt (GWP100 CO₂e)
+Itemization (Heller shares on beef patty):
 
-Default bill: **1 × US ¼-lb beef patty ≈ 3.6–3.7 kg CO₂e** (Heller & Keoleian 2018 / Thoma et al.; aligned with existing hamburger chip and Poore dairy-herd ~33 kg/kg). Cite Poore & Nemecek (2018) for food hierarchy and global beef-herd contrast (~11 kg same patty).
+- ~81% farm animal GHG -- label with cause language (enteric methane; manure/other farm N2O when a split is honest). Do not call the whole farm block methane if the source lumps gases.
+- ~16% feed
+- ~3% processing/packing
+- cheese / bun / bacon / plant patty as add-on lines (Poore per-kg x mass)
+- cooking/transport: omit or tiny fine print
 
-**Itemization (US beef patty shares from Heller):**
+Plant default ~0.4 kg per quarter-pound equivalent (Heller Beyond-style).
 
-| Line | Share of patty | Labeling |
-| --- | --- | --- |
-| Farm animal GHG | ~81% | Prefer cause language: **enteric methane** and manure / other farm N₂O when a split is honest (Rotz/USDA); do **not** call the whole farm block “methane” if the source lumps gases |
-| Feed & fertilizer | ~16% | Feed production |
-| Processing / packing | ~3% | Slaughter & packing |
-| Cheese / bun / bacon / plant patty | add-on SKUs | Poore per-kg factors × mass |
-| Cooking / transport | omit or tiny fine print | Not major lines |
+Sea ice: Notz & Stroeve (~3 m2 ice / tonne CO2, not CO2e). Apply to estimated CO2 fraction only (~50% of beef CO2e, disclosed). Omit ice when area < ~0.5 m2. No alternate small-scale ice metaphor in v1.
 
-Plant default: ~0.4 kg per ¼-lb equivalent (Beyond-style LCA via Heller).
+Food budget: ~0.775 t/yr 2030 food domain when quoting allowance years. Single occasion can quote days of that budget; per unlocks clearer annualised years.
 
-### Sea ice
+Page: form -> receipt -> ComparisonScale -> sources; link to hub.
 
-Notz & Stroeve (~3 m² September ice / tonne **CO₂**, not CO₂e). Apply only to an estimated **CO₂ fraction** of the bill (~50% for beef as disclosed default).
+Out of scope v1: grass-fed toggle, cooking as a major line, non-hamburger types. Keep type= on the URL for aliases and later kinds.
 
-**Omit** the ice graphic/line when computed area **&lt; ~0.5 m²** (a single burger is cm²-scale and reads as noise). Annualised habits may clear the threshold. No alternate small-scale ice metaphor in v1.
+## Cloudflare
 
-### Food budget
+After Pages deploy of dist/:
 
-When showing “years of allowance,” use ~**0.775 t CO₂e/yr** 2030 food-domain indicative budget (Hot or Cool / 1.5-Degree Lifestyles family), not the travel slice. Single-occasion receipts can still quote days of that budget; `per` unlocks clearer annualised years.
+1. Primary domain: howbad.org
+2. how-bad.com/* -> https://howbad.org/$1 (301, keep query)
+3. Flight aliases -> /are/planes (301, keep query)
+4. /are/hamburgers -> /is/meat with type=hamburgers merged into query (301)
+5. Trailing-slash rule only if Pages does not already equate /are/planes and /are/planes/
 
-### Page structure
+Click-by-click checklist ships with implementation.
 
-Form → receipt → `ComparisonScale` → sources; link back to hub.
+## Meat fine print
 
-**Out of scope v1:** grass-fed toggle, cooking as a major line, non-hamburger `type`s (chicken etc.). `type=` remains on the URL for aliases and future kinds.
+- Farm variance is huge; number is US-typical central.
+- GWP100 for parity with flights.
+- Cradle-to-retail; not cooked; no waste uplift by default.
+- Global dedicated beef-herd intensity is ~3x the US default -- disclose if contrasted.
+- No grass-fed green discount.
 
-## Cloudflare (dashboard)
+## Success
 
-After Pages deploy of `dist/`:
-
-1. Primary custom domain: **howbad.org**
-2. Redirect Rule: `how-bad.com/*` → `https://howbad.org/$1` (301, include query)
-3. Redirect Rules for flight aliases → `/are/planes` (301, preserve query)
-4. Redirect Rule: `/are/hamburgers` → `/is/meat` with `type=hamburgers` merged into query (301)
-5. Trailing-slash normalization only if Pages doesn’t already equate `/are/planes` and `/are/planes/`
-
-Exact click-path checklist is delivered with implementation (not duplicated here as UI chrome changes).
-
-## Honesty / fine print (meat)
-
-- Huge farm-to-farm variance; number is US-typical central, not this cow.
-- GWP100 for parity with flights; GWP20 would inflate methane a lot.
-- Boundary cradle-to-retail; not cooked; waste not uplifted by default.
-- Global dedicated beef-herd intensity is ~3× the US default — disclose if contrasted.
-- Grass-fed is not offered as a green discount.
-
-## Success criteria
-
-- `howbad.org/` shows context-free adaptive comparison chart.
-- `howbad.org/are/planes` is the flight app; listed aliases 301 there.
-- `howbad.org/is/meat` is the hamburger receipt + chart; `/are/hamburgers` 301s with `type=hamburgers`.
-- `how-bad.com` 301s to howbad.org.
-- Share/QR/canonical never emit alias hosts or alias paths.
-- Chart rows adapt units to scale (burger-scale does not show “a year of driving” as the only transport story).
+- howbad.org/ shows context-free adaptive chart
+- /are/planes is the flight app; aliases 301 there
+- /is/meat is the hamburger leaf; /are/hamburgers 301s with type=hamburgers
+- how-bad.com 301s to howbad.org
+- Share/QR/canonical never emit alias hosts or paths
+- Chart rows adapt units to scale
 
 ## Non-goals
 
-- Client-side React Router as the primary routing mechanism.
-- Water / lives / multi-metric scales in UI.
-- Rebuilding flight emissions science.
-- Serving alias paths without redirect.
+- React Router as primary routing
+- Water / lives / multi-metric UI
+- Rebuilding flight emissions science
+- Serving aliases without redirect
