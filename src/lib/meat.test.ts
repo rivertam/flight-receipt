@@ -86,11 +86,18 @@ describe('parseMeatParams', () => {
         n: 1,
         per: null,
         size: 'quarter',
+        food: 'beef-patty',
         patty: 'beef',
         cheese: false,
         bacon: false,
         bun: true,
       }),
     )
+  })
+
+  test('food=veggie-patty sets plant patty', () => {
+    const p = parseMeatParams(new URLSearchParams('food=veggie-patty'))
+    expect(p.food).toBe('veggie-patty')
+    expect(p.patty).toBe('plant')
   })
 })

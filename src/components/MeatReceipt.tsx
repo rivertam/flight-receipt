@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { MeatImpact, MeatParams } from '../lib/meat'
-import { MEAT_SIZES } from '../lib/meat'
+import { FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 import { formatIce, formatTonnesSmart, formatYearsSpan } from '../lib/format'
 import { meatShareUrl } from '../lib/site'
 import { meatParamsToSearch } from '../lib/meat'
@@ -55,18 +55,22 @@ function formatKg(kg: number): string {
 export function MeatReceipt({ params, impact }: MeatReceiptProps) {
   const [copied, setCopied] = useState(false)
   const size = MEAT_SIZES[params.size]
-  const habit =
+  const food = FOOD_ITEMS[params.food]
+  const habitLabel =
     params.per === 'day'
-      ? 'a day'
+      ? 'every day'
       : params.per === 'week'
-        ? 'a week'
+        ? 'every week'
         : params.per === 'month'
-          ? 'a month'
+          ? 'every month'
           : null
+  const annualised = habitLabel !== null
 
   useEffect(() => {
-    document.title = `${params.n}× hamburger · ${formatKg(impact.kgCO2e)} CO2e — How bad is meat?`
-  }, [params, impact])
+    const scope = annualised ? ' / yr' : ''
+    const noun = params.n === 1 ? food.labelOne : food.label
+    document.title = `${params.n}× ${noun} · ${formatKg(impact.kgCO2e)}${scope} CO2e — How bad is meat?`
+  }, [params, impact, annualised, food])
 
   const copyUrl = async () => {
     const url = meatShareUrl(meatParamsToSearch(params))
@@ -82,15 +86,16 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
           <div className="receipt-title">Meat Receipt</div>
           <div className="receipt-route">
             <div className="route-line">
-              {params.n}× {params.patty === 'beef' ? 'beef' : 'plant'} hamburger
-              {params.n === 1 ? '' : 's'}
+              {params.n}× {params.n === 1 ? food.labelOne : food.label}
             </div>
             <div className="route-meta">
               {size.label}
               {params.cheese ? ' · cheese' : ''}
               {params.bacon ? ' · bacon' : ''}
               {params.bun ? ' · bun' : ''}
-              {habit ? ` · per ${habit.replace(/^a /, '')}` : ''}
+              {habitLabel
+                ? ` · ${habitLabel} · totals below are for one year`
+                : ' · one order'}
             </div>
           </div>
         </div>
@@ -98,7 +103,7 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
         {impact.lines.map((line) => (
           <Row
             key={line.id}
-            label={line.label}
+            label={annualised ? `${line.label} / yr` : line.label}
             value={formatKg(line.kg)}
             footnotes={
               line.id === 'methane' || line.id === 'feed' || line.id === 'pack' || line.id === 'plant'
@@ -110,12 +115,21 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
           />
         ))}
 
-        <Row label="Total CO2e (GWP100)" value={formatKg(impact.kgCO2e)} hero footnotes={['meat']} />
+        <Row
+          label={annualised ? 'Total CO2e per year (GWP100)' : 'Total CO2e (GWP100)'}
+          value={formatKg(impact.kgCO2e)}
+          hero
+          footnotes={['meat']}
+        />
 
         {impact.showIce && (
           <>
             <Row
-              label="Arctic sea ice (CO2 fraction only)"
+              label={
+                annualised
+                  ? 'Arctic sea ice per year (CO2 fraction only)'
+                  : 'Arctic sea ice (CO2 fraction only)'
+              }
               value={formatIce(impact.iceM2)}
               footnotes={['seaice']}
               fine
@@ -125,9 +139,13 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
         )}
 
         <Row
-          label={habit ? 'Food allowance used' : 'Days of 2030 food allowance'}
+          label={
+            annualised
+              ? 'Years of 2030 food allowance this habit uses each year'
+              : 'Days of 2030 food allowance'
+          }
           value={
-            habit
+            annualised
               ? `${formatYearsSpan(impact.foodBudgetYears)} yr`
               : `≈${Math.max(1, Math.round(impact.foodBudgetDays))} d`
           }

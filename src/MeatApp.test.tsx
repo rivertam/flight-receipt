@@ -11,8 +11,20 @@ describe('MeatApp', () => {
     render(<MeatApp />)
 
     expect(screen.getByText('Meat Receipt')).toBeDefined()
+    expect(screen.getAllByText(/beef patty/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Enteric methane/)).toBeDefined()
     expect(screen.getAllByText(/3\.7 kg|3\.6 kg/).length).toBeGreaterThan(0)
+  })
+
+  test('food dropdown lists beef and veggie patties', () => {
+    window.history.replaceState(null, '', '/')
+    render(<MeatApp />)
+    const select = screen.getByRole('combobox', { name: 'Food' }) as HTMLSelectElement
+    expect(select.options).toHaveLength(2)
+    expect(Array.from(select.options).map((o) => o.text)).toEqual([
+      'beef patties',
+      'veggie patties',
+    ])
   })
 
   test('hides receipt until Print receipt without query', () => {

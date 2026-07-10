@@ -4,6 +4,7 @@ import { MeatForm } from './components/MeatForm'
 import { MeatReceipt } from './components/MeatReceipt'
 import { Sources } from './components/Sources'
 import {
+  FOOD_ITEMS,
   MEAT_SIZES,
   burgerImpact,
   meatParamsToSearch,
@@ -57,18 +58,25 @@ export function MeatApp() {
 
           {impact.kgCO2e > 0 && params.per && (
             <p className="pull-quote">
-              At this habit, you are spending{' '}
+              Kept up for a year, this habit spends{' '}
               <span className="mark">≈{formatYearsSpan(impact.foodBudgetYears)} years</span> of a
-              2030 food-domain allowance (~0.775 t/yr) every calendar year.
+              2030 food-domain allowance (~0.775 t/yr) — every calendar year.
             </p>
           )}
 
           <ComparisonScale
             scaleKg={impact.kgCO2e}
-            title="This order vs. everything else"
+            title={params.per ? 'One year of this habit vs. everything else' : 'This order vs. everything else'}
             subject={{
-              label: params.per ? 'This habit (annualised)' : 'This order',
-              detail: `${params.n}× ${params.patty} hamburger${params.n === 1 ? '' : 's'}`,
+              label: params.per ? 'One year of this habit' : 'This order',
+              detail: (() => {
+                const food = FOOD_ITEMS[params.food]
+                const noun = params.n === 1 ? food.labelOne : food.label
+                if (!params.per) return `${params.n}× ${noun}`
+                const when =
+                  params.per === 'day' ? 'every day' : params.per === 'week' ? 'every week' : 'every month'
+                return `${params.n}× ${noun} ${when} · scaled to a year`
+              })(),
               kg: impact.kgCO2e,
               sourceIds: ['meat', 'heller'],
             }}

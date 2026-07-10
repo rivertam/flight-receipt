@@ -294,6 +294,35 @@ button:focus-visible {
   grid-template-columns: 1fr;
 }
 
+.qty-food {
+  display: flex;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.qty-food input[type='number'] {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--baseline);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  width: 5.5rem;
+  flex-shrink: 0;
+}
+
+.qty-food select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--baseline);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
 .meat-fields > label {
   display: flex;
   flex-direction: column;

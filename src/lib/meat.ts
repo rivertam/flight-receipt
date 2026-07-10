@@ -36,6 +36,44 @@ export type MeatPatty = 'beef' | 'plant'
 export type MeatPer = 'day' | 'week' | 'month'
 export type MeatSizeId = 'small' | 'quarter' | 'third' | 'double'
 
+/** Selectable foods for the [n] × [thing] control. Add more entries later. */
+export type FoodItemId = 'beef-patty' | 'veggie-patty'
+
+export interface FoodItem {
+  id: FoodItemId
+  /** Plural label in the dropdown, e.g. "beef patties". */
+  label: string
+  /** Singular for receipt copy. */
+  labelOne: string
+  /** URL type= for aliases (hamburgers). */
+  type: string
+  patty: MeatPatty
+}
+
+export const FOOD_ITEMS: Record<FoodItemId, FoodItem> = {
+  'beef-patty': {
+    id: 'beef-patty',
+    label: 'beef patties',
+    labelOne: 'beef patty',
+    type: 'hamburgers',
+    patty: 'beef',
+  },
+  'veggie-patty': {
+    id: 'veggie-patty',
+    label: 'veggie patties',
+    labelOne: 'veggie patty',
+    type: 'hamburgers',
+    patty: 'plant',
+  },
+}
+
+export const FOOD_ITEM_IDS = Object.keys(FOOD_ITEMS) as FoodItemId[]
+
+export function foodItemFromParams(patty: MeatPatty, foodRaw: string | null): FoodItemId {
+  if (foodRaw === 'beef-patty' || foodRaw === 'veggie-patty') return foodRaw
+  return patty === 'plant' ? 'veggie-patty' : 'beef-patty'
+}
+
 export const MEAT_SIZES: Record<MeatSizeId, { grams: number; label: string }> = {
   small: { grams: 85, label: 'small (85 g)' },
   quarter: { grams: 113, label: 'quarter-pound (113 g)' },
@@ -73,6 +111,7 @@ export interface MeatImpact {
 
 export interface MeatParams {
   type: string
+  food: FoodItemId
   n: number
   per: MeatPer | null
   size: MeatSizeId
@@ -170,13 +209,16 @@ export function parseMeatParams(params: URLSearchParams): MeatParams {
     sizeRaw === 'small' || sizeRaw === 'third' || sizeRaw === 'double' || sizeRaw === 'quarter'
       ? sizeRaw
       : 'quarter'
-  const patty: MeatPatty = params.get('patty') === 'plant' ? 'plant' : 'beef'
+  const pattyHint: MeatPatty = params.get('patty') === 'plant' ? 'plant' : 'beef'
+  const food = foodItemFromParams(pattyHint, params.get('food'))
+  const item = FOOD_ITEMS[food]
   return {
-    type: params.get('type') || 'hamburgers',
+    type: params.get('type') || item.type,
+    food,
     n,
     per,
     size,
-    patty,
+    patty: item.patty,
     cheese: params.get('cheese') === '1',
     bacon: params.get('bacon') === '1',
     bun: params.get('bun') !== '0',
@@ -184,13 +226,15 @@ export function parseMeatParams(params: URLSearchParams): MeatParams {
 }
 
 export function meatParamsToSearch(p: MeatParams): URLSearchParams {
+  const item = FOOD_ITEMS[p.food] ?? FOOD_ITEMS['beef-patty']
   const params = new URLSearchParams()
-  if (p.type && p.type !== 'hamburgers') params.set('type', p.type)
-  else if (p.type) params.set('type', p.type)
+  params.set('type', p.type || item.type)
+  if (p.food !== 'beef-patty') params.set('food', p.food)
   if (p.n !== 1) params.set('n', String(p.n))
   if (p.per) params.set('per', p.per)
   if (p.size !== 'quarter') params.set('size', p.size)
-  if (p.patty !== 'beef') params.set('patty', p.patty)
+  // Keep patty= for older links / clarity when not the beef default.
+  if (item.patty !== 'beef') params.set('patty', item.patty)
   if (p.cheese) params.set('cheese', '1')
   if (p.bacon) params.set('bacon', '1')
   if (!p.bun) params.set('bun', '0')

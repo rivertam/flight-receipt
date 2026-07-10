@@ -1,5 +1,5 @@
-import type { MeatParams, MeatPer, MeatPatty, MeatSizeId } from '../lib/meat'
-import { MEAT_SIZES } from '../lib/meat'
+import type { FoodItemId, MeatParams, MeatPer, MeatSizeId } from '../lib/meat'
+import { FOOD_ITEM_IDS, FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 
 interface MeatFormProps {
   params: MeatParams
@@ -9,14 +9,24 @@ interface MeatFormProps {
 }
 
 const PERS: { id: MeatPer | ''; label: string }[] = [
-  { id: '', label: 'This order' },
-  { id: 'day', label: 'Per day' },
-  { id: 'week', label: 'Per week' },
-  { id: 'month', label: 'Per month' },
+  { id: '', label: 'Once (this order)' },
+  { id: 'day', label: 'Every day — bill for a year' },
+  { id: 'week', label: 'Every week — bill for a year' },
+  { id: 'month', label: 'Every month — bill for a year' },
 ]
 
 export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps) {
   const set = (patch: Partial<MeatParams>) => onChange({ ...params, ...patch })
+
+  const setFood = (food: FoodItemId) => {
+    const item = FOOD_ITEMS[food]
+    set({
+      food,
+      patty: item.patty,
+      type: item.type,
+      bacon: item.patty === 'beef' ? params.bacon : false,
+    })
+  }
 
   return (
     <form
@@ -31,23 +41,34 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
           <a href="/">How bad…?</a> / meat
         </p>
         <h1>How bad is meat?</h1>
-        <p className="lede">Hamburgers, itemized. Methane first.</p>
+        <p className="lede">Pick a food, get the itemized bill.</p>
       </header>
 
       <div className="route-fields meat-fields">
-        <label>
-          Burgers
+        <div className="qty-food" role="group" aria-label="How many of what">
           <input
             type="number"
             min={1}
             max={999}
+            aria-label="Quantity"
             value={params.n}
             onChange={(e) => set({ n: Math.max(1, Number(e.target.value) || 1) })}
           />
-        </label>
+          <select
+            aria-label="Food"
+            value={params.food}
+            onChange={(e) => setFood(e.target.value as FoodItemId)}
+          >
+            {FOOD_ITEM_IDS.map((id) => (
+              <option key={id} value={id}>
+                {FOOD_ITEMS[id].label}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <fieldset>
-          <legend>Habit</legend>
+          <legend>How often?</legend>
           {PERS.map((p) => (
             <label key={p.id || 'once'} className="chip">
               <input
@@ -77,21 +98,6 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
         </fieldset>
 
         <fieldset>
-          <legend>Patty</legend>
-          {(['beef', 'plant'] as MeatPatty[]).map((patty) => (
-            <label key={patty} className="chip">
-              <input
-                type="radio"
-                name="patty"
-                checked={params.patty === patty}
-                onChange={() => set({ patty })}
-              />
-              {patty === 'beef' ? 'Beef' : 'Plant-based'}
-            </label>
-          ))}
-        </fieldset>
-
-        <fieldset>
           <legend>Add-ons</legend>
           <label className="chip">
             <input
@@ -101,14 +107,16 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
             />
             Cheese
           </label>
-          <label className="chip">
-            <input
-              type="checkbox"
-              checked={params.bacon}
-              onChange={(e) => set({ bacon: e.target.checked })}
-            />
-            Bacon
-          </label>
+          {params.patty === 'beef' && (
+            <label className="chip">
+              <input
+                type="checkbox"
+                checked={params.bacon}
+                onChange={(e) => set({ bacon: e.target.checked })}
+              />
+              Bacon
+            </label>
+          )}
           <label className="chip">
             <input
               type="checkbox"
