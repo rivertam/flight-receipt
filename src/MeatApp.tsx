@@ -123,7 +123,7 @@ export function MeatApp() {
             </button>
           </div>
 
-          <div className="visually-hidden" aria-hidden="true">
+          <div className="visually-hidden" aria-hidden="true" inert>
             <MeatReceipt params={params} impact={impact} receiptRef={receiptRef} />
           </div>
         </>

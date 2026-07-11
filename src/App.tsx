@@ -153,7 +153,7 @@ export default function App() {
 
           <BudgetChart flightTonnes={impact.tonnesCO2e} cabinYears={cabinYears} />
 
-          <div className="visually-hidden" aria-hidden="true">
+          <div className="visually-hidden" aria-hidden="true" inert>
             <Receipt
               key={`${route.from.iata}-${route.to.iata}-${route.cabin}-${route.roundTrip}`}
               from={route.from}
