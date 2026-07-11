@@ -49,7 +49,8 @@ export function FlightForm({
     >
       <header className={docked ? 'form-head form-head--dock' : 'form-head'}>
         <p className="eyebrow">
-          <a href="/">How bad…?</a> / planes
+          <a href="/">howbad</a>
+          {docked ? ' · planes' : ' / planes'}
         </p>
         {!docked && <SiteHeadline blank="flight" />}
       </header>

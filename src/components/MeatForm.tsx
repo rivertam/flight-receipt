@@ -49,7 +49,8 @@ export function MeatForm({ params, onChange, showReveal, onReveal, docked = fals
     >
       <header className={docked ? 'form-head form-head--dock' : 'form-head'}>
         <p className="eyebrow">
-          <a href="/">How bad…?</a> / meat
+          <a href="/">howbad</a>
+          {docked ? ' · meat' : ' / meat'}
         </p>
         {!docked && (
           <>
