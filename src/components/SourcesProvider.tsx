@@ -222,16 +222,21 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
                     housing or diet can spend more of it on travel. <Cite id="budgets" />
                   </li>
                   <li>
-                    The comparison chart sets one CO2e scale (this flight, this order, or the hub
-                    default) as full bar width. Each domain — transport, food, home, habits —
-                    picks a unit and count so the bar stays readable (miles or meals instead of
-                    always “a year of…”). When a habit has a frequency (e.g. burgers per week),
-                    rows switch to per-day rates and a Day/Week/Month chip sets how much of that
-                    rate the bar shows; the hub and one-off orders stay absolute counts. Factors:
-                    gas car ≈0.40 kg/mi <Cite id="cars" />; EV ≈0.11 kg/mi <Cite id="ev" />;
-                    Scarborough meals <Cite id="diets" />; hamburger ≈3.6 kg US-typical{' '}
-                    <Cite id="meat" /> <Cite id="heller" />; A/C, bottles, soda, ChatGPT as cited
-                    below. Order-of-magnitude by design.
+                    The comparison chart sets one CO2e scale as full bar width: a flight, an order,
+                    or — on the hub — one person’s 2030 1.5 °C year (≈2.5 t), drawn as a stacked
+                    bar of indicative domain shares (food ≈0.725 t, housing, travel ≈0.425 t, goods,
+                    services, leisure). <Cite id="budgets" /> Each domain row — transport, food,
+                    home, habits — picks a concrete unit and count so the bar stays readable (miles,
+                    tanks of gas, NYC→LA drives, meals, A/C hours) instead of “average American”
+                    period ladders. Header chips rewrite a row into a make-up story (skip driving,
+                    switch those miles to an EV, swap meals to vegan, sweat out the A/C, skip the
+                    soda). When a habit has a frequency (e.g. burgers per week), rows switch to
+                    per-day rates and a Day/Week/Month chip sets how much of that rate the bar
+                    shows; the hub and one-off orders stay absolute counts. Factors: gas car ≈0.40
+                    kg/mi <Cite id="cars" />; EV ≈0.10 kg/mi <Cite id="ev" />; Scarborough meals{' '}
+                    <Cite id="diets" />; hamburger ≈3.6 kg US-typical <Cite id="meat" />{' '}
+                    <Cite id="heller" />; A/C, bottles, soda, ChatGPT as cited below.
+                    Order-of-magnitude by design.
                   </li>
                   <li>
                     AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e

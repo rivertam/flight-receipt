@@ -62,10 +62,11 @@ describe('App', () => {
 
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
     expect(screen.getByText('This flight')).toBeDefined()
-    expect(screen.getByText(/each row picks units that fit this scale/)).toBeDefined()
-    expect(screen.getAllByText(/gas-car mile|miles in a gas|Driving ≈/i).length).toBeGreaterThan(0)
+    expect(screen.getByText(/make up for it|units that fit this scale/i)).toBeDefined()
+    expect(screen.getAllByText(/Driving|tank of gas|NYC|mile/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/months of average gas driving/)).toBeNull()
     expect(screen.getAllByText(/hamburger|vegan meal|average-diet/i).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /drive less/i })).toBeDefined()
   })
 
   test('every citation superscript points at a numbered source card', () => {
