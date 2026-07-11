@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DOMAIN_COLORS, pickDomainRows } from './comparison-scale'
+import { DOMAIN_COLORS, listMakeupChips, pickDomainRows, pickMakeupRow } from './comparison-scale'
 
 describe('DOMAIN_COLORS', () => {
   test('each domain has a distinct color token', () => {
@@ -87,5 +87,39 @@ describe('pickDomainRows', () => {
     const food = rows.find((r) => r.domain === 'food')!
     expect(food.id).not.toMatch(/burgers|avg-meals/)
     expect(food.label.toLowerCase()).toMatch(/a day/)
+  })
+})
+
+describe('pickMakeupRow', () => {
+  test('Drive less abstain covers subject with gas miles', () => {
+    const chip = listMakeupChips().find((c) => c.id === 'drive-less')!
+    const row = pickMakeupRow(40, chip)
+    expect(row.domain).toBe('transport')
+    expect(row.label.toLowerCase()).toMatch(/skip/)
+    expect(row.count).toBeGreaterThan(50)
+    expect(row.barFillKg).toBeGreaterThan(20)
+  })
+
+  test('Go EV switch uses gas−EV delta', () => {
+    const chip = listMakeupChips().find((c) => c.id === 'go-ev')!
+    const row = pickMakeupRow(30, chip)
+    expect(row.count).toBe(100)
+    expect(row.label.toLowerCase()).toMatch(/ev/)
+  })
+
+  test('switch chips with non-positive delta are omitted from list', () => {
+    expect(
+      listMakeupChips().every(
+        (c) => c.kind === 'abstain' || c.dirtyKgPerUnit > (c.cleanKgPerUnit ?? 0),
+      ),
+    ).toBe(true)
+  })
+
+  test('rate mode makeup labels are per day; bar scales with periodDays', () => {
+    const chip = listMakeupChips().find((c) => c.id === 'drive-less')!
+    const week = pickMakeupRow(70, chip, { mode: 'rate', periodDays: 7 })
+    const day = pickMakeupRow(10, chip, { mode: 'rate', periodDays: 1 })
+    expect(week.label).toBe(day.label)
+    expect(week.barFillKg / day.barFillKg).toBeCloseTo(7, 5)
   })
 })

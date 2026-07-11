@@ -357,3 +357,150 @@ export function pickDomainRows(scaleKg: number, options: PickDomainRowsOptions =
 
   return rows
 }
+
+export type MakeupKind = 'abstain' | 'switch'
+
+export interface MakeupChipDef {
+  id: string
+  domain: 'transport' | 'food' | 'home' | 'habits'
+  label: string
+  kind: MakeupKind
+  dirtyKgPerUnit: number
+  cleanKgPerUnit?: number
+  unitLabel: string
+  labelFor: (count: number) => string
+  labelForRate: (countPerDay: number) => string
+  detail: string
+  sourceIds: string[]
+}
+
+export function listMakeupChips(): MakeupChipDef[] {
+  const gas = ACTIVITIES.find((a) => a.id === 'gas-car')!
+  const ev = ACTIVITIES.find((a) => a.id === 'ev')!
+  const avg = ACTIVITIES.find((a) => a.id === 'diet-average')!
+  const vegan = ACTIVITIES.find((a) => a.id === 'diet-vegan')!
+  const ac = ACTIVITIES.find((a) => a.id === 'ac')!
+  const soda = ACTIVITIES.find((a) => a.id === 'soda')!
+
+  const chips: MakeupChipDef[] = [
+    {
+      id: 'drive-less',
+      domain: 'transport',
+      label: 'Drive less',
+      kind: 'abstain',
+      dirtyKgPerUnit: gas.kgPerUnit,
+      unitLabel: 'gas-car miles skipped',
+      labelFor: (n) => `Skip driving ${approxUnits(n, 'gas-car mile')}`,
+      labelForRate: (n) => `Skip driving ${approxRate(n, 'mile')}`,
+      detail: gas.basis,
+      sourceIds: gas.sourceIds,
+    },
+    {
+      id: 'go-ev',
+      domain: 'transport',
+      label: 'Go EV',
+      kind: 'switch',
+      dirtyKgPerUnit: gas.kgPerUnit,
+      cleanKgPerUnit: ev.kgPerUnit,
+      unitLabel: 'miles switched to an EV',
+      labelFor: (n) => `Switch ${approxUnits(n, 'mile')} to an EV`,
+      labelForRate: (n) => `Switch ${approxRate(n, 'mile')} to an EV`,
+      detail: `${gas.basis}; EV ${ev.basis}`,
+      sourceIds: [...gas.sourceIds, ...ev.sourceIds],
+    },
+    {
+      id: 'eat-plants',
+      domain: 'food',
+      label: 'Eat plants',
+      kind: 'switch',
+      dirtyKgPerUnit: avg.kgPerUnit,
+      cleanKgPerUnit: vegan.kgPerUnit,
+      unitLabel: 'meals swapped to vegan',
+      labelFor: (n) => `Swap ${approxUnits(n, 'meal')} to vegan`,
+      labelForRate: (n) => `Swap ${approxRate(n, 'meal')} to vegan`,
+      detail: 'average-diet meal → vegan meal (Scarborough)',
+      sourceIds: avg.sourceIds,
+    },
+    {
+      id: 'sweat-it-out',
+      domain: 'home',
+      label: 'Sweat it out',
+      kind: 'abstain',
+      dirtyKgPerUnit: ac.kgPerUnit,
+      unitLabel: 'A/C hours skipped',
+      labelFor: (n) => `Skip ${approxUnits(n, 'hour')} of central A/C`,
+      labelForRate: (n) => `Skip ${formatRateCount(n, 'hour')} of central A/C a day`,
+      detail: ac.basis,
+      sourceIds: ac.sourceIds,
+    },
+    {
+      id: 'skip-soda',
+      domain: 'habits',
+      label: 'Skip the soda',
+      kind: 'abstain',
+      dirtyKgPerUnit: soda.kgPerUnit,
+      unitLabel: 'Diet Cokes skipped',
+      labelFor: (n) => `Skip ${approxUnits(n, 'can of Diet Coke', 'cans of Diet Coke')}`,
+      labelForRate: (n) => `Skip ${approxRate(n, 'can of Diet Coke', 'cans of Diet Coke')}`,
+      detail: soda.basis,
+      sourceIds: soda.sourceIds,
+    },
+  ]
+
+  return chips.filter(
+    (c) => c.kind === 'abstain' || (c.cleanKgPerUnit != null && c.dirtyKgPerUnit > c.cleanKgPerUnit),
+  )
+}
+
+export function pickMakeupRow(
+  scaleKg: number,
+  chip: MakeupChipDef,
+  options: { mode?: ComparisonMode; periodDays?: number } = {},
+): DomainRow {
+  const mode = options.mode ?? 'absolute'
+  const delta =
+    chip.kind === 'switch' ? chip.dirtyKgPerUnit - (chip.cleanKgPerUnit ?? 0) : chip.dirtyKgPerUnit
+  if (!(delta > 0) || !(scaleKg > 0)) {
+    return {
+      id: `${chip.domain}:makeup:${chip.id}`,
+      domain: chip.domain,
+      label: chip.labelFor(0),
+      detail: chip.detail,
+      barFillKg: 0,
+      count: 0,
+      unitLabel: chip.unitLabel,
+      sourceIds: chip.sourceIds,
+    }
+  }
+
+  if (mode === 'rate') {
+    const rawPeriodDays = options.periodDays ?? 1
+    const periodDays = rawPeriodDays > 0 ? rawPeriodDays : 1
+    const dailyKg = scaleKg / periodDays
+    const countPerDay = roundRateCount(dailyKg / delta)
+    const dailyFill = countPerDay * delta
+    return {
+      id: `${chip.domain}:makeup:${chip.id}`,
+      domain: chip.domain,
+      label: chip.labelForRate(countPerDay),
+      detail: chip.detail,
+      barFillKg: dailyFill * periodDays,
+      count: countPerDay,
+      unitLabel: chip.unitLabel,
+      sourceIds: chip.sourceIds,
+    }
+  }
+
+  const count = Math.max(1, roundCount(scaleKg / delta))
+  const fillKg = count * delta
+  return {
+    id: `${chip.domain}:makeup:${chip.id}`,
+    domain: chip.domain,
+    label: chip.labelFor(count),
+    detail: chip.detail,
+    barFillKg: fillKg,
+    count,
+    unitLabel: chip.unitLabel,
+    sourceIds: chip.sourceIds,
+  }
+}
