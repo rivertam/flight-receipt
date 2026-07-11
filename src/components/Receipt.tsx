@@ -15,9 +15,13 @@ import {
 } from '../lib/format'
 import { JET_FUEL_KG_PER_LITRE } from '../lib/emissions'
 import { ACTIVITIES } from '../lib/reference-data'
-import { planesShareUrl } from '../lib/site'
+import { PLANES_PATH, planesShareUrl } from '../lib/site'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
+import { ReceiptComparisons } from './ReceiptComparisons'
+
+/** Match IceGraphic's own floor so the row and the figure agree. */
+const ICE_SHOW_FLOOR_M2 = 0.05
 
 interface ReceiptProps {
   from: Airport
@@ -71,13 +75,22 @@ function skyNote(factor: number): string {
   return `${skies}. Weather decides the day — ≈2.7% of flights cause 80% of contrail warming; science’s range on this line runs ⅓× to 1.7×`
 }
 
-function flightUrl(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean): string {
+function flightSearch(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean): URLSearchParams {
   const params = new URLSearchParams()
   params.set('from', from.iata)
   params.set('to', to.iata)
   if (cabin !== 'economy') params.set('cabin', cabin)
   if (!roundTrip) params.set('oneway', '1')
-  return planesShareUrl(params)
+  return params
+}
+
+function flightUrl(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean): string {
+  return planesShareUrl(flightSearch(from, to, cabin, roundTrip))
+}
+
+/** Relative leaf path — same-origin, so no need for the canonical absolute URL. */
+function flightLeafHref(from: Airport, to: Airport, cabin: Cabin, roundTrip: boolean): string {
+  return `${PLANES_PATH}?${flightSearch(from, to, cabin, roundTrip).toString()}`
 }
 
 export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
@@ -89,6 +102,8 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seatFraction = staycation ? 1 : Math.round(1 / impact.seatShareOfAircraft)
+  const leafHref = flightLeafHref(from, to, cabin, roundTrip)
+  const showIce = impact.iceM2 >= ICE_SHOW_FLOOR_M2
   const [qrSvg, setQrSvg] = useState('')
 
   useEffect(() => {
@@ -220,18 +235,22 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
                   />
                 </>
               )}
-              <Row
-                label="Arctic sea ice melted"
-                value={formatIce(impact.iceM2)}
-                footnotes={['seaice']}
-              />
-              {!staycation && (
-                <div className="co2-note">
-                  3 m² per tonne of CO₂, the jet-fuel line only — decades of satellite ice maps
-                  plotted against humanity&apos;s cumulative CO₂ fall on a straight line
-                </div>
+              {showIce && (
+                <>
+                  <Row
+                    label="Arctic sea ice melted"
+                    value={formatIce(impact.iceM2)}
+                    footnotes={['seaice']}
+                  />
+                  {!staycation && (
+                    <div className="co2-note">
+                      3 m² per tonne of CO₂, the jet-fuel line only — decades of satellite ice maps
+                      plotted against humanity&apos;s cumulative CO₂ fall on a straight line
+                    </div>
+                  )}
+                  <IceGraphic iceM2={impact.iceM2} />
+                </>
               )}
-              <IceGraphic iceM2={impact.iceM2} />
             </div>
             <div className="receipt-total">
               <div className="receipt-row">
@@ -245,7 +264,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               </div>
               <span className="note">
                 years of the ≈0.43 t/yr the 2030 target leaves one person for <em>all</em> travel
-                on a 1.5 °C path — <a href="#allowance">explained below ↓</a>
+                on a 1.5 °C path — <a href={`${leafHref}#allowance`}>explained on the leaf ↓</a>
               </span>
             </div>
             <div className="receipt-code">
@@ -270,6 +289,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
               </div>
             )}
             {staycation && <div className="receipt-foot">*** NO CHARGE — ENJOY THE STAYCATION ***</div>}
+            {!staycation && <ReceiptComparisons scaleKg={impact.tonnesCO2e * 1000} leafHref={leafHref} />}
           </div>
           </div>
         </div>

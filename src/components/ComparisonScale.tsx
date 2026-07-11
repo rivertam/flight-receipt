@@ -1,5 +1,5 @@
 import { pickDomainRows } from '../lib/comparison-scale'
-import { formatTonnesSmart } from '../lib/format'
+import { formatBarValue } from '../lib/format'
 import { Cite } from './Cite'
 import { IceCallout } from './IceCallout'
 import { TooltipLayer, useTooltip } from './Tooltip'
@@ -20,14 +20,6 @@ interface ComparisonScaleProps {
   excludeUnitIds?: readonly string[]
   iceM2?: number
   showIce?: boolean
-}
-
-function formatBarValue(kg: number): string {
-  if (kg < 100) {
-    if (kg < 10) return `${kg < 1 ? kg.toFixed(2) : kg.toFixed(1)} kg`
-    return `${Math.round(kg)} kg`
-  }
-  return formatTonnesSmart(kg / 1000)
 }
 
 export function ComparisonScale({

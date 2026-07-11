@@ -710,6 +710,34 @@ button:focus-visible {
   color: var(--ink);
 }
 
+.receipt-coupon {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 2px dashed var(--baseline);
+}
+
+.receipt-coupon-head {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-size: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+
+.receipt-coupon .receipt-items {
+  margin-top: 0.35rem;
+}
+
+.receipt-coupon-foot {
+  text-align: center;
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+}
+
+.receipt-coupon-foot a {
+  color: var(--ink-2);
+}
+
 /* ---------- charts (shared) ---------- */
 
 .chart-card {

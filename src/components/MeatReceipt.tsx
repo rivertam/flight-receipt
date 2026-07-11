@@ -2,10 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { MeatImpact, MeatParams } from '../lib/meat'
 import { FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 import { formatIce, formatTonnesSmart, formatYearsSpan } from '../lib/format'
-import { meatShareUrl } from '../lib/site'
+import { meatShareUrl, MEAT_PATH } from '../lib/site'
 import { meatParamsToSearch } from '../lib/meat'
 import { Cite } from './Cite'
 import { IceGraphic } from './IceGraphic'
+import { ReceiptComparisons } from './ReceiptComparisons'
 
 interface MeatReceiptProps {
   params: MeatParams
@@ -78,6 +79,9 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1500)
   }
+
+  const leafHref = `${MEAT_PATH}?${meatParamsToSearch(params).toString()}`
+  const excludeUnitIds = params.patty === 'beef' ? ['burgers', 'avg-meals'] : undefined
 
   return (
     <section className="section">
@@ -163,6 +167,8 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
             {copied ? 'Copied link' : 'Copy link'}
           </button>
         </div>
+
+        <ReceiptComparisons scaleKg={impact.kgCO2e} leafHref={leafHref} excludeUnitIds={excludeUnitIds} />
       </div>
     </section>
   )

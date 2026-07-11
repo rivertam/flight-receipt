@@ -59,3 +59,12 @@ export function formatYearsSpan(years: number): string {
   if (years >= 10) return String(Math.round(years))
   return years.toFixed(1)
 }
+
+/** Shared by ComparisonScale bars and the receipt coupon so values don't drift. */
+export function formatBarValue(kg: number): string {
+  if (kg < 100) {
+    if (kg < 10) return `${kg < 1 ? kg.toFixed(2) : kg.toFixed(1)} kg`
+    return `${Math.round(kg)} kg`
+  }
+  return formatTonnesSmart(kg / 1000)
+}
