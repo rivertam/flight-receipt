@@ -51,6 +51,11 @@ function activityUnit(
   }
 }
 
+/** ≈1 week / ≈3 weeks — keep the ≈, pluralize the unit noun. */
+function approxUnits(n: number, singular: string, plural = `${singular}s`): string {
+  return n === 1 ? `≈1 ${singular}` : `≈${n} ${plural}`
+}
+
 /** Stepped transport units: miles -> weeks of driving -> months -> year. */
 function transportUnits(): DomainUnit[] {
   const gas = ACTIVITIES.find((a) => a.id === 'gas-car')!
@@ -60,7 +65,7 @@ function transportUnits(): DomainUnit[] {
       id: 'gas-miles',
       kgPerUnit: mi,
       unitLabel: 'miles in a gas car',
-      labelFor: (n) => `Driving ≈${n} gas-car miles`,
+      labelFor: (n) => `Driving ${approxUnits(n, 'gas-car mile')}`,
       sourceIds: gas.sourceIds,
       detail: gas.basis,
     },
@@ -68,7 +73,7 @@ function transportUnits(): DomainUnit[] {
       id: 'gas-weeks',
       kgPerUnit: mi * 32 * 7, // ~32 mi/day
       unitLabel: 'weeks of average gas driving',
-      labelFor: (n) => `≈${n} weeks of average gas driving`,
+      labelFor: (n) => `${approxUnits(n, 'week')} of average gas driving`,
       sourceIds: gas.sourceIds,
       detail: '≈32 miles/day at EPA ≈400 g/mi',
     },
@@ -76,7 +81,7 @@ function transportUnits(): DomainUnit[] {
       id: 'gas-months',
       kgPerUnit: mi * 11500 / 12,
       unitLabel: 'months of average gas driving',
-      labelFor: (n) => `≈${n} months of average gas driving`,
+      labelFor: (n) => `${approxUnits(n, 'month')} of average gas driving`,
       sourceIds: gas.sourceIds,
       detail: gas.typicalLabel,
     },
@@ -100,7 +105,7 @@ function foodUnits(): DomainUnit[] {
       id: 'burgers',
       kgPerUnit: burgerKg,
       unitLabel: 'quarter-pound hamburgers',
-      labelFor: (n) => `≈${n} quarter-pound hamburgers`,
+      labelFor: (n) => `${approxUnits(n, 'quarter-pound hamburger')}`,
       sourceIds: ['meat'],
       detail: '≈3.6 kg CO2e each, US-typical beef intensity',
     },
@@ -108,7 +113,7 @@ function foodUnits(): DomainUnit[] {
       id: 'vegan-meals',
       kgPerUnit: vegan.kgPerUnit,
       unitLabel: 'vegan meals',
-      labelFor: (n) => `≈${n} vegan meals`,
+      labelFor: (n) => `${approxUnits(n, 'vegan meal')}`,
       sourceIds: vegan.sourceIds,
       detail: vegan.basis,
     },
@@ -116,7 +121,7 @@ function foodUnits(): DomainUnit[] {
       id: 'avg-meals',
       kgPerUnit: avg.kgPerUnit,
       unitLabel: 'average-diet meals',
-      labelFor: (n) => `≈${n} average-diet meals`,
+      labelFor: (n) => `${approxUnits(n, 'average-diet meal')}`,
       sourceIds: avg.sourceIds,
       detail: avg.basis,
     },
@@ -124,7 +129,7 @@ function foodUnits(): DomainUnit[] {
       id: 'vegan-weeks',
       kgPerUnit: vegan.kgPerUnit * 21, // 3 meals/day
       unitLabel: 'weeks of vegan eating',
-      labelFor: (n) => `≈${n} weeks of vegan meals`,
+      labelFor: (n) => `${approxUnits(n, 'week')} of vegan meals`,
       sourceIds: vegan.sourceIds,
       detail: vegan.basis,
     },
@@ -132,7 +137,7 @@ function foodUnits(): DomainUnit[] {
       id: 'avg-months',
       kgPerUnit: (avg.kgPerUnit * 1095) / 12,
       unitLabel: 'months of average diet',
-      labelFor: (n) => `≈${n} months of average-diet meals`,
+      labelFor: (n) => `${approxUnits(n, 'month')} of average-diet meals`,
       sourceIds: avg.sourceIds,
       detail: avg.typicalLabel,
     },
@@ -149,10 +154,10 @@ function foodUnits(): DomainUnit[] {
 
 function habitUnits(): DomainUnit[] {
   return [
-    activityUnit('chatgpt', (n) => `≈${n} ChatGPT queries`),
-    activityUnit('straw', (n) => `≈${n} plastic straws`),
-    activityUnit('soda', (n) => `≈${n} cans of Diet Coke`),
-    activityUnit('bottle', (n) => `≈${n} plastic water bottles`),
+    activityUnit('chatgpt', (n) => `${approxUnits(n, 'ChatGPT query', 'ChatGPT queries')}`),
+    activityUnit('straw', (n) => `${approxUnits(n, 'plastic straw')}`),
+    activityUnit('soda', (n) => `${approxUnits(n, 'can of Diet Coke', 'cans of Diet Coke')}`),
+    activityUnit('bottle', (n) => `${approxUnits(n, 'plastic water bottle')}`),
     {
       id: 'soda-year',
       kgPerUnit: 0.15 * 365,
@@ -170,7 +175,7 @@ function homeUnits(): DomainUnit[] {
       id: 'ac-hours',
       kgPerUnit: ac.kgPerUnit,
       unitLabel: 'hours of central A/C',
-      labelFor: (n) => `≈${n} hours of central A/C`,
+      labelFor: (n) => `${approxUnits(n, 'hour')} of central A/C`,
       sourceIds: ac.sourceIds,
       detail: ac.basis,
     },
@@ -227,10 +232,20 @@ function pickUnit(scaleKg: number, units: DomainUnit[]): { unit: DomainUnit; cou
   return best ?? { unit: units[0]!, count: 1, fillKg: units[0]!.kgPerUnit }
 }
 
-export function pickDomainRows(scaleKg: number): DomainRow[] {
-  return DOMAINS.map((domain) => {
-    const { unit, count, fillKg } = pickUnit(scaleKg, domain.units)
-    return {
+export interface PickDomainRowsOptions {
+  /** Unit ids to skip (e.g. hide burgers when the subject is already hamburgers). */
+  excludeUnitIds?: readonly string[]
+}
+
+export function pickDomainRows(scaleKg: number, options: PickDomainRowsOptions = {}): DomainRow[] {
+  const excluded = new Set(options.excludeUnitIds ?? [])
+  const rows: DomainRow[] = []
+
+  for (const domain of DOMAINS) {
+    const units = domain.units.filter((u) => !excluded.has(u.id))
+    if (units.length === 0) continue
+    const { unit, count, fillKg } = pickUnit(scaleKg, units)
+    rows.push({
       id: `${domain.id}:${unit.id}`,
       domain: domain.id,
       label: unit.labelFor(count),
@@ -239,6 +254,8 @@ export function pickDomainRows(scaleKg: number): DomainRow[] {
       count,
       unitLabel: unit.unitLabel,
       sourceIds: unit.sourceIds,
-    }
-  })
+    })
+  }
+
+  return rows
 }

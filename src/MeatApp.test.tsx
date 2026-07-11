@@ -35,4 +35,13 @@ describe('MeatApp', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Print receipt' }))
     expect(screen.getByText('Meat Receipt')).toBeDefined()
   })
+
+  test('comparison chart does not restate beef hamburgers or average meals as food rows', () => {
+    window.history.replaceState(null, '', '/?type=hamburgers&n=4')
+    render(<MeatApp />)
+
+    expect(screen.getByText('This order vs. everything else')).toBeDefined()
+    expect(screen.queryByText(/quarter-pound hamburgers/)).toBeNull()
+    expect(screen.queryByText(/average-diet meals/)).toBeNull()
+  })
 })

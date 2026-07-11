@@ -15,6 +15,8 @@ interface ComparisonScaleProps {
   subject?: ComparisonSubject
   title?: string
   note?: string
+  /** Hide comparison units that restate the subject (e.g. burgers on the meat leaf). */
+  excludeUnitIds?: readonly string[]
 }
 
 function formatBarValue(kg: number): string {
@@ -30,10 +32,11 @@ export function ComparisonScale({
   subject,
   title = 'Compared to everything else',
   note = 'each row picks units that fit this scale — not everything forced to a year',
+  excludeUnitIds,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
   const scale = scaleKg > 0 ? scaleKg : 1
-  const rows = pickDomainRows(scale)
+  const rows = pickDomainRows(scale, { excludeUnitIds })
   const subjectKg = subject?.kg ?? 0
 
   return (

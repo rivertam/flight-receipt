@@ -67,6 +67,7 @@ export function MeatApp() {
           <ComparisonScale
             scaleKg={impact.kgCO2e}
             title={params.per ? 'One year of this habit vs. everything else' : 'This order vs. everything else'}
+            excludeUnitIds={params.patty === 'beef' ? ['burgers', 'avg-meals'] : undefined}
             subject={{
               label: params.per ? 'One year of this habit' : 'This order',
               detail: (() => {
