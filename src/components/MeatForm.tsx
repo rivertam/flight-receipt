@@ -1,3 +1,4 @@
+import { SiteHeadline } from './SiteHeadline'
 import type { FoodItemId, MeatParams, MeatPer, MeatSizeId } from '../lib/meat'
 import { FOOD_ITEM_IDS, FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 
@@ -40,7 +41,7 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
         <p className="eyebrow">
           <a href="/">How bad…?</a> / meat
         </p>
-        <h1>How bad is meat?</h1>
+        <SiteHeadline blank="burger" />
         <p className="lede">Pick a food, get the itemized bill.</p>
       </header>
 

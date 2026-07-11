@@ -1,6 +1,7 @@
 import type { Cabin } from '../lib/emissions'
 import type { Airport } from '../lib/airports'
 import { AirportCombobox } from './AirportCombobox'
+import { SiteHeadline } from './SiteHeadline'
 
 const CABINS: { value: Cabin; label: string }[] = [
   { value: 'economy', label: 'Economy' },
@@ -47,6 +48,7 @@ export function FlightForm({
         <p className="eyebrow">
           <a href="/">How bad…?</a> / planes
         </p>
+        <SiteHeadline blank="plane" />
       </header>
       <div className="route-fields">
         <AirportCombobox label="From" value={from} onChange={onFrom} />
