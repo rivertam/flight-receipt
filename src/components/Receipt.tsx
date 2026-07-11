@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { toString as qrToString } from 'qrcode'
 import type { Airport } from '../lib/airports'
 import type { Cabin, FlightImpact } from '../lib/emissions'
@@ -31,6 +31,8 @@ interface ReceiptProps {
   impact: FlightImpact
   /** Set false to skip the print-feed animation, e.g. on a dedicated receipt page. */
   animate?: boolean
+  /** Exposes the `.receipt` node, e.g. for a leaf's hidden download-image copy. */
+  receiptRef?: Ref<HTMLDivElement>
 }
 
 const DOT_LEADER = '.'.repeat(80)
@@ -95,12 +97,25 @@ function flightLeafHref(from: Airport, to: Airport, cabin: Cabin, roundTrip: boo
   return `${PLANES_PATH}?${flightSearch(from, to, cabin, roundTrip).toString()}`
 }
 
-export function Receipt({ from, to, cabin, roundTrip, impact, animate = true }: ReceiptProps) {
+export function Receipt({
+  from,
+  to,
+  cabin,
+  roundTrip,
+  impact,
+  animate = true,
+  receiptRef: forwardedReceiptRef,
+}: ReceiptProps) {
   const [copied, setCopied] = useState(false)
   const [imageState, setImageState] = useState<'idle' | 'busy' | 'copied' | 'downloaded' | 'failed'>(
     'idle',
   )
   const receiptRef = useRef<HTMLDivElement>(null)
+  const setReceiptEl = (el: HTMLDivElement | null) => {
+    receiptRef.current = el
+    if (typeof forwardedReceiptRef === 'function') forwardedReceiptRef(el)
+    else if (forwardedReceiptRef) (forwardedReceiptRef as { current: HTMLDivElement | null }).current = el
+  }
   const staycation = impact.distanceKm === 0
   const legsKm = impact.distanceKm * (roundTrip ? 2 : 1)
   const seatFraction = staycation ? 1 : Math.round(1 / impact.seatShareOfAircraft)
@@ -158,7 +173,7 @@ export function Receipt({ from, to, cabin, roundTrip, impact, animate = true }: 
       <div className="print-window">
         <div className="print-paper">
           <div className={animate ? 'print-feed' : ''}>
-          <div className="receipt" ref={receiptRef}>
+          <div className="receipt" ref={setReceiptEl}>
             <div className="receipt-head">
               <div className="receipt-title">Flight Receipt</div>
               <div className="receipt-tag">per ticket · one seat&apos;s share of the flight</div>

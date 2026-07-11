@@ -5,8 +5,8 @@ import { FOOD_ITEM_IDS, FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 interface MeatFormProps {
   params: MeatParams
   onChange: (next: MeatParams) => void
-  showPrint: boolean
-  onPrint: () => void
+  showReveal: boolean
+  onReveal: () => void
 }
 
 const PERS: { id: MeatPer | ''; label: string }[] = [
@@ -16,7 +16,7 @@ const PERS: { id: MeatPer | ''; label: string }[] = [
   { id: 'month', label: 'Every month — bill for a year' },
 ]
 
-export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps) {
+export function MeatForm({ params, onChange, showReveal, onReveal }: MeatFormProps) {
   const set = (patch: Partial<MeatParams>) => onChange({ ...params, ...patch })
 
   const setFood = (food: FoodItemId) => {
@@ -34,7 +34,7 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
       className="flight-form"
       onSubmit={(e) => {
         e.preventDefault()
-        onPrint()
+        onReveal()
       }}
     >
       <header className="form-head">
@@ -129,9 +129,9 @@ export function MeatForm({ params, onChange, showPrint, onPrint }: MeatFormProps
         </fieldset>
       </div>
 
-      {showPrint && (
+      {showReveal && (
         <button type="submit" className="print-btn">
-          Print receipt
+          See how it compares
         </button>
       )}
     </form>

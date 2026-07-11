@@ -18,9 +18,9 @@ interface FlightFormProps {
   onTo: (a: Airport) => void
   onCabin: (c: Cabin) => void
   onRoundTrip: (rt: boolean) => void
-  showPrint: boolean
-  canPrint: boolean
-  onPrint: () => void
+  showReveal: boolean
+  canReveal: boolean
+  onReveal: () => void
 }
 
 export function FlightForm({
@@ -32,16 +32,16 @@ export function FlightForm({
   onTo,
   onCabin,
   onRoundTrip,
-  showPrint,
-  canPrint,
-  onPrint,
+  showReveal,
+  canReveal,
+  onReveal,
 }: FlightFormProps) {
   return (
     <form
       className="flight-form"
       onSubmit={(e) => {
         e.preventDefault()
-        if (canPrint) onPrint()
+        if (canReveal) onReveal()
       }}
     >
       <header className="form-head">
@@ -76,9 +76,9 @@ export function FlightForm({
           Round trip
         </label>
       </div>
-      {showPrint && (
-        <button type="submit" className="print-btn" disabled={!canPrint}>
-          Print receipt
+      {showReveal && (
+        <button type="submit" className="print-btn" disabled={!canReveal}>
+          See how it compares
         </button>
       )}
     </form>

@@ -18,23 +18,42 @@ function renderApp() {
 }
 
 describe('App', () => {
-  test('renders the receipt for a flight from the URL', () => {
+  test('reveals the comparison scale and receipt CTAs for a flight from the URL', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     renderApp()
 
-    expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('3.0 m²').length).toBeGreaterThan(0)
-    expect(screen.getByText('Contrail cirrus, expected')).toBeDefined()
+    expect(screen.getByText('The flight vs. everything else')).toBeDefined()
+    expect(screen.getByText('This flight')).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
+
+    const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
+    expect(openReceipt.getAttribute('href')).toBe('/are/planes/receipt/?from=JFK&to=CDG')
+    expect(openReceipt.getAttribute('target')).toBe('_blank')
+    expect(openReceipt.getAttribute('rel')).toBe('noreferrer')
+
+    expect(screen.getByRole('button', { name: /download image/i })).toBeDefined()
   })
 
-  test('same-airport route prints a staycation, not phantom kilograms', () => {
+  test('does not show the on-page printer receipt after reveal, but keeps a hidden copy for image download', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=CDG')
+    renderApp()
+
+    expect(screen.queryByRole('region', { name: /flight climate receipt/i })).toBeNull()
+    expect(
+      screen.getByRole('region', { name: /flight climate receipt/i, hidden: true }),
+    ).toBeDefined()
+  })
+
+  test('same-airport route reveals the comparison scale without phantom kilograms', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=JFK')
     renderApp()
 
-    expect(screen.getByText(/you’re already there/)).toBeDefined()
-    expect(screen.getByText(/NO CHARGE — ENJOY THE STAYCATION/)).toBeDefined()
-    expect(screen.getAllByText('0.0 t').length).toBeGreaterThan(0)
+    // Staycation: zero impact, so the subject row and pull-quote don't render.
+    expect(screen.queryByText('This flight')).toBeNull()
+    expect(screen.queryByText(/spends/)).toBeNull()
+
+    const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
+    expect(openReceipt.getAttribute('href')).toBe('/are/planes/receipt/?from=JFK&to=JFK')
   })
 
   test('comparison chart scales domain rows to the flight', () => {
@@ -93,12 +112,14 @@ describe('App', () => {
     expect(window.location.hash).toBe('#src-myclimate')
   })
 
-  test('without a route in the URL, hides the receipt until Print receipt is pressed', () => {
+  test('without a route in the URL, hides the comparison scale until See how it compares is pressed', () => {
     window.history.replaceState(null, '', '/')
     renderApp()
 
-    const printBtn = screen.getByRole('button', { name: 'Print receipt' }) as HTMLButtonElement
-    expect(printBtn.disabled).toBe(true)
+    const revealBtn = screen.getByRole('button', {
+      name: 'See how it compares',
+    }) as HTMLButtonElement
+    expect(revealBtn.disabled).toBe(true)
 
     const [fromInput, toInput] = screen.getAllByRole('combobox')
     fireEvent.change(fromInput, { target: { value: 'JFK' } })
@@ -108,11 +129,11 @@ describe('App', () => {
     fireEvent.keyDown(toInput, { key: 'ArrowDown' })
     fireEvent.keyDown(toInput, { key: 'Enter' })
 
-    expect(printBtn.disabled).toBe(false)
-    fireEvent.click(printBtn)
+    expect(revealBtn.disabled).toBe(false)
+    fireEvent.click(revealBtn)
 
-    expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: 'Print receipt' })).toBeNull()
+    expect(screen.getByText('The flight vs. everything else')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'See how it compares' })).toBeNull()
   })
 
   test('defaults to economy when the URL has no cabin', () => {

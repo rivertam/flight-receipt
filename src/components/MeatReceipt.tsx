@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode, type Ref } from 'react'
 import type { MeatImpact, MeatParams } from '../lib/meat'
 import { FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
 import { formatIce, formatTonnesSmart, formatYearsSpan } from '../lib/format'
@@ -11,6 +11,8 @@ import { ReceiptComparisons } from './ReceiptComparisons'
 interface MeatReceiptProps {
   params: MeatParams
   impact: MeatImpact
+  /** Exposes the `.receipt` node, e.g. for a leaf's hidden download-image copy. */
+  receiptRef?: Ref<HTMLDivElement>
 }
 
 const DOT_LEADER = '.'.repeat(80)
@@ -53,7 +55,7 @@ function formatKg(kg: number): string {
   return `${Math.round(kg)} kg`
 }
 
-export function MeatReceipt({ params, impact }: MeatReceiptProps) {
+export function MeatReceipt({ params, impact, receiptRef }: MeatReceiptProps) {
   const [copied, setCopied] = useState(false)
   const size = MEAT_SIZES[params.size]
   const food = FOOD_ITEMS[params.food]
@@ -85,7 +87,7 @@ export function MeatReceipt({ params, impact }: MeatReceiptProps) {
 
   return (
     <section className="section">
-      <div className="receipt" role="article">
+      <div className="receipt" role="article" ref={receiptRef}>
         <div className="receipt-head">
           <div className="receipt-title">Meat Receipt</div>
           <div className="receipt-route">

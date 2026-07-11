@@ -15,14 +15,30 @@ function renderMeatApp() {
 }
 
 describe('MeatApp', () => {
-  test('prints a default hamburger receipt from the URL', () => {
+  test('reveals the comparison scale and receipt CTAs for a default hamburger order', () => {
     window.history.replaceState(null, '', '/?type=hamburgers&n=1&bun=0')
     renderMeatApp()
 
-    expect(screen.getByText('Meat Receipt')).toBeDefined()
-    expect(screen.getAllByText(/beef patty/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Enteric methane/)).toBeDefined()
-    expect(screen.getAllByText(/3\.7 kg|3\.6 kg/).length).toBeGreaterThan(0)
+    expect(screen.getByText('This order vs. everything else')).toBeDefined()
+    expect(screen.getByText('This order')).toBeDefined()
+
+    const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
+    expect(openReceipt.getAttribute('href')).toBe(
+      '/is/meat/receipt/?type=hamburgers&bun=0',
+    )
+    expect(openReceipt.getAttribute('target')).toBe('_blank')
+    expect(openReceipt.getAttribute('rel')).toBe('noreferrer')
+
+    expect(screen.getByRole('button', { name: /download image/i })).toBeDefined()
+  })
+
+  test('hides the on-page meat receipt, but keeps a copy off-screen for image download', () => {
+    window.history.replaceState(null, '', '/?type=hamburgers&n=1&bun=0')
+    const { container } = renderMeatApp()
+
+    const receiptTitle = screen.getByText('Meat Receipt')
+    expect(receiptTitle.closest('.visually-hidden')).not.toBeNull()
+    expect(container.querySelectorAll('.receipt-title').length).toBe(1)
   })
 
   test('food dropdown lists beef and veggie patties', () => {
@@ -36,13 +52,14 @@ describe('MeatApp', () => {
     ])
   })
 
-  test('hides receipt until Print receipt without query', () => {
+  test('hides comparison scale until See how it compares is pressed without a query', () => {
     window.history.replaceState(null, '', '/')
     renderMeatApp()
 
-    expect(screen.queryByText('Meat Receipt')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Print receipt' }))
-    expect(screen.getByText('Meat Receipt')).toBeDefined()
+    expect(screen.queryByText('This order vs. everything else')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'See how it compares' }))
+    expect(screen.getByText('This order vs. everything else')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'See how it compares' })).toBeNull()
   })
 
   test('comparison chart does not restate beef hamburgers or average meals as food rows', () => {

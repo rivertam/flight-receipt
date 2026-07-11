@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ComparisonScale } from './components/ComparisonScale'
 import { MeatForm } from './components/MeatForm'
 import { MeatReceipt } from './components/MeatReceipt'
@@ -11,6 +11,8 @@ import {
   type MeatParams,
 } from './lib/meat'
 import { formatYearsSpan } from './lib/format'
+import { copyElementAsImage } from './lib/receipt-image'
+import { MEAT_RECEIPT_PATH } from './lib/site'
 
 function initialParams(): MeatParams {
   return parseMeatParams(new URLSearchParams(window.location.search))
@@ -20,6 +22,10 @@ export function MeatApp() {
   const [params, setParams] = useState<MeatParams>(initialParams)
   const [revealed, setRevealed] = useState(
     () => new URLSearchParams(window.location.search).has('n') || window.location.search.includes('type='),
+  )
+  const receiptRef = useRef<HTMLDivElement>(null)
+  const [imageState, setImageState] = useState<'idle' | 'busy' | 'copied' | 'downloaded' | 'failed'>(
+    'idle',
   )
 
   const impact = useMemo(
@@ -43,19 +49,40 @@ export function MeatApp() {
     window.history.replaceState(null, '', `${path}${window.location.hash}`)
   }, [revealed, params])
 
+  const receiptHref = `${MEAT_RECEIPT_PATH}?${meatParamsToSearch(params).toString()}`
+
+  async function downloadImage() {
+    const el = receiptRef.current
+    if (!el || imageState === 'busy') return
+    setImageState('busy')
+    try {
+      const outcome = await copyElementAsImage(el, `meat-receipt-${params.n}-${params.food}.png`)
+      setImageState(outcome)
+    } catch {
+      setImageState('failed')
+    }
+    setTimeout(() => setImageState('idle'), 2500)
+  }
+
+  const downloadLabel = {
+    idle: 'Download image',
+    busy: 'Preparing image…',
+    copied: 'Image copied',
+    downloaded: 'Image downloaded',
+    failed: 'Couldn’t download — sorry',
+  }[imageState]
+
   return (
     <div className="wrap">
       <MeatForm
         params={params}
         onChange={setParams}
-        showPrint={!revealed}
-        onPrint={() => setRevealed(true)}
+        showReveal={!revealed}
+        onReveal={() => setRevealed(true)}
       />
 
       {revealed && (
         <>
-          <MeatReceipt params={params} impact={impact} />
-
           {impact.kgCO2e > 0 && params.per && (
             <p className="pull-quote">
               Kept up for a year, this habit spends{' '}
@@ -84,6 +111,19 @@ export function MeatApp() {
             iceM2={impact.iceM2}
             showIce={impact.showIce}
           />
+
+          <div className="reveal-cta">
+            <a className="reveal-cta-link" href={receiptHref} target="_blank" rel="noreferrer">
+              Open receipt
+            </a>
+            <button type="button" className="reveal-cta-btn" onClick={downloadImage}>
+              {downloadLabel}
+            </button>
+          </div>
+
+          <div className="visually-hidden" aria-hidden="true">
+            <MeatReceipt params={params} impact={impact} receiptRef={receiptRef} />
+          </div>
         </>
       )}
 
