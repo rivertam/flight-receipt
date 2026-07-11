@@ -125,11 +125,33 @@ const FARM_METHANE_SHARE = 0.81
 const FEED_SHARE = 0.16
 const PACK_SHARE = 0.03
 
+/** Days in a display period. Month = 365/12 everywhere. */
+export const PERIOD_DAYS = {
+  day: 1,
+  week: 7,
+  month: 365 / 12,
+} as const
+
+export type ChartPeriod = keyof typeof PERIOD_DAYS
+
 function occasionsPerYear(per: MeatPer | null | undefined): number {
   if (!per) return 1
   if (per === 'day') return 365
-  if (per === 'week') return 52
+  if (per === 'week') return 365 / 7
   return 12
+}
+
+/**
+ * CO2e for one habit occurrence, scaled to the chart chip period.
+ * formPer is the form frequency; chipPeriod is the Day/Week/Month control.
+ */
+export function habitPeriodKg(
+  occasionKg: number,
+  formPer: MeatPer,
+  chipPeriod: ChartPeriod,
+): number {
+  const occasionsPerDay = occasionsPerYear(formPer) / 365
+  return occasionKg * occasionsPerDay * PERIOD_DAYS[chipPeriod]
 }
 
 export function burgerImpact(input: MeatInput): MeatImpact {

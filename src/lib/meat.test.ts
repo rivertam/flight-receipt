@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   ICE_OMIT_BELOW_M2,
   burgerImpact,
+  habitPeriodKg,
   parseMeatParams,
   MEAT_SIZES,
 } from './meat'
@@ -99,5 +100,19 @@ describe('parseMeatParams', () => {
     const p = parseMeatParams(new URLSearchParams('food=veggie-patty'))
     expect(p.food).toBe('veggie-patty')
     expect(p.patty).toBe('plant')
+  })
+})
+
+describe('habitPeriodKg', () => {
+  test('week habit + week chip equals one occasion', () => {
+    expect(habitPeriodKg(14.4, 'week', 'week')).toBeCloseTo(14.4, 5)
+  })
+
+  test('week habit + day chip is occasion / 7', () => {
+    expect(habitPeriodKg(14.4, 'week', 'day')).toBeCloseTo(14.4 / 7, 5)
+  })
+
+  test('day habit + month chip is occasion × (365/12)', () => {
+    expect(habitPeriodKg(3.7, 'day', 'month')).toBeCloseTo(3.7 * (365 / 12), 5)
   })
 })
