@@ -48,7 +48,7 @@ export function FlightForm({
         <p className="eyebrow">
           <a href="/">How bad…?</a> / planes
         </p>
-        <SiteHeadline blank="plane" />
+        <SiteHeadline blank="flight" />
       </header>
       <div className="route-fields">
         <AirportCombobox label="From" value={from} onChange={onFrom} />

@@ -13,14 +13,17 @@ Create these under **Rules → Redirect Rules** (301 Permanent). Preserve the qu
 
 ## 2. Flight aliases → /are/planes
 
+These are also shipped in `public/_redirects` (copied into `dist/` on build) so
+Pages picks them up without dashboard rules. Vite dev/preview use the same
+map via `src/lib/aliases.ts`.
+
 | From | To |
 |------|-----|
-| `/flights` | `/are/planes` |
-| `/flights/*` | `/are/planes/${1}` |
-| `/are/flights` | `/are/planes` |
-| `/are/flights/` | `/are/planes/` |
-| `/is/a-flight` | `/are/planes` |
-| `/is/a-plane` | `/are/planes` |
+| `/flights` | `/are/planes/` |
+| `/flights/*` | `/are/planes/:splat` |
+| `/are/flights` | `/are/planes/` |
+| `/is/a-flight` | `/are/planes/` |
+| `/is/a-plane` | `/are/planes/` |
 
 Preserve query (`?from=JFK&to=CDG` stays).
 

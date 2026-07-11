@@ -1,0 +1,12 @@
+# Cloudflare Pages static redirects (301). Keep in sync with src/lib/aliases.ts.
+/flights /are/planes/ 301
+/flights/ /are/planes/ 301
+/flights/* /are/planes/:splat 301
+/are/flights /are/planes/ 301
+/are/flights/ /are/planes/ 301
+/is/a-flight /are/planes/ 301
+/is/a-flight/ /are/planes/ 301
+/is/a-plane /are/planes/ 301
+/is/a-plane/ /are/planes/ 301
+/are/hamburgers /is/meat/?type=hamburgers 301
+/are/hamburgers/ /is/meat/?type=hamburgers 301

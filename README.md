@@ -30,8 +30,8 @@ dist/
 └── is/meat/             hamburger leaf     → /is/meat/
 ```
 
-Aliases (Cloudflare 301): `/flights`, `/are/flights`, `/is/a-flight`,
-`/is/a-plane` → `/are/planes`; `/are/hamburgers` → `/is/meat?type=hamburgers`.
+Aliases (dev + `public/_redirects`): `/flights`, `/are/flights`, `/is/a-flight`,
+`/is/a-plane` → `/are/planes/`; `/are/hamburgers` → `/is/meat/?type=hamburgers`.
 
 ## What's on the site
 

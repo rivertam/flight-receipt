@@ -13,7 +13,7 @@ export function HubApp() {
           meals, A/C, and ChatGPT without everything collapsing into “a year of…”.
         </p>
         <nav className="hub-nav" aria-label="Leaf tools">
-          <a href={PLANES_PATH}>How bad is a plane?</a>
+          <a href={PLANES_PATH}>How bad is a flight?</a>
           <a href={MEAT_PATH}>How bad is a burger?</a>
         </nav>
       </header>
