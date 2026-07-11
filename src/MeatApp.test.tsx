@@ -3,6 +3,8 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MeatApp } from './MeatApp'
 import { SourcesProvider } from './components/SourcesProvider'
+import { formatBarValue } from './lib/format'
+import { burgerImpact, habitPeriodKg, MEAT_SIZES, parseMeatParams } from './lib/meat'
 
 afterEach(cleanup)
 
@@ -12,6 +14,14 @@ function renderMeatApp() {
       <MeatApp />
     </SourcesProvider>,
   )
+}
+
+function subjectHabitKgText(): string {
+  const row = screen.getByText('This habit').closest('.effort-row')
+  if (!row) throw new Error('subject habit row not found')
+  const value = row.querySelector('.row-equals strong')?.textContent
+  if (!value) throw new Error('subject habit kg not found')
+  return value
 }
 
 describe('MeatApp', () => {
@@ -99,10 +109,28 @@ describe('MeatApp', () => {
 
   test('period chip day rescales subject kg but keeps per-day labels', () => {
     window.history.replaceState(null, '', '/?type=hamburgers&n=4&per=week&bun=0')
+    const params = parseMeatParams(new URLSearchParams('type=hamburgers&n=4&per=week&bun=0'))
+    const impact = burgerImpact({
+      n: params.n,
+      sizeG: MEAT_SIZES[params.size].grams,
+      patty: params.patty,
+      cheese: params.cheese,
+      bacon: params.bacon,
+      bun: params.bun,
+      per: params.per,
+    })
+    const weekKg = habitPeriodKg(impact.occasionKg, 'week', 'week')
+    const dayKg = habitPeriodKg(impact.occasionKg, 'week', 'day')
+
     renderMeatApp()
 
     const weekLabel = screen.getByText(/miles a day/i).textContent
+    expect(subjectHabitKgText()).toBe(formatBarValue(weekKg))
+
     fireEvent.click(screen.getByRole('button', { name: /^day$/i }))
+
     expect(screen.getByText(/miles a day/i).textContent).toBe(weekLabel)
+    expect(subjectHabitKgText()).toBe(formatBarValue(dayKg))
+    expect(weekKg / dayKg).toBeCloseTo(7, 5)
   })
 })

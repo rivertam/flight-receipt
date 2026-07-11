@@ -50,7 +50,10 @@ export function MeatApp() {
   }, [params.per])
 
   const frequency = Boolean(params.per)
-  const chartKg = frequency ? habitPeriodKg(impact.occasionKg, params.per!, chartPeriod) : impact.kgCO2e
+  const chartKg =
+    frequency && params.per != null
+      ? habitPeriodKg(impact.occasionKg, params.per, chartPeriod)
+      : impact.kgCO2e
 
   useEffect(() => {
     if (!revealed) return
