@@ -1,8 +1,15 @@
-import { pickDomainRows } from '../lib/comparison-scale'
+import { useState } from 'react'
+import {
+  DOMAIN_COLORS,
+  listMakeupChips,
+  pickDomainRows,
+  pickMakeupRow,
+} from '../lib/comparison-scale'
 import type { ComparisonMode } from '../lib/comparison-scale'
 import { formatBarValue } from '../lib/format'
 import type { ChartPeriod } from '../lib/meat'
 import { PERIOD_DAYS } from '../lib/meat'
+import type { SubjectSlice } from '../lib/paris-budget'
 import { Cite } from './Cite'
 import { IceCallout } from './IceCallout'
 import { TooltipLayer, useTooltip } from './Tooltip'
@@ -12,6 +19,7 @@ export interface ComparisonSubject {
   detail: string
   kg: number
   sourceIds?: string[]
+  slices?: SubjectSlice[]
 }
 
 interface ComparisonScaleProps {
@@ -49,18 +57,28 @@ export function ComparisonScale({
   showPeriodChip,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
+  const [makeupByDomain, setMakeupByDomain] = useState<Record<string, string | null>>({})
   const scale = scaleKg > 0 ? scaleKg : 1
+  const periodDays = period ? PERIOD_DAYS[period] : undefined
+  const chips = listMakeupChips()
   const rows = pickDomainRows(scale, {
     excludeUnitIds,
     mode,
-    periodDays: period ? PERIOD_DAYS[period] : undefined,
+    periodDays,
+  }).map((row) => {
+    const chipId = makeupByDomain[row.domain]
+    if (!chipId) return row
+    const chip = chips.find((c) => c.id === chipId)
+    if (!chip) return row
+    return pickMakeupRow(scale, chip, { mode, periodDays })
   })
   const subjectKg = subject?.kg ?? 0
+  const stacked = Boolean(subject?.slices && subject.slices.length > 0)
   const resolvedNote =
     note ??
     (mode === 'rate'
-      ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show'
-      : 'each row picks units that fit this scale — not everything forced to a year')
+      ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show — tap a chip to see what would make up for it'
+      : 'each row picks units that fit this scale — tap a chip to see what would make up for it')
 
   return (
     <section className="section">
@@ -69,21 +87,44 @@ export function ComparisonScale({
         <div className="chart-card">
           <div className="chart-card-head">
             <p className="toggle-note">{resolvedNote}</p>
-            {showPeriodChip && period && onPeriodChange && (
-              <div className="period-chip" role="group" aria-label="Comparison period">
-                {(['day', 'week', 'month'] as const).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={period === p ? 'period-chip-btn is-active' : 'period-chip-btn'}
-                    aria-pressed={period === p}
-                    onClick={() => onPeriodChange(p)}
-                  >
-                    {PERIOD_LABELS[p]}
-                  </button>
-                ))}
+            <div className="chart-card-controls">
+              {showPeriodChip && period && onPeriodChange && (
+                <div className="period-chip" role="group" aria-label="Comparison period">
+                  {(['day', 'week', 'month'] as const).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      className={period === p ? 'period-chip-btn is-active' : 'period-chip-btn'}
+                      aria-pressed={period === p}
+                      onClick={() => onPeriodChange(p)}
+                    >
+                      {PERIOD_LABELS[p]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="makeup-chip" role="group" aria-label="Make up for it">
+                {chips.map((c) => {
+                  const pressed = makeupByDomain[c.domain] === c.id
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={pressed ? 'makeup-chip-btn is-active' : 'makeup-chip-btn'}
+                      aria-pressed={pressed}
+                      onClick={() =>
+                        setMakeupByDomain((prev) => ({
+                          ...prev,
+                          [c.domain]: pressed ? null : c.id,
+                        }))
+                      }
+                    >
+                      {c.label}
+                    </button>
+                  )
+                })}
               </div>
-            )}
+            </div>
           </div>
 
           <div className="effort-rows">
@@ -101,12 +142,32 @@ export function ComparisonScale({
                   </span>
                   <div className="bar-cell">
                     <div className="bar-h-track">
-                      <div
-                        className="bar-seg"
-                        style={{ width: '100%', background: 'var(--cost)' }}
-                        onMouseEnter={(e) => show(e, `${formatBarValue(subjectKg)} CO2e`)}
-                        onMouseLeave={hide}
-                      />
+                      {stacked
+                        ? subject.slices!.map((slice) => (
+                            <div
+                              key={slice.id}
+                              className="bar-seg subject-slice"
+                              style={{
+                                width: `${(slice.kg / subjectKg) * 100}%`,
+                                background: slice.color,
+                              }}
+                              onMouseEnter={(e) =>
+                                show(
+                                  e,
+                                  `${slice.label}: ${formatBarValue(slice.kg)} — indicative share of a 2030 1.5 °C year`,
+                                )
+                              }
+                              onMouseLeave={hide}
+                            />
+                          ))
+                        : (
+                            <div
+                              className="bar-seg"
+                              style={{ width: '100%', background: 'var(--cost)' }}
+                              onMouseEnter={(e) => show(e, `${formatBarValue(subjectKg)} CO2e`)}
+                              onMouseLeave={hide}
+                            />
+                          )}
                     </div>
                   </div>
                   <span className="row-equals">
@@ -134,7 +195,10 @@ export function ComparisonScale({
                     <div className="bar-h-track">
                       <div
                         className="bar-seg"
-                        style={{ width: `${pct}%`, background: 'var(--ink)' }}
+                        style={{
+                          width: `${pct}%`,
+                          background: DOMAIN_COLORS[row.domain] ?? 'var(--ink)',
+                        }}
                         onMouseEnter={(e) =>
                           show(
                             e,

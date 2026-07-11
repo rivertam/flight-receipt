@@ -1284,6 +1284,14 @@ button:focus-visible {
   flex: 1;
 }
 
+.chart-card-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
 .period-chip {
   display: inline-flex;
   flex-shrink: 0;
@@ -1314,10 +1322,50 @@ button:focus-visible {
   color: var(--card);
 }
 
+.makeup-chip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  max-width: 22rem;
+}
+
+.makeup-chip-btn {
+  font: inherit;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+}
+
+.makeup-chip-btn:hover {
+  color: var(--ink);
+  border-color: var(--baseline);
+}
+
+.makeup-chip-btn.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
 @media (max-width: 560px) {
   .chart-card-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .chart-card-controls {
+    align-items: flex-start;
+  }
+
+  .makeup-chip {
+    justify-content: flex-start;
+    max-width: none;
   }
 }
 
