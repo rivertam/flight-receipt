@@ -69,7 +69,7 @@ export function AirportCombobox({ label, value, onChange }: AirportComboboxProps
           id={id}
           type="text"
           role="combobox"
-          placeholder="City or airport code"
+          placeholder={`${label} — city or code`}
           autoComplete="off"
           spellCheck={false}
           aria-expanded={open}
