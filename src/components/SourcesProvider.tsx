@@ -1,27 +1,22 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SOURCES } from '../lib/sources'
 import { Cite } from './Cite'
-
-interface SourcesContextValue {
-  openSources: (anchor?: string) => void
-  closeSources: () => void
-}
-
-const SourcesContext = createContext<SourcesContextValue | null>(null)
-
-export function useSourcesOptional(): SourcesContextValue | null {
-  return useContext(SourcesContext)
-}
+import { SourcesContext } from './sources-context'
 
 function anchorFromHash(hash: string): string | null {
   return hash.startsWith('#src-') ? hash.slice(5) : null
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export function SourcesProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const [focusAnchor, setFocusAnchor] = useState<string | null>(null)
+  const initialAnchor = typeof window === 'undefined' ? null : anchorFromHash(window.location.hash)
+  const [open, setOpen] = useState(() => initialAnchor !== null)
+  const [focusAnchor, setFocusAnchor] = useState<string | null>(() => initialAnchor)
   const lastFocused = useRef<HTMLElement | null>(null)
   const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
 
   function openSources(anchor?: string) {
     lastFocused.current = document.activeElement as HTMLElement | null
@@ -42,7 +37,6 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
         setOpen(true)
       }
     }
-    syncFromHash()
     window.addEventListener('hashchange', syncFromHash)
     return () => window.removeEventListener('hashchange', syncFromHash)
   }, [])
@@ -57,9 +51,43 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!open) return
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') closeSources()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
     }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        closeSources()
+        return
+      }
+      if (e.key !== 'Tab' || !drawerRef.current) return
+
+      const focusable = Array.from(
+        drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      )
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement as HTMLElement | null
+
+      if (e.shiftKey) {
+        if (active === first || !drawerRef.current.contains(active)) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !drawerRef.current.contains(active)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,7 +99,13 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
       {open && (
         <>
           <div className="sources-backdrop" onClick={closeSources} />
-          <div className="sources-drawer" role="dialog" aria-modal="true" aria-label="Sources">
+          <div
+            className="sources-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sources"
+            ref={drawerRef}
+          >
             <div className="sources-drawer-head">
               <h2>Check the math</h2>
               <button

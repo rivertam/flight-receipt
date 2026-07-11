@@ -52,7 +52,7 @@ export default function App() {
     params.set('to', route.to.iata)
     if (route.cabin !== 'economy') params.set('cabin', route.cabin)
     if (!route.roundTrip) params.set('oneway', '1')
-    window.history.replaceState(null, '', `?${params.toString()}`)
+    window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`)
     document.title = `${route.from.iata} ${route.roundTrip ? '⇄' : '→'} ${route.to.iata} · ${formatTonnes(impact.tonnesCO2e)} CO₂e — Flight Receipt`
   }, [revealed, state, impact])
 

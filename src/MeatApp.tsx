@@ -39,7 +39,8 @@ export function MeatApp() {
   useEffect(() => {
     if (!revealed) return
     const qs = meatParamsToSearch(params).toString()
-    window.history.replaceState(null, '', qs ? `?${qs}` : '?type=hamburgers')
+    const path = qs ? `?${qs}` : '?type=hamburgers'
+    window.history.replaceState(null, '', `${path}${window.location.hash}`)
   }, [revealed, params])
 
   return (

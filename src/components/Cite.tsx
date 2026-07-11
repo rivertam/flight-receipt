@@ -1,5 +1,5 @@
 import { SOURCES, sourceNumber } from '../lib/sources'
-import { useSourcesOptional } from './SourcesProvider'
+import { useSourcesOptional } from './sources-context'
 
 export function Cite({ id }: { id: string }) {
   const n = sourceNumber(id)

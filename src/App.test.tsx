@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 import { SourcesProvider } from './components/SourcesProvider'
 
+beforeEach(() => {
+  window.history.replaceState(null, '', '/')
+})
 afterEach(cleanup)
 
 function renderApp() {
@@ -76,6 +79,18 @@ describe('App', () => {
     const dialog = screen.getByRole('dialog', { name: /sources/i })
     expect(dialog).toBeDefined()
     expect(document.getElementById('src-myclimate')).toBeTruthy()
+  })
+
+  test('a #src- hash in the URL opens the drawer on load, and surviving app effects do not strip it', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=CDG#src-myclimate')
+    renderApp()
+
+    const dialog = screen.getByRole('dialog', { name: /sources/i })
+    expect(dialog).toBeDefined()
+    const card = document.getElementById('src-myclimate')
+    expect(card).toBeTruthy()
+    expect(card!.classList.contains('focused')).toBe(true)
+    expect(window.location.hash).toBe('#src-myclimate')
   })
 
   test('without a route in the URL, hides the receipt until Print receipt is pressed', () => {
