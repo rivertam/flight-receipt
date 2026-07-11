@@ -799,19 +799,20 @@ button:focus-visible {
 }
 
 .ice-callout {
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--hairline);
+  display: none;
 }
 
 .ice-callout p {
-  margin: 0 0 0.2rem;
-  font-size: 0.85rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .ice-callout .ice-figure {
-  margin: 0.45rem auto 0;
-  max-width: 26rem;
+  margin: 0.25rem auto 0;
+  max-width: 100%;
 }
 
 .ice-callout .ice-figure svg {
@@ -821,6 +822,30 @@ button:focus-visible {
 
 .ice-callout .ice-note {
   display: none;
+}
+
+.scale-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 820px) {
+  .scale-layout--ice {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 16.5rem);
+    align-items: start;
+    gap: 1.1rem;
+  }
+
+  .ice-callout {
+    display: block;
+    position: sticky;
+    top: 4.5rem; /* clear the docked form */
+    margin: 0;
+    padding: 0.85rem 0.75rem;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+  }
 }
 
 .ice-figure {

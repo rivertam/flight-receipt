@@ -39,74 +39,76 @@ export function ComparisonScale({
   return (
     <section className="section">
       <h2>{title}</h2>
-      <div className="chart-card">
-        <p className="toggle-note">{note}</p>
+      <div className={showIce ? 'scale-layout scale-layout--ice' : 'scale-layout'}>
+        <div className="chart-card">
+          <p className="toggle-note">{note}</p>
 
-        <div className="effort-rows">
-          {subject && subjectKg > 0 && (
-            <>
-              <div className="effort-row">
-                <span className="row-head">
-                  <strong>{subject.label}</strong>
-                  <span className="row-detail">
-                    {subject.detail}
-                    {subject.sourceIds?.map((id) => (
-                      <Cite key={id} id={id} />
-                    ))}
+          <div className="effort-rows">
+            {subject && subjectKg > 0 && (
+              <>
+                <div className="effort-row">
+                  <span className="row-head">
+                    <strong>{subject.label}</strong>
+                    <span className="row-detail">
+                      {subject.detail}
+                      {subject.sourceIds?.map((id) => (
+                        <Cite key={id} id={id} />
+                      ))}
+                    </span>
                   </span>
-                </span>
-                <div className="bar-cell">
-                  <div className="bar-h-track">
-                    <div
-                      className="bar-seg"
-                      style={{ width: '100%', background: 'var(--cost)' }}
-                      onMouseEnter={(e) => show(e, `${formatBarValue(subjectKg)} CO2e`)}
-                      onMouseLeave={hide}
-                    />
+                  <div className="bar-cell">
+                    <div className="bar-h-track">
+                      <div
+                        className="bar-seg"
+                        style={{ width: '100%', background: 'var(--cost)' }}
+                        onMouseEnter={(e) => show(e, `${formatBarValue(subjectKg)} CO2e`)}
+                        onMouseLeave={hide}
+                      />
+                    </div>
                   </div>
+                  <span className="row-equals">
+                    <strong>{formatBarValue(subjectKg)}</strong>
+                  </span>
                 </div>
-                <span className="row-equals">
-                  <strong>{formatBarValue(subjectKg)}</strong>
-                </span>
-              </div>
-              <hr className="flight-row-divider" />
-            </>
-          )}
+                <hr className="flight-row-divider" />
+              </>
+            )}
 
-          {rows.map((row) => {
-            const pct = Math.min(100, (row.barFillKg / scale) * 100)
-            return (
-              <div className="effort-row" key={row.id}>
-                <span className="row-head">
-                  {row.label}
-                  <span className="row-detail">
-                    {row.detail}{' '}
-                    {row.sourceIds.map((id) => (
-                      <Cite key={id} id={id} />
-                    ))}
+            {rows.map((row) => {
+              const pct = Math.min(100, (row.barFillKg / scale) * 100)
+              return (
+                <div className="effort-row" key={row.id}>
+                  <span className="row-head">
+                    {row.label}
+                    <span className="row-detail">
+                      {row.detail}{' '}
+                      {row.sourceIds.map((id) => (
+                        <Cite key={id} id={id} />
+                      ))}
+                    </span>
                   </span>
-                </span>
-                <div className="bar-cell">
-                  <div className="bar-h-track">
-                    <div
-                      className="bar-seg"
-                      style={{ width: `${pct}%`, background: 'var(--ink)' }}
-                      onMouseEnter={(e) =>
-                        show(
-                          e,
-                          `${formatBarValue(row.barFillKg)} — ${row.count} ${row.unitLabel}`,
-                        )
-                      }
-                      onMouseLeave={hide}
-                    />
+                  <div className="bar-cell">
+                    <div className="bar-h-track">
+                      <div
+                        className="bar-seg"
+                        style={{ width: `${pct}%`, background: 'var(--ink)' }}
+                        onMouseEnter={(e) =>
+                          show(
+                            e,
+                            `${formatBarValue(row.barFillKg)} — ${row.count} ${row.unitLabel}`,
+                          )
+                        }
+                        onMouseLeave={hide}
+                      />
+                    </div>
                   </div>
+                  <span className="row-equals">
+                    <strong>{formatBarValue(row.barFillKg)}</strong>
+                  </span>
                 </div>
-                <span className="row-equals">
-                  <strong>{formatBarValue(row.barFillKg)}</strong>
-                </span>
-              </div>
-            )
-          })}
+              )
+            })}
+          </div>
         </div>
         <IceCallout iceM2={iceM2 ?? 0} show={Boolean(showIce)} />
       </div>
