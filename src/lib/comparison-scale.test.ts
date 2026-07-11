@@ -19,6 +19,20 @@ describe('pickDomainRows', () => {
     expect(food.label.toLowerCase()).not.toMatch(/year of average-diet/)
   })
 
+  test('paris-year transport prefers tanks or coast drives over absurd mile counts', () => {
+    const rows = pickDomainRows(2500)
+    const transport = rows.find((r) => r.domain === 'transport')!
+    expect(transport.id).toMatch(/gas-tanks|coast-drives|gas-miles/)
+    expect(transport.label.toLowerCase()).not.toMatch(/average gas driving/)
+    expect(transport.count).toBeLessThan(200)
+  })
+
+  test('flight-scale transport still readable', () => {
+    const transport = pickDomainRows(2500).find((r) => r.domain === 'transport')!
+    expect(transport.barFillKg / 2500).toBeGreaterThan(0.2)
+    expect(transport.barFillKg / 2500).toBeLessThan(4)
+  })
+
   test('absolute mode never uses average-period ladders', () => {
     for (const kg of [3.7, 14.4, 2500, 8000]) {
       const rows = pickDomainRows(kg)
@@ -31,15 +45,6 @@ describe('pickDomainRows', () => {
         )
       }
     }
-  })
-
-  test('flight-scale transport row is gas miles', () => {
-    const rows = pickDomainRows(2500)
-    const transport = rows.find((r) => r.domain === 'transport')!
-    expect(transport.id).toBe('transport:gas-miles')
-    expect(transport.label.toLowerCase()).toMatch(/mile/)
-    expect(transport.barFillKg / 2500).toBeGreaterThan(0.2)
-    expect(transport.barFillKg / 2500).toBeLessThan(4)
   })
 
   test('hub default scale returns one row per domain', () => {

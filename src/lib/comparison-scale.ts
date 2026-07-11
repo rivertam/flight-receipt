@@ -28,6 +28,8 @@ export interface DomainUnit {
   labelForRate: (countPerDay: number) => string
   sourceIds: string[]
   detail?: string
+  /** When false, skip this unit in rate mode. Default true. */
+  rateOk?: boolean
 }
 
 export interface DomainRow {
@@ -88,7 +90,7 @@ function approxRate(n: number, singular: string, plural = `${singular}s`): strin
   return `${formatRateCount(n, singular, plural)} a day`
 }
 
-/** Transport: gas-car miles only (no average-period ladders). */
+/** Transport: concrete countable units (no average-period ladders). */
 function transportUnits(): DomainUnit[] {
   const gas = ACTIVITIES.find((a) => a.id === 'gas-car')!
   const mi = gas.kgPerUnit
@@ -101,6 +103,26 @@ function transportUnits(): DomainUnit[] {
       labelForRate: (n) => `Driving ${approxRate(n, 'mile')}`,
       sourceIds: gas.sourceIds,
       detail: gas.basis,
+    },
+    {
+      id: 'gas-tanks',
+      kgPerUnit: 12 * 8.9,
+      unitLabel: '12-gallon tanks of gasoline',
+      labelFor: (n) => `Burning ${approxUnits(n, 'tank of gas', 'tanks of gas')}`,
+      labelForRate: (n) => `Burning ${approxRate(n, 'tank of gas', 'tanks of gas')}`,
+      sourceIds: gas.sourceIds,
+      detail: 'EPA: ≈8.9 kg CO₂ per gallon; 12-gallon tank',
+      rateOk: false,
+    },
+    {
+      id: 'coast-drives',
+      kgPerUnit: 2790 * 0.4,
+      unitLabel: 'New York → L.A. drives in a gas car',
+      labelFor: (n) => `Driving NYC → LA ${approxUnits(n, 'time')}`,
+      labelForRate: (n) => `Driving NYC → LA ${approxRate(n, 'time')}`,
+      sourceIds: gas.sourceIds,
+      detail: '≈2,790 mi × EPA ≈400 g CO₂/mi',
+      rateOk: false,
     },
   ]
 }
@@ -176,6 +198,26 @@ function homeUnits(): DomainUnit[] {
       labelForRate: (n) => `${formatRateCount(n, 'hour')} of central A/C a day`,
       sourceIds: ac.sourceIds,
       detail: ac.basis,
+    },
+    {
+      id: 'hot-showers',
+      kgPerUnit: 1.7,
+      unitLabel: 'hot showers',
+      labelFor: (n) => `${approxUnits(n, 'hot shower')}`,
+      labelForRate: (n) => `${approxRate(n, 'hot shower')}`,
+      sourceIds: ac.sourceIds,
+      detail: '≈1.7 kg CO₂e per shower (existing site factor)',
+    },
+    {
+      id: 'ac-800h',
+      kgPerUnit: 800 * 1.1,
+      unitLabel: 'blocks of ≈800 central A/C hours',
+      labelFor: (n) =>
+        n === 1 ? '≈800 hours of central A/C' : `${approxUnits(n, 'block of ≈800 A/C hours', 'blocks of ≈800 A/C hours')}`,
+      labelForRate: (n) => `${formatRateCount(n, 'hour')} of central A/C a day`,
+      sourceIds: ac.sourceIds,
+      detail: '≈800 A/C hours × ≈1.1 kg/hour',
+      rateOk: false,
     },
   ]
 }
@@ -284,7 +326,9 @@ export function pickDomainRows(scaleKg: number, options: PickDomainRowsOptions =
       const rawPeriodDays = options.periodDays ?? 1
       const periodDays = rawPeriodDays > 0 ? rawPeriodDays : 1
       const dailyKg = scaleKg / periodDays
-      const { unit, countPerDay, dailyFillKg } = pickRateUnit(dailyKg, units)
+      const rateUnits = units.filter((u) => u.rateOk !== false)
+      if (rateUnits.length === 0) continue
+      const { unit, countPerDay, dailyFillKg } = pickRateUnit(dailyKg, rateUnits)
       rows.push({
         id: `${domain.id}:${unit.id}`,
         domain: domain.id,
