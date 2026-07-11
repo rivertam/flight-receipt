@@ -224,11 +224,14 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
                   <li>
                     The comparison chart sets one CO2e scale (this flight, this order, or the hub
                     default) as full bar width. Each domain — transport, food, home, habits —
-                    picks a unit and count so the bar stays readable (meals or weeks instead of
-                    always “a year of…”). Factors: gas car ≈0.40 kg/mi <Cite id="cars" />; EV
-                    ≈0.11 kg/mi <Cite id="ev" />; Scarborough meals <Cite id="diets" />; hamburger
-                    ≈3.6 kg US-typical <Cite id="meat" /> <Cite id="heller" />; A/C, bottles, soda,
-                    ChatGPT as cited below. Order-of-magnitude by design.
+                    picks a unit and count so the bar stays readable (miles or meals instead of
+                    always “a year of…”). When a habit has a frequency (e.g. burgers per week),
+                    rows switch to per-day rates and a Day/Week/Month chip sets how much of that
+                    rate the bar shows; the hub and one-off orders stay absolute counts. Factors:
+                    gas car ≈0.40 kg/mi <Cite id="cars" />; EV ≈0.11 kg/mi <Cite id="ev" />;
+                    Scarborough meals <Cite id="diets" />; hamburger ≈3.6 kg US-typical{' '}
+                    <Cite id="meat" /> <Cite id="heller" />; A/C, bottles, soda, ChatGPT as cited
+                    below. Order-of-magnitude by design.
                   </li>
                   <li>
                     AI queries: OpenAI puts the average ChatGPT query at ≈0.34 Wh — ≈0.13 g CO₂e
