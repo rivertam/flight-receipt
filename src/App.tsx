@@ -101,6 +101,8 @@ export default function App() {
               kg: impact.tonnesCO2e * 1000,
               sourceIds: ['myclimate', 'lee2021'],
             }}
+            iceM2={impact.iceM2}
+            showIce={impact.iceM2 >= 0.05}
           />
 
           <BudgetChart flightTonnes={impact.tonnesCO2e} cabinYears={cabinYears} />

@@ -81,6 +81,8 @@ export function MeatApp() {
               kg: impact.kgCO2e,
               sourceIds: ['meat', 'heller'],
             }}
+            iceM2={impact.iceM2}
+            showIce={impact.showIce}
           />
         </>
       )}

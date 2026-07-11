@@ -1,6 +1,7 @@
 import { pickDomainRows } from '../lib/comparison-scale'
 import { formatTonnesSmart } from '../lib/format'
 import { Cite } from './Cite'
+import { IceCallout } from './IceCallout'
 import { TooltipLayer, useTooltip } from './Tooltip'
 
 export interface ComparisonSubject {
@@ -17,6 +18,8 @@ interface ComparisonScaleProps {
   note?: string
   /** Hide comparison units that restate the subject (e.g. burgers on the meat leaf). */
   excludeUnitIds?: readonly string[]
+  iceM2?: number
+  showIce?: boolean
 }
 
 function formatBarValue(kg: number): string {
@@ -33,6 +36,8 @@ export function ComparisonScale({
   title = 'Compared to everything else',
   note = 'each row picks units that fit this scale — not everything forced to a year',
   excludeUnitIds,
+  iceM2,
+  showIce,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
   const scale = scaleKg > 0 ? scaleKg : 1
@@ -111,6 +116,7 @@ export function ComparisonScale({
             )
           })}
         </div>
+        <IceCallout iceM2={iceM2 ?? 0} show={Boolean(showIce)} />
       </div>
       <TooltipLayer tip={tip} />
     </section>
