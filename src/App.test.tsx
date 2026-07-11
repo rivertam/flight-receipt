@@ -48,7 +48,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=JFK')
     renderApp()
 
-    // Staycation: zero impact, so the subject row and pull-quote don't render.
+    // Staycation: zero impact, so the subject row doesn't render.
     expect(screen.queryByText('This flight')).toBeNull()
     expect(screen.queryByText(/spends/)).toBeNull()
 

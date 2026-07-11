@@ -10,7 +10,6 @@ import {
   parseMeatParams,
   type MeatParams,
 } from './lib/meat'
-import { formatYearsSpan } from './lib/format'
 import { copyElementAsImage } from './lib/receipt-image'
 import { MEAT_RECEIPT_PATH } from './lib/site'
 
@@ -81,18 +80,11 @@ export function MeatApp() {
         onChange={setParams}
         showReveal={!revealed}
         onReveal={() => setRevealed(true)}
+        docked={revealed}
       />
 
       {revealed && (
         <>
-          {impact.kgCO2e > 0 && params.per && (
-            <p className="pull-quote">
-              Kept up for a year, this habit spends{' '}
-              <span className="mark">≈{formatYearsSpan(impact.foodBudgetYears)} years</span> of a
-              2030 food-domain allowance (~0.775 t/yr) — every calendar year.
-            </p>
-          )}
-
           <ComparisonScale
             scaleKg={impact.kgCO2e}
             title={params.per ? 'One year of this habit vs. everything else' : 'This order vs. everything else'}

@@ -124,6 +124,82 @@ sup.cite + sup.cite::before {
   gap: 1rem;
 }
 
+/* Sticky condensed controls after reveal — stays editable while scrolling. */
+.form-dock {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  gap: 0.55rem;
+  padding: 0.65rem 0 0.75rem;
+  margin: 0 0 1rem;
+  background: color-mix(in srgb, var(--page) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--hairline);
+  box-shadow: 0 8px 18px rgba(72, 58, 32, 0.06);
+}
+
+.form-head--dock {
+  margin-bottom: 0;
+}
+
+.form-head--dock .eyebrow {
+  margin: 0;
+}
+
+.form-dock .route-fields {
+  gap: 0.55rem;
+}
+
+.form-dock .combobox input,
+.form-dock .qty-food input[type='number'],
+.form-dock .qty-food select {
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+}
+
+.form-dock .trip-options {
+  gap: 0.35rem 1rem;
+  font-size: 0.9rem;
+}
+
+.form-dock .field label {
+  margin-bottom: 0.15rem;
+  font-size: 0.72rem;
+}
+
+.meat-fields--dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  align-items: flex-start;
+}
+
+.meat-fields--dock > .qty-food {
+  flex: 1 1 12rem;
+}
+
+.meat-fields--dock > fieldset {
+  flex: 1 1 auto;
+  padding: 0.35rem 0.65rem;
+  margin: 0;
+}
+
+.meat-fields--dock legend {
+  font-size: 0.7rem;
+}
+
+.meat-fields--dock .chip {
+  margin: 0.1rem 0.55rem 0.1rem 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .form-dock {
+    padding-top: 0.5rem;
+  }
+}
+
+
 .route-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;

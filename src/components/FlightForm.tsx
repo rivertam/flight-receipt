@@ -21,6 +21,8 @@ interface FlightFormProps {
   showReveal: boolean
   canReveal: boolean
   onReveal: () => void
+  /** Sticky condensed bar after reveal — still fully editable. */
+  docked?: boolean
 }
 
 export function FlightForm({
@@ -35,20 +37,21 @@ export function FlightForm({
   showReveal,
   canReveal,
   onReveal,
+  docked = false,
 }: FlightFormProps) {
   return (
     <form
-      className="flight-form"
+      className={docked ? 'flight-form form-dock' : 'flight-form'}
       onSubmit={(e) => {
         e.preventDefault()
         if (canReveal) onReveal()
       }}
     >
-      <header className="form-head">
+      <header className={docked ? 'form-head form-head--dock' : 'form-head'}>
         <p className="eyebrow">
           <a href="/">How bad…?</a> / planes
         </p>
-        <SiteHeadline blank="flight" />
+        {!docked && <SiteHeadline blank="flight" />}
       </header>
       <div className="route-fields">
         <AirportCombobox label="From" value={from} onChange={onFrom} />

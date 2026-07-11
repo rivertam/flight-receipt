@@ -7,6 +7,8 @@ interface MeatFormProps {
   onChange: (next: MeatParams) => void
   showReveal: boolean
   onReveal: () => void
+  /** Sticky condensed bar after reveal — still fully editable. */
+  docked?: boolean
 }
 
 const PERS: { id: MeatPer | ''; label: string }[] = [
@@ -16,8 +18,16 @@ const PERS: { id: MeatPer | ''; label: string }[] = [
   { id: 'month', label: 'Every month — bill for a year' },
 ]
 
-export function MeatForm({ params, onChange, showReveal, onReveal }: MeatFormProps) {
+const PERS_DOCK: { id: MeatPer | ''; label: string }[] = [
+  { id: '', label: 'Once' },
+  { id: 'day', label: 'Daily' },
+  { id: 'week', label: 'Weekly' },
+  { id: 'month', label: 'Monthly' },
+]
+
+export function MeatForm({ params, onChange, showReveal, onReveal, docked = false }: MeatFormProps) {
   const set = (patch: Partial<MeatParams>) => onChange({ ...params, ...patch })
+  const pers = docked ? PERS_DOCK : PERS
 
   const setFood = (food: FoodItemId) => {
     const item = FOOD_ITEMS[food]
@@ -31,21 +41,25 @@ export function MeatForm({ params, onChange, showReveal, onReveal }: MeatFormPro
 
   return (
     <form
-      className="flight-form"
+      className={docked ? 'flight-form form-dock meat-form-dock' : 'flight-form'}
       onSubmit={(e) => {
         e.preventDefault()
         onReveal()
       }}
     >
-      <header className="form-head">
+      <header className={docked ? 'form-head form-head--dock' : 'form-head'}>
         <p className="eyebrow">
           <a href="/">How bad…?</a> / meat
         </p>
-        <SiteHeadline blank="burger" />
-        <p className="lede">Pick a food, get the itemized bill.</p>
+        {!docked && (
+          <>
+            <SiteHeadline blank="burger" />
+            <p className="lede">Pick a food, get the itemized bill.</p>
+          </>
+        )}
       </header>
 
-      <div className="route-fields meat-fields">
+      <div className={docked ? 'route-fields meat-fields meat-fields--dock' : 'route-fields meat-fields'}>
         <div className="qty-food" role="group" aria-label="How many of what">
           <input
             type="number"
@@ -70,7 +84,7 @@ export function MeatForm({ params, onChange, showReveal, onReveal }: MeatFormPro
 
         <fieldset>
           <legend>How often?</legend>
-          {PERS.map((p) => (
+          {pers.map((p) => (
             <label key={p.id || 'once'} className="chip">
               <input
                 type="radio"
@@ -93,7 +107,7 @@ export function MeatForm({ params, onChange, showReveal, onReveal }: MeatFormPro
                 checked={params.size === id}
                 onChange={() => set({ size: id })}
               />
-              {MEAT_SIZES[id].label}
+              {docked ? MEAT_SIZES[id].label.replace(/\s*\(.*/, '') : MEAT_SIZES[id].label}
             </label>
           ))}
         </fieldset>

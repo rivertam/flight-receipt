@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { findAirport, type Airport } from './lib/airports'
 import { flightImpact, type Cabin } from './lib/emissions'
-import { formatTonnes, formatYearsSpan } from './lib/format'
+import { formatTonnes } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
 import { ComparisonScale } from './components/ComparisonScale'
@@ -116,19 +116,11 @@ export default function App() {
         showReveal={!revealed}
         canReveal={route !== null}
         onReveal={() => setRevealed(true)}
+        docked={revealed}
       />
 
       {revealed && route && impact && cabinYears && (
         <>
-          {impact.tonnesCO2e > 0 && (
-            <p className="pull-quote">
-              That last line means this one {route.roundTrip ? 'trip' : 'flight'} spends{' '}
-              <span className="mark">≈{formatYearsSpan(impact.travelBudgetYears)} years</span>{' '}
-              of your travel allowance — the ≈0.43 t a year the 2030 target leaves for{' '}
-              <em>all</em> getting around. <a href="#allowance">the math ↓</a>
-            </p>
-          )}
-
           <ComparisonScale
             scaleKg={impact.tonnesCO2e * 1000}
             title="The flight vs. everything else"
