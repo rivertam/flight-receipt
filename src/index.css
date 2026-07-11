@@ -810,8 +810,8 @@ button:focus-visible {
 }
 
 .ice-callout .ice-figure {
-  margin: 0.35rem 0 0;
-  max-width: 11.5rem;
+  margin: 0.45rem 0 0;
+  max-width: 18rem;
 }
 
 .ice-callout .ice-figure svg {
