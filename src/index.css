@@ -434,6 +434,10 @@ button:focus-visible {
   animation: led-flicker 1s linear both;
 }
 
+.printer-led.no-animate {
+  animation: none;
+}
+
 @keyframes led-flicker {
   0% { opacity: 1; }
   12% { opacity: 0.15; }

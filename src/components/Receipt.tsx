@@ -29,6 +29,8 @@ interface ReceiptProps {
   cabin: Cabin
   roundTrip: boolean
   impact: FlightImpact
+  /** Set false to skip the print-feed animation, e.g. on a dedicated receipt page. */
+  animate?: boolean
 }
 
 const DOT_LEADER = '.'.repeat(80)
@@ -93,7 +95,7 @@ function flightLeafHref(from: Airport, to: Airport, cabin: Cabin, roundTrip: boo
   return `${PLANES_PATH}?${flightSearch(from, to, cabin, roundTrip).toString()}`
 }
 
-export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
+export function Receipt({ from, to, cabin, roundTrip, impact, animate = true }: ReceiptProps) {
   const [copied, setCopied] = useState(false)
   const [imageState, setImageState] = useState<'idle' | 'busy' | 'copied' | 'downloaded' | 'failed'>(
     'idle',
@@ -151,11 +153,11 @@ export function Receipt({ from, to, cabin, roundTrip, impact }: ReceiptProps) {
   return (
     <section className="printer" aria-label="Flight climate receipt">
       <div className="printer-slot">
-        <span className="printer-led" aria-hidden="true" />
+        <span className={`printer-led${animate ? '' : ' no-animate'}`} aria-hidden="true" />
       </div>
       <div className="print-window">
         <div className="print-paper">
-          <div className="print-feed">
+          <div className={animate ? 'print-feed' : ''}>
           <div className="receipt" ref={receiptRef}>
             <div className="receipt-head">
               <div className="receipt-title">Flight Receipt</div>

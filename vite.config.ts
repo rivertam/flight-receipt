@@ -37,6 +37,8 @@ export default defineConfig({
         hub: resolve(__dirname, 'index.html'),
         planes: resolve(__dirname, 'are/planes/index.html'),
         meat: resolve(__dirname, 'is/meat/index.html'),
+        planesReceipt: resolve(__dirname, 'are/planes/receipt/index.html'),
+        meatReceipt: resolve(__dirname, 'is/meat/receipt/index.html'),
       },
     },
   },
