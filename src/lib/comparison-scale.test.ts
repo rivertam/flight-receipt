@@ -44,4 +44,34 @@ describe('pickDomainRows', () => {
     expect(food.id).toBe('food:vegan-meals')
     expect(food.label.toLowerCase()).toMatch(/vegan meal/)
   })
+
+  test('rate mode labels are per day and fill matches period scale', () => {
+    const scaleKg = 14.4 // one week of a weekly habit
+    const periodDays = 7
+    const rows = pickDomainRows(scaleKg, { mode: 'rate', periodDays })
+    const transport = rows.find((r) => r.domain === 'transport')!
+    expect(transport.label.toLowerCase()).toMatch(/a day/)
+    expect(transport.label.toLowerCase()).toMatch(/mile/)
+    expect(transport.barFillKg / scaleKg).toBeGreaterThan(0.2)
+    expect(transport.barFillKg / scaleKg).toBeLessThan(4)
+  })
+
+  test('rate mode per-day labels stable when only periodDays changes with proportional scale', () => {
+    const week = pickDomainRows(14.4, { mode: 'rate', periodDays: 7 })
+    const day = pickDomainRows(14.4 / 7, { mode: 'rate', periodDays: 1 })
+    expect(week.find((r) => r.domain === 'transport')!.label).toBe(
+      day.find((r) => r.domain === 'transport')!.label,
+    )
+  })
+
+  test('rate mode respects excludeUnitIds', () => {
+    const rows = pickDomainRows(14.4, {
+      mode: 'rate',
+      periodDays: 7,
+      excludeUnitIds: ['burgers', 'avg-meals'],
+    })
+    const food = rows.find((r) => r.domain === 'food')!
+    expect(food.id).not.toMatch(/burgers|avg-meals/)
+    expect(food.label.toLowerCase()).toMatch(/a day/)
+  })
 })

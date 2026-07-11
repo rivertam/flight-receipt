@@ -4,7 +4,9 @@
  */
 
 import { ACTIVITIES } from './reference-data'
-import { roundCount } from './format'
+import { roundCount, roundRateCount } from './format'
+
+export type ComparisonMode = 'absolute' | 'rate'
 
 export interface DomainUnit {
   id: string
@@ -14,6 +16,8 @@ export interface DomainUnit {
   unitLabel: string
   /** row title when count is applied */
   labelFor: (count: number) => string
+  /** row title for a per-day rate (mode === 'rate') */
+  labelForRate: (countPerDay: number) => string
   sourceIds: string[]
   detail?: string
 }
@@ -38,6 +42,7 @@ interface DomainDef {
 function activityUnit(
   id: string,
   labelFor: (count: number) => string,
+  labelForRate: (countPerDay: number) => string,
   detail?: string,
 ): DomainUnit {
   const a = ACTIVITIES.find((x) => x.id === id)!
@@ -46,6 +51,7 @@ function activityUnit(
     kgPerUnit: a.kgPerUnit,
     unitLabel: a.unitLabel,
     labelFor,
+    labelForRate,
     sourceIds: a.sourceIds,
     detail: detail ?? a.basis,
   }
@@ -54,6 +60,20 @@ function activityUnit(
 /** ≈1 week / ≈3 weeks — keep the ≈, pluralize the unit noun. */
 function approxUnits(n: number, singular: string, plural = `${singular}s`): string {
   return n === 1 ? `≈1 ${singular}` : `≈${n} ${plural}`
+}
+
+/** Formats an already-daily count as "≈5 miles" / "≈0.6 miles", pluralizing the noun. */
+function formatRateCount(n: number, singular: string, plural = `${singular}s`): string {
+  const count = roundRateCount(n)
+  const formatted =
+    count >= 10 ? String(roundCount(count)) : Number.isInteger(count) ? String(count) : count.toFixed(1)
+  const noun = count === 1 ? singular : plural
+  return `≈${formatted} ${noun}`
+}
+
+/** ≈5 miles a day / ≈0.6 miles a day — always a per-day rate. */
+function approxRate(n: number, singular: string, plural = `${singular}s`): string {
+  return `${formatRateCount(n, singular, plural)} a day`
 }
 
 /** Transport: gas-car miles only (no average-period ladders). */
@@ -66,6 +86,7 @@ function transportUnits(): DomainUnit[] {
       kgPerUnit: mi,
       unitLabel: 'miles in a gas car',
       labelFor: (n) => `Driving ${approxUnits(n, 'gas-car mile')}`,
+      labelForRate: (n) => `Driving ${approxRate(n, 'mile')}`,
       sourceIds: gas.sourceIds,
       detail: gas.basis,
     },
@@ -82,6 +103,7 @@ function foodUnits(): DomainUnit[] {
       kgPerUnit: burgerKg,
       unitLabel: 'quarter-pound hamburgers',
       labelFor: (n) => `${approxUnits(n, 'quarter-pound hamburger')}`,
+      labelForRate: (n) => `${approxRate(n, 'quarter-pound hamburger')}`,
       sourceIds: ['meat'],
       detail: '≈3.6 kg CO2e each, US-typical beef intensity',
     },
@@ -90,6 +112,7 @@ function foodUnits(): DomainUnit[] {
       kgPerUnit: vegan.kgPerUnit,
       unitLabel: 'vegan meals',
       labelFor: (n) => `${approxUnits(n, 'vegan meal')}`,
+      labelForRate: (n) => `${approxRate(n, 'vegan meal')}`,
       sourceIds: vegan.sourceIds,
       detail: vegan.basis,
     },
@@ -98,6 +121,7 @@ function foodUnits(): DomainUnit[] {
       kgPerUnit: avg.kgPerUnit,
       unitLabel: 'average-diet meals',
       labelFor: (n) => `${approxUnits(n, 'average-diet meal')}`,
+      labelForRate: (n) => `${approxRate(n, 'average-diet meal')}`,
       sourceIds: avg.sourceIds,
       detail: avg.basis,
     },
@@ -106,10 +130,26 @@ function foodUnits(): DomainUnit[] {
 
 function habitUnits(): DomainUnit[] {
   return [
-    activityUnit('chatgpt', (n) => `${approxUnits(n, 'ChatGPT query', 'ChatGPT queries')}`),
-    activityUnit('straw', (n) => `${approxUnits(n, 'plastic straw')}`),
-    activityUnit('soda', (n) => `${approxUnits(n, 'can of Diet Coke', 'cans of Diet Coke')}`),
-    activityUnit('bottle', (n) => `${approxUnits(n, 'plastic water bottle')}`),
+    activityUnit(
+      'chatgpt',
+      (n) => `${approxUnits(n, 'ChatGPT query', 'ChatGPT queries')}`,
+      (n) => `${approxRate(n, 'ChatGPT query', 'ChatGPT queries')}`,
+    ),
+    activityUnit(
+      'straw',
+      (n) => `${approxUnits(n, 'plastic straw')}`,
+      (n) => `${approxRate(n, 'plastic straw')}`,
+    ),
+    activityUnit(
+      'soda',
+      (n) => `${approxUnits(n, 'can of Diet Coke', 'cans of Diet Coke')}`,
+      (n) => `${approxRate(n, 'can of Diet Coke', 'cans of Diet Coke')}`,
+    ),
+    activityUnit(
+      'bottle',
+      (n) => `${approxUnits(n, 'plastic water bottle')}`,
+      (n) => `${approxRate(n, 'plastic water bottle')}`,
+    ),
   ]
 }
 
@@ -121,6 +161,7 @@ function homeUnits(): DomainUnit[] {
       kgPerUnit: ac.kgPerUnit,
       unitLabel: 'hours of central A/C',
       labelFor: (n) => `${approxUnits(n, 'hour')} of central A/C`,
+      labelForRate: (n) => `${formatRateCount(n, 'hour')} of central A/C a day`,
       sourceIds: ac.sourceIds,
       detail: ac.basis,
     },
@@ -169,18 +210,81 @@ function pickUnit(scaleKg: number, units: DomainUnit[]): { unit: DomainUnit; cou
   return best ?? { unit: units[0]!, count: 1, fillKg: units[0]!.kgPerUnit }
 }
 
+/**
+ * Mirrors pickUnit but scores against a daily rate: counts below 1/day are
+ * allowed (no Math.max(1, ...)) and rounding uses roundRateCount.
+ */
+function pickRateUnit(
+  dailyKg: number,
+  units: DomainUnit[],
+): { unit: DomainUnit; countPerDay: number; dailyFillKg: number } {
+  if (!(dailyKg > 0)) {
+    const unit = units[0]!
+    return { unit, countPerDay: 0, dailyFillKg: 0 }
+  }
+
+  let best: {
+    unit: DomainUnit
+    countPerDay: number
+    dailyFillKg: number
+    score: number
+  } | null = null
+
+  for (const unit of units) {
+    if (!(unit.kgPerUnit > 0)) continue
+    const raw = dailyKg / unit.kgPerUnit
+    const countPerDay = roundRateCount(raw)
+    const dailyFillKg = countPerDay * unit.kgPerUnit
+    const ratio = dailyFillKg / dailyKg
+    const inBand = ratio >= MIN_RATIO && ratio <= MAX_RATIO
+    const countOk = raw >= MIN_COUNT && raw <= MAX_COUNT * 1.5
+    const score =
+      (inBand ? 0 : 100) +
+      (countOk ? 0 : 20) +
+      Math.abs(Math.log(ratio)) +
+      Math.abs(Math.log(Math.max(raw, 0.01) / 2)) * 0.1
+
+    if (!best || score < best.score) best = { unit, countPerDay, dailyFillKg, score }
+  }
+
+  return best ?? { unit: units[0]!, countPerDay: 0, dailyFillKg: 0 }
+}
+
 export interface PickDomainRowsOptions {
   /** Unit ids to skip (e.g. hide burgers when the subject is already hamburgers). */
   excludeUnitIds?: readonly string[]
+  /** 'absolute' (default) picks a one-off count; 'rate' picks a per-day rate. */
+  mode?: ComparisonMode
+  /** Days in the bar period; used to convert scaleKg to a daily rate when mode === 'rate'. */
+  periodDays?: number
 }
 
 export function pickDomainRows(scaleKg: number, options: PickDomainRowsOptions = {}): DomainRow[] {
   const excluded = new Set(options.excludeUnitIds ?? [])
+  const mode = options.mode ?? 'absolute'
   const rows: DomainRow[] = []
 
   for (const domain of DOMAINS) {
     const units = domain.units.filter((u) => !excluded.has(u.id))
     if (units.length === 0) continue
+
+    if (mode === 'rate') {
+      const periodDays = options.periodDays ?? 1
+      const dailyKg = scaleKg / periodDays
+      const { unit, countPerDay, dailyFillKg } = pickRateUnit(dailyKg, units)
+      rows.push({
+        id: `${domain.id}:${unit.id}`,
+        domain: domain.id,
+        label: unit.labelForRate(countPerDay),
+        detail: unit.detail ?? unit.unitLabel,
+        barFillKg: dailyFillKg * periodDays,
+        count: countPerDay,
+        unitLabel: unit.unitLabel,
+        sourceIds: unit.sourceIds,
+      })
+      continue
+    }
+
     const { unit, count, fillKg } = pickUnit(scaleKg, units)
     rows.push({
       id: `${domain.id}:${unit.id}`,

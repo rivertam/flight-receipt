@@ -50,6 +50,17 @@ export function formatCount(n: number): string {
   return number.format(roundCount(n))
 }
 
+/** Like roundCount but allows values below 1 (e.g. 0.6 miles/day). */
+export function roundRateCount(n: number): number {
+  if (!(n > 0)) return 0
+  if (n < 1) {
+    const rounded = Math.round(n * 10) / 10
+    return rounded > 0 ? rounded : Math.round(n * 100) / 100
+  }
+  if (n < 10) return Math.round(n * 10) / 10
+  return roundCount(n)
+}
+
 export function formatWhole(n: number): string {
   return number.format(Math.round(n))
 }
