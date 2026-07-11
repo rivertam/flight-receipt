@@ -56,7 +56,9 @@ export function MeatApp() {
     if (!el || imageState === 'busy') return
     setImageState('busy')
     try {
-      const outcome = await copyElementAsImage(el, `meat-receipt-${params.n}-${params.food}.png`)
+      const outcome = await copyElementAsImage(el, `meat-receipt-${params.n}-${params.food}.png`, {
+        omit: ['.receipt-actions'],
+      })
       setImageState(outcome)
     } catch {
       setImageState('failed')
