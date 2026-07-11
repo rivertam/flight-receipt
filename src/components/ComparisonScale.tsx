@@ -1,5 +1,8 @@
 import { pickDomainRows } from '../lib/comparison-scale'
+import type { ComparisonMode } from '../lib/comparison-scale'
 import { formatBarValue } from '../lib/format'
+import type { ChartPeriod } from '../lib/meat'
+import { PERIOD_DAYS } from '../lib/meat'
 import { Cite } from './Cite'
 import { IceCallout } from './IceCallout'
 import { TooltipLayer, useTooltip } from './Tooltip'
@@ -20,28 +23,68 @@ interface ComparisonScaleProps {
   excludeUnitIds?: readonly string[]
   iceM2?: number
   showIce?: boolean
+  mode?: ComparisonMode
+  period?: ChartPeriod
+  onPeriodChange?: (period: ChartPeriod) => void
+  showPeriodChip?: boolean
+}
+
+const PERIOD_LABELS: Record<ChartPeriod, string> = {
+  day: 'Day',
+  week: 'Week',
+  month: 'Month',
 }
 
 export function ComparisonScale({
   scaleKg,
   subject,
   title = 'Compared to everything else',
-  note = 'each row picks units that fit this scale — not everything forced to a year',
+  note,
   excludeUnitIds,
   iceM2,
   showIce,
+  mode = 'absolute',
+  period,
+  onPeriodChange,
+  showPeriodChip,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
   const scale = scaleKg > 0 ? scaleKg : 1
-  const rows = pickDomainRows(scale, { excludeUnitIds })
+  const rows = pickDomainRows(scale, {
+    excludeUnitIds,
+    mode,
+    periodDays: period ? PERIOD_DAYS[period] : undefined,
+  })
   const subjectKg = subject?.kg ?? 0
+  const resolvedNote =
+    note ??
+    (mode === 'rate'
+      ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show'
+      : 'each row picks units that fit this scale — not everything forced to a year')
 
   return (
     <section className="section">
       <h2>{title}</h2>
       <div className={showIce ? 'scale-layout scale-layout--ice' : 'scale-layout'}>
         <div className="chart-card">
-          <p className="toggle-note">{note}</p>
+          <div className="chart-card-head">
+            <p className="toggle-note">{resolvedNote}</p>
+            {showPeriodChip && period && onPeriodChange && (
+              <div className="period-chip" role="group" aria-label="Comparison period">
+                {(['day', 'week', 'month'] as const).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={period === p ? 'period-chip-btn is-active' : 'period-chip-btn'}
+                    aria-pressed={period === p}
+                    onClick={() => onPeriodChange(p)}
+                  >
+                    {PERIOD_LABELS[p]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <div className="effort-rows">
             {subject && subjectKg > 0 && (
@@ -95,7 +138,9 @@ export function ComparisonScale({
                         onMouseEnter={(e) =>
                           show(
                             e,
-                            `${formatBarValue(row.barFillKg)} — ${row.count} ${row.unitLabel}`,
+                            mode === 'rate'
+                              ? `${formatBarValue(row.barFillKg)} — ${row.count} ${row.unitLabel} a day`
+                              : `${formatBarValue(row.barFillKg)} — ${row.count} ${row.unitLabel}`,
                           )
                         }
                         onMouseLeave={hide}
