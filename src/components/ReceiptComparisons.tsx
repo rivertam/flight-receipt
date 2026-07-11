@@ -1,10 +1,13 @@
 import { pickDomainRows } from '../lib/comparison-scale'
+import type { ComparisonMode } from '../lib/comparison-scale'
 import { formatBarValue } from '../lib/format'
 
 interface ReceiptComparisonsProps {
   scaleKg: number
   leafHref: string
   excludeUnitIds?: readonly string[]
+  mode?: ComparisonMode
+  periodDays?: number
 }
 
 const DOT_LEADER = '.'.repeat(80)
@@ -14,9 +17,15 @@ const DOT_LEADER = '.'.repeat(80)
  * full-richness comparison rows as `ComparisonScale`, so a printed/downloaded
  * receipt still carries the "compared to everything else" payoff.
  */
-export function ReceiptComparisons({ scaleKg, leafHref, excludeUnitIds }: ReceiptComparisonsProps) {
+export function ReceiptComparisons({
+  scaleKg,
+  leafHref,
+  excludeUnitIds,
+  mode,
+  periodDays,
+}: ReceiptComparisonsProps) {
   const scale = scaleKg > 0 ? scaleKg : 1
-  const rows = pickDomainRows(scale, { excludeUnitIds })
+  const rows = pickDomainRows(scale, { excludeUnitIds, mode, periodDays })
 
   return (
     <div className="receipt-coupon">

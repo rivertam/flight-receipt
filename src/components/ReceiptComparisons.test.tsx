@@ -34,4 +34,18 @@ describe('ReceiptComparisons', () => {
     expect(labels.some((l) => l.includes('hamburger'))).toBe(false)
     expect(labels.some((l) => l.includes('average-diet'))).toBe(false)
   })
+
+  test('frequency coupon rows use per-day labels', () => {
+    render(
+      <ReceiptComparisons
+        scaleKg={14.4}
+        leafHref="/is/meat/"
+        mode="rate"
+        periodDays={7}
+        excludeUnitIds={['burgers', 'avg-meals']}
+      />,
+    )
+    const labels = screen.getAllByText(/a day/i)
+    expect(labels.length).toBeGreaterThan(0)
+  })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react'
 import type { MeatImpact, MeatParams } from '../lib/meat'
-import { FOOD_ITEMS, MEAT_SIZES } from '../lib/meat'
+import { FOOD_ITEMS, MEAT_SIZES, PERIOD_DAYS, habitPeriodKg } from '../lib/meat'
 import { formatIce, formatTonnesSmart, formatYearsSpan } from '../lib/format'
 import { meatShareUrl, MEAT_PATH } from '../lib/site'
 import { meatParamsToSearch } from '../lib/meat'
@@ -84,6 +84,8 @@ export function MeatReceipt({ params, impact, receiptRef }: MeatReceiptProps) {
 
   const leafHref = `${MEAT_PATH}?${meatParamsToSearch(params).toString()}`
   const excludeUnitIds = params.patty === 'beef' ? ['burgers', 'avg-meals'] : undefined
+  const couponKg = params.per ? habitPeriodKg(impact.occasionKg, params.per, params.per) : impact.kgCO2e
+  const periodDays = params.per ? PERIOD_DAYS[params.per] : undefined
 
   return (
     <section className="section">
@@ -170,7 +172,13 @@ export function MeatReceipt({ params, impact, receiptRef }: MeatReceiptProps) {
           </button>
         </div>
 
-        <ReceiptComparisons scaleKg={impact.kgCO2e} leafHref={leafHref} excludeUnitIds={excludeUnitIds} />
+        <ReceiptComparisons
+          scaleKg={couponKg}
+          leafHref={leafHref}
+          excludeUnitIds={excludeUnitIds}
+          mode={params.per ? 'rate' : undefined}
+          periodDays={periodDays}
+        />
       </div>
     </section>
   )

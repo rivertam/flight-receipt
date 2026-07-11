@@ -24,6 +24,11 @@ function subjectHabitKgText(): string {
   return value
 }
 
+/** Matches text in the visible comparison scale, skipping the off-screen receipt coupon copy. */
+function visibleTextMatches(pattern: RegExp): HTMLElement[] {
+  return screen.getAllByText(pattern).filter((el) => !el.closest('.visually-hidden'))
+}
+
 describe('MeatApp', () => {
   test('reveals the comparison scale and receipt CTAs for a default hamburger order', () => {
     window.history.replaceState(null, '', '/?type=hamburgers&n=1&bun=0')
@@ -102,7 +107,7 @@ describe('MeatApp', () => {
 
     expect(screen.getByRole('group', { name: /comparison period/i })).toBeDefined()
     expect(screen.getByRole('button', { name: /^week$/i }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByText(/miles a day/i)).toBeDefined()
+    expect(visibleTextMatches(/miles a day/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/months of average gas driving/i)).toBeNull()
     expect(screen.getByText(/this habit vs/i)).toBeDefined()
   })
@@ -124,12 +129,12 @@ describe('MeatApp', () => {
 
     renderMeatApp()
 
-    const weekLabel = screen.getByText(/miles a day/i).textContent
+    const weekLabel = visibleTextMatches(/miles a day/i)[0]?.textContent
     expect(subjectHabitKgText()).toBe(formatBarValue(weekKg))
 
     fireEvent.click(screen.getByRole('button', { name: /^day$/i }))
 
-    expect(screen.getByText(/miles a day/i).textContent).toBe(weekLabel)
+    expect(visibleTextMatches(/miles a day/i)[0]?.textContent).toBe(weekLabel)
     expect(subjectHabitKgText()).toBe(formatBarValue(dayKg))
     expect(weekKg / dayKg).toBeCloseTo(7, 5)
   })
