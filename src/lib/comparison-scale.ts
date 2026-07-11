@@ -28,6 +28,10 @@ export interface DomainRow {
   label: string
   detail: string
   barFillKg: number
+  /**
+   * Units picked for the row label. In absolute mode this is the total count
+   * (e.g. 40 miles). In rate mode this is the per-day rate (e.g. 5 miles/day).
+   */
   count: number
   unitLabel: string
   sourceIds: string[]
@@ -269,7 +273,8 @@ export function pickDomainRows(scaleKg: number, options: PickDomainRowsOptions =
     if (units.length === 0) continue
 
     if (mode === 'rate') {
-      const periodDays = options.periodDays ?? 1
+      const rawPeriodDays = options.periodDays ?? 1
+      const periodDays = rawPeriodDays > 0 ? rawPeriodDays : 1
       const dailyKg = scaleKg / periodDays
       const { unit, countPerDay, dailyFillKg } = pickRateUnit(dailyKg, units)
       rows.push({
