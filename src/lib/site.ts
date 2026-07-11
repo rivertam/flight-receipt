@@ -8,8 +8,8 @@ export const MEAT_PATH = '/is/meat/'
 export const PLANES_RECEIPT_PATH = '/are/planes/receipt/'
 export const MEAT_RECEIPT_PATH = '/is/meat/receipt/'
 
-/** Default chart scale on the hub: one US quarter-pound beef patty (kg CO2e). */
-export const HUB_DEFAULT_SCALE_KG = 3.7
+/** Default chart scale on the hub: 2030 Paris-aligned personal year (kg CO2e). */
+export const HUB_DEFAULT_SCALE_KG = 2500
 
 function withQuery(path: string, query: URLSearchParams | string): string {
   const qs = (typeof query === 'string' ? query : query.toString()).replace(/^\?/, '')

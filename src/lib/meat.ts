@@ -16,7 +16,7 @@ import { ICE_M2_PER_TONNE } from './emissions'
 export const ICE_OMIT_BELOW_M2 = 0.5
 
 /** 2030 food-domain indicative budget, tonnes CO2e / person / year. */
-export const FOOD_BUDGET_TONNES_PER_YEAR = 0.775
+export const FOOD_BUDGET_TONNES_PER_YEAR = 0.725
 
 export const BEEF_KG_PER_KG = 32.7
 export const PLANT_KG_PER_KG = 0.4 / 0.113 // Beyond-style ~0.4 kg per 113 g
