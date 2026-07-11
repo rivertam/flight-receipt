@@ -10,6 +10,10 @@
   --save: #2a78d6;
   --save-soft: #86b6ef;
   --focus: #2a78d6;
+  --domain-transport: #2a78d6;
+  --domain-food: #5a7a4a;
+  --domain-home: #b07900;
+  --domain-habits: #a63d2f;
   --sans: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   color-scheme: light;

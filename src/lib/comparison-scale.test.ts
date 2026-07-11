@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { pickDomainRows } from './comparison-scale'
+import { DOMAIN_COLORS, pickDomainRows } from './comparison-scale'
+
+describe('DOMAIN_COLORS', () => {
+  test('each domain has a distinct color token', () => {
+    expect(DOMAIN_COLORS.transport).toContain('domain')
+    expect(DOMAIN_COLORS.food).not.toBe(DOMAIN_COLORS.transport)
+    expect(DOMAIN_COLORS.home).not.toBe(DOMAIN_COLORS.food)
+    expect(DOMAIN_COLORS.habits).not.toBe(DOMAIN_COLORS.home)
+  })
+})
 
 describe('pickDomainRows', () => {
   test('burger-scale food row uses meals or burgers not a year of eating', () => {

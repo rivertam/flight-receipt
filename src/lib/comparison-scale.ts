@@ -8,6 +8,14 @@ import { roundCount, roundRateCount } from './format'
 
 export type ComparisonMode = 'absolute' | 'rate'
 
+/** Stable domain fills — keep in sync with --domain-* in index.css and paris slices. */
+export const DOMAIN_COLORS: Record<string, string> = {
+  transport: 'var(--domain-transport)',
+  food: 'var(--domain-food)',
+  home: 'var(--domain-home)',
+  habits: 'var(--domain-habits)',
+}
+
 export interface DomainUnit {
   id: string
   /** kg CO2e per one unit */
