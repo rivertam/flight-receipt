@@ -25,22 +25,32 @@ Canonical host: **howbad.org** (`how-bad.com` redirects there — see
 
 ```
 dist/
-├── index.html           hub chart          → /
-├── are/planes/          flight leaf        → /are/planes/
-└── is/meat/             hamburger leaf     → /is/meat/
+├── index.html                  hub chart          → /
+├── are/planes/                 flight leaf        → /are/planes/
+├── are/planes/receipt/         flight receipt     → /are/planes/receipt/
+├── is/meat/                    hamburger leaf     → /is/meat/
+└── is/meat/receipt/            meat receipt       → /is/meat/receipt/
 ```
 
 Aliases (dev + `public/_redirects`): `/flights`, `/are/flights`, `/is/a-flight`,
 `/is/a-plane` → `/are/planes/`; `/are/hamburgers` → `/is/meat/?type=hamburgers`.
+Legacy `/flights/receipt/` also lands on `/are/planes/receipt/` via the
+`/flights/*` splat rule.
 
 ## What's on the site
 
 1. **Hub** — comparison bars with no subject; default scale ≈ one quarter-pound
    burger. Each domain picks units that fit the scale.
-2. **Planes** (`/are/planes`) — flight form, receipt (CO2e, ice, travel budget),
-   chart scaled to that flight, sources.
-3. **Meat** (`/is/meat`) — hamburger form, receipt (methane / feed / packing /
-   add-ons), chart scaled to the order; ice only if ≥ ~0.5 m2.
+2. **Planes** (`/are/planes`) — comparison-first leaf: flight form, then a chart
+   scaled to that flight. **Open receipt** opens `/are/planes/receipt/` in a new
+   tab; **Download image** saves the receipt as PNG. Receipt page: CO2e, ice,
+   travel budget.
+3. **Meat** (`/is/meat`) — same layout: hamburger form, comparison chart scaled
+   to the order (ice only if ≥ ~0.5 m2), then receipt CTAs to
+   `/is/meat/receipt/` (methane / feed / packing / add-ons).
+
+**Sources** — superscript cite links on leaves and receipts open a sources drawer
+with the matching card; no separate sources page.
 
 ## Methodology
 

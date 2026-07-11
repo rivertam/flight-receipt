@@ -25,6 +25,9 @@ map via `src/lib/aliases.ts`.
 | `/is/a-flight` | `/are/planes/` |
 | `/is/a-plane` | `/are/planes/` |
 
+`/flights/receipt/` (and any other `/flights/...` path) already maps to
+`/are/planes/receipt/` through the splat rule — no extra redirect needed.
+
 Preserve query (`?from=JFK&to=CDG` stays).
 
 ## 3. Hamburger alias → /is/meat
