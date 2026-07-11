@@ -85,4 +85,24 @@ describe('MeatApp', () => {
 
     expect(screen.queryByLabelText('Arctic sea ice')).toBeNull()
   })
+
+  test('frequency habit shows per-day comparison labels and period chip', () => {
+    window.history.replaceState(null, '', '/?type=hamburgers&n=4&per=week&bun=0')
+    renderMeatApp()
+
+    expect(screen.getByRole('group', { name: /comparison period/i })).toBeDefined()
+    expect(screen.getByRole('button', { name: /^week$/i }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByText(/miles a day/i)).toBeDefined()
+    expect(screen.queryByText(/months of average gas driving/i)).toBeNull()
+    expect(screen.getByText(/this habit vs/i)).toBeDefined()
+  })
+
+  test('period chip day rescales subject kg but keeps per-day labels', () => {
+    window.history.replaceState(null, '', '/?type=hamburgers&n=4&per=week&bun=0')
+    renderMeatApp()
+
+    const weekLabel = screen.getByText(/miles a day/i).textContent
+    fireEvent.click(screen.getByRole('button', { name: /^day$/i }))
+    expect(screen.getByText(/miles a day/i).textContent).toBe(weekLabel)
+  })
 })

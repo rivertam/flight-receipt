@@ -6,8 +6,10 @@ import {
   FOOD_ITEMS,
   MEAT_SIZES,
   burgerImpact,
+  habitPeriodKg,
   meatParamsToSearch,
   parseMeatParams,
+  type ChartPeriod,
   type MeatParams,
 } from './lib/meat'
 import { copyElementAsImage } from './lib/receipt-image'
@@ -40,6 +42,15 @@ export function MeatApp() {
       }),
     [params],
   )
+
+  const [chartPeriod, setChartPeriod] = useState<ChartPeriod>(params.per ?? 'week')
+
+  useEffect(() => {
+    if (params.per) setChartPeriod(params.per)
+  }, [params.per])
+
+  const frequency = Boolean(params.per)
+  const chartKg = frequency ? habitPeriodKg(impact.occasionKg, params.per!, chartPeriod) : impact.kgCO2e
 
   useEffect(() => {
     if (!revealed) return
@@ -86,20 +97,29 @@ export function MeatApp() {
       {revealed && (
         <>
           <ComparisonScale
-            scaleKg={impact.kgCO2e}
-            title={params.per ? 'One year of this habit vs. everything else' : 'This order vs. everything else'}
+            scaleKg={chartKg}
+            mode={frequency ? 'rate' : 'absolute'}
+            showPeriodChip={frequency}
+            period={frequency ? chartPeriod : undefined}
+            onPeriodChange={setChartPeriod}
+            title={frequency ? 'This habit vs. everything else' : 'This order vs. everything else'}
+            note={
+              frequency
+                ? 'each row is a per-day rate — the chip sets how much tonnage the bars show'
+                : undefined
+            }
             excludeUnitIds={params.patty === 'beef' ? ['burgers', 'avg-meals'] : undefined}
             subject={{
-              label: params.per ? 'One year of this habit' : 'This order',
+              label: frequency ? 'This habit' : 'This order',
               detail: (() => {
                 const food = FOOD_ITEMS[params.food]
                 const noun = params.n === 1 ? food.labelOne : food.label
                 if (!params.per) return `${params.n}× ${noun}`
                 const when =
                   params.per === 'day' ? 'every day' : params.per === 'week' ? 'every week' : 'every month'
-                return `${params.n}× ${noun} ${when} · scaled to a year`
+                return `${params.n}× ${noun} ${when}`
               })(),
-              kg: impact.kgCO2e,
+              kg: chartKg,
               sourceIds: ['meat', 'heller'],
             }}
             iceM2={impact.iceM2}
