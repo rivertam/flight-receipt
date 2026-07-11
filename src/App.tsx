@@ -6,7 +6,6 @@ import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
 import { ComparisonScale } from './components/ComparisonScale'
 import { BudgetChart } from './components/BudgetChart'
-import { Sources } from './components/Sources'
 
 const CABINS: Cabin[] = ['economy', 'business', 'first']
 
@@ -105,8 +104,6 @@ export default function App() {
           />
 
           <BudgetChart flightTonnes={impact.tonnesCO2e} cabinYears={cabinYears} />
-
-          <Sources />
         </>
       )}
 

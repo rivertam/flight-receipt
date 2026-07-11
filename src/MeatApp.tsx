@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { ComparisonScale } from './components/ComparisonScale'
 import { MeatForm } from './components/MeatForm'
 import { MeatReceipt } from './components/MeatReceipt'
-import { Sources } from './components/Sources'
 import {
   FOOD_ITEMS,
   MEAT_SIZES,
@@ -82,8 +81,6 @@ export function MeatApp() {
               sourceIds: ['meat', 'heller'],
             }}
           />
-
-          <Sources />
         </>
       )}
 

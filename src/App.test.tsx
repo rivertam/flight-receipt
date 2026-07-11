@@ -2,25 +2,32 @@
 import { afterEach, describe, expect, test } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
+import { SourcesProvider } from './components/SourcesProvider'
 
 afterEach(cleanup)
 
+function renderApp() {
+  return render(
+    <SourcesProvider>
+      <App />
+    </SourcesProvider>,
+  )
+}
 
 describe('App', () => {
   test('renders the receipt for a flight from the URL', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
-    render(<App />)
+    renderApp()
 
     expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
     expect(screen.getAllByText('3.0 m²').length).toBeGreaterThan(0)
     expect(screen.getByText('Contrail cirrus, expected')).toBeDefined()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Victor Muller/)).toBeDefined()
   })
 
   test('same-airport route prints a staycation, not phantom kilograms', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=JFK')
-    render(<App />)
+    renderApp()
 
     expect(screen.getByText(/you’re already there/)).toBeDefined()
     expect(screen.getByText(/NO CHARGE — ENJOY THE STAYCATION/)).toBeDefined()
@@ -29,7 +36,7 @@ describe('App', () => {
 
   test('comparison chart scales domain rows to the flight', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
-    render(<App />)
+    renderApp()
 
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
     expect(screen.getByText('This flight')).toBeDefined()
@@ -40,10 +47,15 @@ describe('App', () => {
 
   test('every citation superscript points at a numbered source card', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
-    const { container } = render(<App />)
+    const { container } = renderApp()
 
     const cites = Array.from(container.querySelectorAll('sup.cite a'))
     expect(cites.length).toBeGreaterThan(10)
+
+    // opening any cite mounts the drawer with every source card
+    fireEvent.click(cites[0])
+    expect(screen.getByRole('dialog', { name: /sources/i })).toBeDefined()
+
     for (const cite of cites) {
       const href = cite.getAttribute('href')!
       expect(href.startsWith('#src-')).toBe(true)
@@ -53,11 +65,23 @@ describe('App', () => {
     }
   })
 
+  test('clicking a citation opens the sources drawer to its card', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=CDG')
+    renderApp()
+
+    expect(screen.queryByRole('dialog', { name: /sources/i })).toBeNull()
+    const [firstCite] = screen.getAllByRole('link', { name: /^source \d+:/i })
+    fireEvent.click(firstCite)
+
+    const dialog = screen.getByRole('dialog', { name: /sources/i })
+    expect(dialog).toBeDefined()
+    expect(document.getElementById('src-myclimate')).toBeTruthy()
+  })
+
   test('without a route in the URL, hides the receipt until Print receipt is pressed', () => {
     window.history.replaceState(null, '', '/')
-    render(<App />)
+    renderApp()
 
-    expect(screen.queryByText(/Victor Muller/)).toBeNull()
     const printBtn = screen.getByRole('button', { name: 'Print receipt' }) as HTMLButtonElement
     expect(printBtn.disabled).toBe(true)
 
@@ -69,18 +93,16 @@ describe('App', () => {
     fireEvent.keyDown(toInput, { key: 'ArrowDown' })
     fireEvent.keyDown(toInput, { key: 'Enter' })
 
-    expect(screen.queryByText(/Victor Muller/)).toBeNull()
     expect(printBtn.disabled).toBe(false)
     fireEvent.click(printBtn)
 
-    expect(screen.getByText(/Victor Muller/)).toBeDefined()
     expect(screen.getAllByText('2.5 t').length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Print receipt' })).toBeNull()
   })
 
   test('defaults to economy when the URL has no cabin', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
-    render(<App />)
+    renderApp()
     const economy = screen.getByRole('radio', { name: 'Economy' }) as HTMLInputElement
     expect(economy.checked).toBe(true)
   })
