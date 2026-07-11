@@ -56,7 +56,7 @@ function approxUnits(n: number, singular: string, plural = `${singular}s`): stri
   return n === 1 ? `≈1 ${singular}` : `≈${n} ${plural}`
 }
 
-/** Stepped transport units: miles -> weeks of driving -> months -> year. */
+/** Transport: gas-car miles only (no average-period ladders). */
 function transportUnits(): DomainUnit[] {
   const gas = ACTIVITIES.find((a) => a.id === 'gas-car')!
   const mi = gas.kgPerUnit
@@ -68,30 +68,6 @@ function transportUnits(): DomainUnit[] {
       labelFor: (n) => `Driving ${approxUnits(n, 'gas-car mile')}`,
       sourceIds: gas.sourceIds,
       detail: gas.basis,
-    },
-    {
-      id: 'gas-weeks',
-      kgPerUnit: mi * 32 * 7, // ~32 mi/day
-      unitLabel: 'weeks of average gas driving',
-      labelFor: (n) => `${approxUnits(n, 'week')} of average gas driving`,
-      sourceIds: gas.sourceIds,
-      detail: '≈32 miles/day at EPA ≈400 g/mi',
-    },
-    {
-      id: 'gas-months',
-      kgPerUnit: mi * 11500 / 12,
-      unitLabel: 'months of average gas driving',
-      labelFor: (n) => `${approxUnits(n, 'month')} of average gas driving`,
-      sourceIds: gas.sourceIds,
-      detail: gas.typicalLabel,
-    },
-    {
-      id: 'gas-year',
-      kgPerUnit: mi * 11500,
-      unitLabel: 'years of average gas driving',
-      labelFor: (n) => (n === 1 ? 'A year of average gas driving' : `≈${n} years of average gas driving`),
-      sourceIds: gas.sourceIds,
-      detail: gas.typicalLabel,
     },
   ]
 }
@@ -125,30 +101,6 @@ function foodUnits(): DomainUnit[] {
       sourceIds: avg.sourceIds,
       detail: avg.basis,
     },
-    {
-      id: 'vegan-weeks',
-      kgPerUnit: vegan.kgPerUnit * 21, // 3 meals/day
-      unitLabel: 'weeks of vegan eating',
-      labelFor: (n) => `${approxUnits(n, 'week')} of vegan meals`,
-      sourceIds: vegan.sourceIds,
-      detail: vegan.basis,
-    },
-    {
-      id: 'avg-months',
-      kgPerUnit: (avg.kgPerUnit * 1095) / 12,
-      unitLabel: 'months of average diet',
-      labelFor: (n) => `${approxUnits(n, 'month')} of average-diet meals`,
-      sourceIds: avg.sourceIds,
-      detail: avg.typicalLabel,
-    },
-    {
-      id: 'avg-year',
-      kgPerUnit: avg.kgPerUnit * 1095,
-      unitLabel: 'years of average diet',
-      labelFor: (n) => (n === 1 ? 'A year of average-diet meals' : `≈${n} years of average-diet meals`),
-      sourceIds: avg.sourceIds,
-      detail: avg.typicalLabel,
-    },
   ]
 }
 
@@ -158,13 +110,6 @@ function habitUnits(): DomainUnit[] {
     activityUnit('straw', (n) => `${approxUnits(n, 'plastic straw')}`),
     activityUnit('soda', (n) => `${approxUnits(n, 'can of Diet Coke', 'cans of Diet Coke')}`),
     activityUnit('bottle', (n) => `${approxUnits(n, 'plastic water bottle')}`),
-    {
-      id: 'soda-year',
-      kgPerUnit: 0.15 * 365,
-      unitLabel: 'years of a can-a-day habit',
-      labelFor: (n) => (n === 1 ? 'A year of Diet Coke a day' : `≈${n} years of Diet Coke a day`),
-      sourceIds: ['soda'],
-    },
   ]
 }
 
@@ -178,14 +123,6 @@ function homeUnits(): DomainUnit[] {
       labelFor: (n) => `${approxUnits(n, 'hour')} of central A/C`,
       sourceIds: ac.sourceIds,
       detail: ac.basis,
-    },
-    {
-      id: 'ac-summer',
-      kgPerUnit: ac.kgPerUnit * 800,
-      unitLabel: 'hot summers of A/C',
-      labelFor: (n) => (n === 1 ? 'A hot summer of central A/C' : `≈${n} hot summers of A/C`),
-      sourceIds: ac.sourceIds,
-      detail: ac.typicalLabel,
     },
   ]
 }
