@@ -35,6 +35,8 @@ interface ComparisonScaleProps {
   period?: ChartPeriod
   onPeriodChange?: (period: ChartPeriod) => void
   showPeriodChip?: boolean
+  /** Skip section/h2/ice when a parent tab shell owns the chrome. */
+  embedded?: boolean
 }
 
 const PERIOD_LABELS: Record<ChartPeriod, string> = {
@@ -55,6 +57,7 @@ export function ComparisonScale({
   period,
   onPeriodChange,
   showPeriodChip,
+  embedded,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
   const [makeupByDomain, setMakeupByDomain] = useState<Record<string, string | null>>({})
@@ -80,10 +83,7 @@ export function ComparisonScale({
       ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show — tap a chip to see what would make up for it'
       : 'each row picks units that fit this scale — tap a chip to see what would make up for it')
 
-  return (
-    <section className="section">
-      <h2>{title}</h2>
-      <div className={showIce ? 'scale-layout scale-layout--ice' : 'scale-layout'}>
+  const card = (
         <div className="chart-card">
           <div className="chart-card-head">
             <p className="toggle-note">{resolvedNote}</p>
@@ -219,6 +219,22 @@ export function ComparisonScale({
             })}
           </div>
         </div>
+  )
+
+  if (embedded) {
+    return (
+      <>
+        {card}
+        <TooltipLayer tip={tip} />
+      </>
+    )
+  }
+
+  return (
+    <section className="section">
+      <h2>{title}</h2>
+      <div className={showIce ? 'scale-layout scale-layout--ice' : 'scale-layout'}>
+        {card}
         <IceCallout iceM2={iceM2 ?? 0} show={Boolean(showIce)} />
       </div>
       <TooltipLayer tip={tip} />

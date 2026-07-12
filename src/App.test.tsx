@@ -18,18 +18,21 @@ function renderApp() {
 }
 
 describe('App', () => {
-  test('reveals the comparison scale and receipt CTAs for a flight from the URL', () => {
+  test('reveals FlightScale cuts and receipt CTAs for a flight from the URL', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     renderApp()
 
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
     expect(screen.getByText('This flight')).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'Cuts' }).getAttribute('aria-selected')).toBe('true')
+    expect(document.querySelector('.cut-chips')).not.toBeNull()
     expect(screen.getAllByText(/Travel allowance used/).length).toBeGreaterThan(0)
 
     const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
     expect(openReceipt.getAttribute('href')).toBe('/are/planes/receipt/?from=JFK&to=CDG')
     expect(openReceipt.getAttribute('target')).toBe('_blank')
     expect(openReceipt.getAttribute('rel')).toBe('noreferrer')
+    expect(openReceipt.getAttribute('href')).not.toContain('view=')
 
     expect(screen.getByRole('button', { name: /download image/i })).toBeDefined()
   })
@@ -44,29 +47,44 @@ describe('App', () => {
     ).toBeDefined()
   })
 
-  test('same-airport route reveals the comparison scale without phantom kilograms', () => {
+  test('same-airport route still reveals Cuts chrome with a zero-tonne flight row', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=JFK')
     renderApp()
 
-    // Staycation: zero impact, so the subject row doesn't render.
-    expect(screen.queryByText('This flight')).toBeNull()
+    expect(screen.getByText('This flight')).toBeDefined()
+    expect(document.querySelector('.cut-chips')).not.toBeNull()
     expect(screen.queryByText(/spends/)).toBeNull()
 
     const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
     expect(openReceipt.getAttribute('href')).toBe('/are/planes/receipt/?from=JFK&to=JFK')
   })
 
-  test('comparison chart scales domain rows to the flight', () => {
+  test('Compare tab shows the adaptive scale and writes view=compare into the URL', () => {
     window.history.replaceState(null, '', '/?from=JFK&to=CDG')
     renderApp()
 
-    expect(screen.getByText('The flight vs. everything else')).toBeDefined()
-    expect(screen.getByText('This flight')).toBeDefined()
+    fireEvent.click(screen.getByRole('tab', { name: 'Compare' }))
+
+    expect(screen.getByRole('tab', { name: 'Compare' }).getAttribute('aria-selected')).toBe('true')
+    expect(window.location.search).toContain('view=compare')
     expect(screen.getByText(/make up for it|units that fit this scale/i)).toBeDefined()
     expect(screen.getAllByText(/Driving|tank of gas|NYC|mile/i).length).toBeGreaterThan(0)
     expect(screen.queryByText(/months of average gas driving/)).toBeNull()
     expect(screen.getAllByText(/hamburger|vegan meal|average-diet/i).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /drive less/i })).toBeDefined()
+    expect(document.querySelector('.cut-chips')).toBeNull()
+
+    const openReceipt = screen.getByRole('link', { name: /open receipt/i }) as HTMLAnchorElement
+    expect(openReceipt.getAttribute('href')).toBe('/are/planes/receipt/?from=JFK&to=CDG')
+  })
+
+  test('view=compare in the URL opens the Compare tab on load', () => {
+    window.history.replaceState(null, '', '/?from=JFK&to=CDG&view=compare')
+    renderApp()
+
+    expect(screen.getByRole('tab', { name: 'Compare' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('button', { name: /drive less/i })).toBeDefined()
+    expect(document.querySelector('.cut-chips')).toBeNull()
   })
 
   test('every citation superscript points at a numbered source card', () => {
@@ -135,6 +153,7 @@ describe('App', () => {
     fireEvent.click(revealBtn)
 
     expect(screen.getByText('The flight vs. everything else')).toBeDefined()
+    expect(document.querySelector('.cut-chips')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'See how it compares' })).toBeNull()
   })
 

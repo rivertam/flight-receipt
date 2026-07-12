@@ -833,6 +833,37 @@ button:focus-visible {
   gap: 1rem;
 }
 
+.scale-main {
+  min-width: 0;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 0.85rem;
+}
+
+.chart-tab {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.chart-tab:hover {
+  border-color: var(--ink);
+}
+
+.chart-tab.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+
 @media (min-width: 820px) {
   .scale-layout--ice {
     grid-template-columns: minmax(0, 1fr) minmax(13rem, 16.5rem);

@@ -5,11 +5,15 @@ import { formatTonnes } from './lib/format'
 import { FlightForm } from './components/FlightForm'
 import { Receipt } from './components/Receipt'
 import { ComparisonScale } from './components/ComparisonScale'
+import { FlightScale } from './components/FlightScale'
+import { IceCallout } from './components/IceCallout'
 import { BudgetChart } from './components/BudgetChart'
 import { copyElementAsImage } from './lib/receipt-image'
 import { PLANES_RECEIPT_PATH } from './lib/site'
 
 const CABINS: Cabin[] = ['economy', 'business', 'first']
+
+type ChartView = 'cuts' | 'compare'
 
 interface FlightState {
   from: Airport | null
@@ -25,6 +29,10 @@ interface FlightRoute {
   roundTrip: boolean
 }
 
+function parseChartView(params: URLSearchParams): ChartView {
+  return params.get('view') === 'compare' ? 'compare' : 'cuts'
+}
+
 function initialState(): FlightState {
   const params = new URLSearchParams(window.location.search)
   const cabinParam = params.get('cabin') as Cabin | null
@@ -36,7 +44,7 @@ function initialState(): FlightState {
   }
 }
 
-/** Route query shared by the URL bar, the QR code, and the receipt-page CTA. */
+/** Route query for the receipt page — never carries chart `view`. */
 function routeSearchParams(route: FlightRoute): URLSearchParams {
   const params = new URLSearchParams()
   params.set('from', route.from.iata)
@@ -46,9 +54,19 @@ function routeSearchParams(route: FlightRoute): URLSearchParams {
   return params
 }
 
+/** Leaf share URL: omit default Cuts; write `view=compare` when on Compare. */
+function leafSearchParams(route: FlightRoute, view: ChartView): URLSearchParams {
+  const params = routeSearchParams(route)
+  if (view === 'compare') params.set('view', 'compare')
+  return params
+}
+
 export default function App() {
   const [state, setState] = useState<FlightState>(initialState)
   const [revealed, setRevealed] = useState(() => state.from !== null && state.to !== null)
+  const [chartView, setChartView] = useState<ChartView>(() =>
+    parseChartView(new URLSearchParams(window.location.search)),
+  )
   const receiptRef = useRef<HTMLDivElement>(null)
   const [imageState, setImageState] = useState<'idle' | 'busy' | 'copied' | 'downloaded' | 'failed'>(
     'idle',
@@ -70,10 +88,10 @@ export default function App() {
 
   useEffect(() => {
     if (!revealed || !route || !impact) return
-    const params = routeSearchParams(route)
+    const params = leafSearchParams(route, chartView)
     window.history.replaceState(null, '', `?${params.toString()}${window.location.hash}`)
     document.title = `${route.from.iata} ${route.roundTrip ? '⇄' : '→'} ${route.to.iata} · ${formatTonnes(impact.tonnesCO2e)} CO₂e — Flight Receipt`
-  }, [revealed, state, impact])
+  }, [revealed, state, impact, chartView])
 
   const receiptHref = route
     ? `${PLANES_RECEIPT_PATH}?${routeSearchParams(route).toString()}`
@@ -102,6 +120,8 @@ export default function App() {
     failed: 'Couldn’t download — sorry',
   }[imageState]
 
+  const showIce = Boolean(impact && impact.iceM2 >= 0.05)
+
   return (
     <div className="wrap">
       <FlightForm
@@ -121,18 +141,62 @@ export default function App() {
 
       {revealed && route && impact && cabinYears && (
         <>
-          <ComparisonScale
-            scaleKg={impact.tonnesCO2e * 1000}
-            title="The flight vs. everything else"
-            subject={{
-              label: 'This flight',
-              detail: `one ${route.roundTrip ? 'round trip' : 'flight'} to ${route.to.city}, one seat`,
-              kg: impact.tonnesCO2e * 1000,
-              sourceIds: ['myclimate', 'lee2021'],
-            }}
-            iceM2={impact.iceM2}
-            showIce={impact.iceM2 >= 0.05}
-          />
+          <section className="section">
+            <h2>The flight vs. everything else</h2>
+            <div className="chart-tabs" role="tablist" aria-label="Chart view">
+              <button
+                type="button"
+                role="tab"
+                id="chart-tab-cuts"
+                aria-selected={chartView === 'cuts'}
+                aria-controls="chart-panel"
+                className={chartView === 'cuts' ? 'chart-tab is-active' : 'chart-tab'}
+                onClick={() => setChartView('cuts')}
+              >
+                Cuts
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="chart-tab-compare"
+                aria-selected={chartView === 'compare'}
+                aria-controls="chart-panel"
+                className={chartView === 'compare' ? 'chart-tab is-active' : 'chart-tab'}
+                onClick={() => setChartView('compare')}
+              >
+                Compare
+              </button>
+            </div>
+            <div
+              className={showIce ? 'scale-layout scale-layout--ice' : 'scale-layout'}
+              id="chart-panel"
+              role="tabpanel"
+              aria-labelledby={chartView === 'cuts' ? 'chart-tab-cuts' : 'chart-tab-compare'}
+            >
+              <div className="scale-main">
+                {chartView === 'cuts' ? (
+                  <FlightScale
+                    embedded
+                    flightTonnes={impact.tonnesCO2e}
+                    roundTrip={route.roundTrip}
+                    toCity={route.to.city}
+                  />
+                ) : (
+                  <ComparisonScale
+                    embedded
+                    scaleKg={impact.tonnesCO2e * 1000}
+                    subject={{
+                      label: 'This flight',
+                      detail: `one ${route.roundTrip ? 'round trip' : 'flight'} to ${route.to.city}, one seat`,
+                      kg: impact.tonnesCO2e * 1000,
+                      sourceIds: ['myclimate', 'lee2021'],
+                    }}
+                  />
+                )}
+              </div>
+              <IceCallout iceM2={impact.iceM2} show={showIce} />
+            </div>
+          </section>
 
           <div className="reveal-cta">
             <a className="reveal-cta-link" href={receiptHref} target="_blank" rel="noreferrer">
