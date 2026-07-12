@@ -103,6 +103,7 @@ export function MeatApp() {
             scaleKg={chartKg}
             mode={frequency ? 'rate' : 'absolute'}
             showPeriodChip={frequency}
+            showMakeupChips={false}
             period={frequency ? chartPeriod : undefined}
             onPeriodChange={setChartPeriod}
             title={frequency ? 'This habit vs. everything else' : 'This order vs. everything else'}

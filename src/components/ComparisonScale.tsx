@@ -35,6 +35,8 @@ interface ComparisonScaleProps {
   period?: ChartPeriod
   onPeriodChange?: (period: ChartPeriod) => void
   showPeriodChip?: boolean
+  /** Make-up / swap chips in the chart header. Off on meat — Cuts-style swaps live on FlightScale. */
+  showMakeupChips?: boolean
   /** Skip section/h2/ice when a parent tab shell owns the chrome. */
   embedded?: boolean
 }
@@ -57,18 +59,20 @@ export function ComparisonScale({
   period,
   onPeriodChange,
   showPeriodChip,
+  showMakeupChips = true,
   embedded,
 }: ComparisonScaleProps) {
   const { tip, show, hide } = useTooltip()
   const [makeupByDomain, setMakeupByDomain] = useState<Record<string, string | null>>({})
   const scale = scaleKg > 0 ? scaleKg : 1
   const periodDays = period ? PERIOD_DAYS[period] : undefined
-  const chips = listMakeupChips()
+  const chips = showMakeupChips ? listMakeupChips() : []
   const rows = pickDomainRows(scale, {
     excludeUnitIds,
     mode,
     periodDays,
   }).map((row) => {
+    if (!showMakeupChips) return row
     const chipId = makeupByDomain[row.domain]
     if (!chipId) return row
     const chip = chips.find((c) => c.id === chipId)
@@ -80,13 +84,18 @@ export function ComparisonScale({
   const resolvedNote =
     note ??
     (mode === 'rate'
-      ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show — tap a chip to see what would make up for it'
-      : 'each row picks units that fit this scale — tap a chip to see what would make up for it')
+      ? showMakeupChips
+        ? 'each row is a per-day rate; the chip sets how many days of tonnage the bars show — tap a chip to see what would make up for it'
+        : 'each row is a per-day rate; the chip sets how many days of tonnage the bars show'
+      : showMakeupChips
+        ? 'each row picks units that fit this scale — tap a chip to see what would make up for it'
+        : 'each row picks units that fit this scale')
 
   const card = (
         <div className="chart-card">
           <div className="chart-card-head">
             <p className="toggle-note">{resolvedNote}</p>
+            {(showPeriodChip || showMakeupChips) && (
             <div className="chart-card-controls">
               {showPeriodChip && period && onPeriodChange && (
                 <div className="period-chip" role="group" aria-label="Comparison period">
@@ -103,6 +112,7 @@ export function ComparisonScale({
                   ))}
                 </div>
               )}
+              {showMakeupChips && (
               <div className="makeup-chip" role="group" aria-label="Make up for it">
                 {chips.map((c) => {
                   const pressed = makeupByDomain[c.domain] === c.id
@@ -124,7 +134,9 @@ export function ComparisonScale({
                   )
                 })}
               </div>
+              )}
             </div>
+            )}
           </div>
 
           <div className="effort-rows">

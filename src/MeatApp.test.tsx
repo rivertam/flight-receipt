@@ -84,6 +84,8 @@ describe('MeatApp', () => {
     expect(screen.getByText('This order vs. everything else')).toBeDefined()
     expect(screen.queryByText(/quarter-pound hamburgers/)).toBeNull()
     expect(screen.queryByText(/average-diet meals/)).toBeNull()
+    expect(screen.queryByRole('group', { name: /make up for it/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /drive less/i })).toBeNull()
   })
 
   test('comparison scale shows ice callout for a daily beef habit, not a single burger', () => {
